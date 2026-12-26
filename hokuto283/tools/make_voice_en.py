@@ -45,8 +45,21 @@ ST = [
     ("Yokohama", "y ow0 k ow0 hh aa1 m aa0"),
     ("Totsuka", "t ow1 t s uw0 k aa0"),
     ("Ofuna", "ow1 f uw0 n aa0"),
+    ("Okayama", "ow0 k aa0 y aa1 m aa0"),
+    ("Kurashiki", "k uw0 r aa1 sh iy0 k iy0"),
+    ("Soja", "s ow1 jh aa0"),
+    ("Bitchu-Takahashi", "b iy1 ch uw0 t aa0 k aa0 hh aa1 sh iy0"),
+    ("Niimi", "n iy1 m iy0"),
+    ("Shoyama", "sh ow0 y aa1 m aa0"),
+    ("Neu", "n eh1 uw0"),
+    ("Yonago", "y ow1 n aa0 g ow0"),
+    ("Yasugi", "y aa1 s uw0 g iy0"),
+    ("Matsue", "m aa1 t s uw0 eh0"),
+    ("Tamatsukuri-Onsen", "t aa0 m aa1 t s uw0 k uw0 r iy0 ow1 n s eh0 n"),
+    ("Shinji", "sh ih1 n jh iy0"),
+    ("Izumoshi", "iy0 z uw0 m ow1 sh iy0"),
 ]
-TERMINALS = (0, 15, 16, 25, 29)
+TERMINALS = (0, 15, 16, 25, 29, 30, 42)
 WORDS = {n: p for n, p in ST if p}
 WORDS.update({
     "Hokuto": "hh ow1 k uw0 t ow0",
@@ -76,6 +89,21 @@ WORDS.update({
     "Negishi": "n eh1 g iy0 sh iy0",
     "Sotetsu": "s ow1 t eh0 t s uw0",
     "Shonan": "sh ow1 n aa0 n",
+    "Sanyo": "s aa1 n y ow0",
+    "Seto-Ohashi": "s eh1 t ow0 ow0 hh aa1 sh iy0",
+    "Tsuyama": "t s uw0 y aa1 m aa0",
+    "Momotaro": "m ow0 m ow0 t aa1 r ow0",
+    "Rinkai": "r ih1 n k ay0",
+    "Mizushima": "m iy0 z uw1 sh iy0 m aa0",
+    "Ibara": "iy1 b aa0 r aa0",
+    "Kishin": "k iy1 sh ih0 n",
+    "Geibi": "g ey1 b iy0",
+    "Sakai": "s aa0 k ay1",
+    "Sanin": "s aa1 n ih0 n",
+    "Tottori": "t ow0 t ao1 r iy0",
+    "Kisuki": "k iy1 s uw0 k iy0",
+    "Hamada": "hh aa0 m aa1 d aa0",
+    "Ichibata": "iy0 ch iy0 b aa1 t aa0",
 })
 CHANGE = "Please change here for "
 c = {
@@ -83,6 +111,10 @@ c = {
     "bye": "Thank you for traveling with JR Hokkaido.",
     "thanks_e": "Thank you for traveling with JR East today.",
     "bye_e": "Thank you for traveling with JR East.",
+    "thanks_w": "Thank you for traveling with JR West today.",
+    "bye_w": "Thank you for traveling with JR West.",
+    "reserved_w": "All seats on this train are reserved. If you do not have a reserved seat ticket, please tell the crew.",
+    "svc_yakumo": "the limited express Yakumo,",
     "this": "This is",
     "svc_super": "the limited express Super Hokuto,",
     "svc_hokuto": "the limited express Hokuto,",
@@ -118,6 +150,13 @@ c = {
     "tr_27": CHANGE + "the Tokaido line, the Negishi line, the Keikyu line, and the Sotetsu line.",
     "tr_28": CHANGE + "the subway.",
     "tr_29": CHANGE + "the Tokaido line, the Negishi line, and the Shonan Monorail.",
+    "tr_30": CHANGE + "the Sanyo Shinkansen, the Seto-Ohashi line, the Tsuyama line, and the Momotaro line.",
+    "tr_31": CHANGE + "the Sanyo line, and the Mizushima Rinkai Railway.",
+    "tr_32": CHANGE + "the Momotaro line, and the Ibara Railway.",
+    "tr_34": CHANGE + "the Kishin line, and the Geibi line.",
+    "tr_37": CHANGE + "the Sakai line, and the Sanin line for Tottori.",
+    "tr_41": CHANGE + "the Kisuki line.",
+    "tr_42": CHANGE + "the Sanin line for Hamada, and the Ichibata Electric Railway.",
 }
 for i in range(1, 55):
     c[f"num_{i}"] = f"number {i},"
@@ -138,7 +177,7 @@ for i in TERMINALS:
 # 每個站名換成單一代號，再用自訂字典指定發音，避免連字號被拆開唸。
 # 代號必須像英文單字（子音母音相間），否則 Flite 會逐個字母拼讀
 SYL = ["ba", "do", "fi", "ga", "lo", "mi", "na", "po"]
-ALIAS = {w: "ra" + SYL[i // 8] + SYL[i % 8] + "lo" for i, w in enumerate(WORDS)}
+ALIAS = {w: "ra" + SYL[i // 64] + SYL[i // 8 % 8] + SYL[i % 8] + "lo" for i, w in enumerate(WORDS)}
 PATTERN = re.compile(r"\b(" + "|".join(sorted(map(re.escape, WORDS), key=len, reverse=True)) + r")\b")
 
 
