@@ -79,8 +79,24 @@ ST = [
     ("Tobu-Nikko", "t ow1 b uw0 n iy1 k ow0"),
     ("Tobu World Square", None),
     ("Kinugawa-Onsen", "k iy1 n uw0 g aa0 w aa0 ow1 n s eh0 n"),
+    ("Kyoto", "k y ow1 t ow0"),
+    ("Shin-Osaka", "sh ih1 n ow1 s aa0 k aa0"),
+    ("Osaka", "ow1 s aa0 k aa0"),
+    ("Sannomiya", "s aa0 n n ow1 m iy0 y aa0"),
+    ("Kobe", "k ow1 b ey0"),
+    ("Himeji", "hh iy1 m eh0 jh iy0"),
+    ("Tennoji", "t eh1 n n ow0 jh iy0"),
+    ("Wakayama", "w aa0 k aa1 y aa0 m aa0"),
+    ("Kii-Tanabe", "k iy1 t aa0 n aa1 b ey0"),
+    ("Shirahama", "sh iy0 r aa0 hh aa1 m aa0"),
+    ("Susami", "s uw1 s aa0 m iy0"),
+    ("Kushimoto", "k uw0 sh iy0 m ow1 t ow0"),
+    ("Koza", "k ow1 z aa0"),
+    ("Taiji", "t ay1 jh iy0"),
+    ("Kii-Katsuura", "k iy1 k aa0 t s uw1 r aa0"),
+    ("Shingu", "sh ih1 n g uw0"),
 ]
-TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63)
+TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63, 64, 79)
 WORDS = {n: p for n, p in ST if p}
 WORDS.update({
     "Hokuto": "hh ow1 k uw0 t ow0",
@@ -139,9 +155,25 @@ WORDS.update({
     "Joban": "jh ow1 b aa0 n",
     "Tsukuba": "t s uw1 k uw0 b aa0",
     "Oshiage": "ow0 sh iy0 aa1 g ey0",
+    "Higashi": "hh ih0 g aa1 sh iy0",
     "Ryomo": "r iy0 ow1 m ow0",
     "Shin-Fujiwara": "sh ih1 n f uw0 jh iy0 w aa1 r aa0",
     "Aizu": "ay1 z uw0",
+    "Ginga": "g ih1 n g aa0",
+    "Nara": "n aa1 r aa0",
+    "Sagano": "s aa1 g aa0 n ow0",
+    "Kosei": "k ow1 s ey0",
+    "Kintetsu": "k ih1 n t eh1 t s uw0",
+    "Midosuji": "m iy1 d ow0 s uw0 jh iy0",
+    "Takarazuka": "t aa0 k aa0 r aa1 z uw0 k aa0",
+    "Hankyu": "hh aa1 n k y uw0",
+    "Hanshin": "hh aa1 n sh ih0 n",
+    "Bantan": "b aa1 n t aa0 n",
+    "Yamatoji": "y aa0 m aa1 t ow0 jh iy0",
+    "Kishigawa": "k iy0 sh iy0 g aa1 w aa0",
+    "Kisei": "k iy1 s ey0",
+    "Kumanoshi": "k uw0 m aa0 n ow1 sh iy0",
+    "Yusei": "y uw1 s ey0",
 })
 CHANGE = "Please change here for "
 c = {
@@ -154,6 +186,9 @@ c = {
     "reserved_w": "All seats on this train are reserved. If you do not have a reserved seat ticket, please tell the crew.",
     "svc_yakumo": "the limited express Yakumo,",
     "svc_odoriko": "the limited express Odoriko,",
+    "svc_ginga": "the limited express West Express Ginga,",
+    "free": "The free space in car number 4, Yusei, is open to all passengers.",
+    "night": "The lights will be dimmed during the night. Please be considerate of passengers who are sleeping.",
     "svc_spacia": "the limited express Spacia X,",
     "thanks_t": "Thank you for traveling with Tobu Railway today.",
     "bye_t": "Thank you for traveling with Tobu Railway.",
@@ -218,6 +253,14 @@ c = {
     "tr_58": CHANGE + "the Ryomo line.",
     "tr_60": CHANGE + "local trains to Tobu-Nikko, and Kinugawa-Onsen.",
     "tr_63": CHANGE + "trains to Shin-Fujiwara, and Aizu.",
+    "tr_64": CHANGE + "the Tokaido Shinkansen, the Nara line, the Sagano line, the Kosei line, the Kintetsu line, and the subway.",
+    "tr_65": CHANGE + "the Shinkansen, the Osaka Higashi line, and the Midosuji subway line.",
+    "tr_66": CHANGE + "the Osaka Loop line, the Takarazuka line, the Hankyu line, the Hanshin line, and the subway.",
+    "tr_67": CHANGE + "the Hankyu line, the Hanshin line, the subway, and the Port Liner.",
+    "tr_69": CHANGE + "the Sanyo Shinkansen, the Bantan line, the Kishin line, and the Sanyo Electric Railway.",
+    "tr_70": CHANGE + "the Osaka Loop line, the Yamatoji line, the Kintetsu line, and the subway.",
+    "tr_71": CHANGE + "the Wakayama line, and the Kishigawa line.",
+    "tr_79": CHANGE + "the Kisei line for Kumanoshi.",
 }
 for i in range(1, 55):
     c[f"num_{i}"] = f"number {i},"
