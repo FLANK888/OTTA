@@ -69,8 +69,18 @@ ST = [
     ("Izu-Inatori", "iy1 z uw0 iy0 n aa1 t ao0 r iy0"),
     ("Kawazu", "k aa1 w aa0 z uw0"),
     ("Izukyu-Shimoda", "iy1 z uw0 k y uw0 sh iy0 m ow1 d aa0"),
+    ("Asakusa", "aa0 s aa1 k uw0 s aa0"),
+    ("Tokyo Skytree", None),
+    ("Kita-Senju", "k iy0 t aa0 s eh1 n jh uw0"),
+    ("Kasukabe", "k aa0 s uw1 k aa0 b ey0"),
+    ("Tochigi", "t ow1 ch iy0 g iy0"),
+    ("Shin-Kanuma", "sh ih1 n k aa1 n uw0 m aa0"),
+    ("Shimo-Imaichi", "sh iy0 m ow0 iy0 m aa1 iy0 ch iy0"),
+    ("Tobu-Nikko", "t ow1 b uw0 n iy1 k ow0"),
+    ("Tobu World Square", None),
+    ("Kinugawa-Onsen", "k iy1 n uw0 g aa0 w aa0 ow1 n s eh0 n"),
 ]
-TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53)
+TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63)
 WORDS = {n: p for n, p in ST if p}
 WORDS.update({
     "Hokuto": "hh ow1 k uw0 t ow0",
@@ -121,6 +131,17 @@ WORDS.update({
     "Daiyuzan": "d ay1 y uw0 z aa0 n",
     "Numazu": "n uw1 m aa0 z uw0",
     "Izukyu": "iy1 z uw0 k y uw0",
+    "Spacia": "s p ey1 sh iy0 aa0",
+    "Skytree": "s k ay1 t r iy0",
+    "Tobu": "t ow1 b uw0",
+    "Ginza": "g ih1 n z aa0",
+    "Hanzomon": "hh aa1 n z ow0 m ow0 n",
+    "Joban": "jh ow1 b aa0 n",
+    "Tsukuba": "t s uw1 k uw0 b aa0",
+    "Oshiage": "ow0 sh iy0 aa1 g ey0",
+    "Ryomo": "r iy0 ow1 m ow0",
+    "Shin-Fujiwara": "sh ih1 n f uw0 jh iy0 w aa1 r aa0",
+    "Aizu": "ay1 z uw0",
 })
 CHANGE = "Please change here for "
 c = {
@@ -133,6 +154,10 @@ c = {
     "reserved_w": "All seats on this train are reserved. If you do not have a reserved seat ticket, please tell the crew.",
     "svc_yakumo": "the limited express Yakumo,",
     "svc_odoriko": "the limited express Odoriko,",
+    "svc_spacia": "the limited express Spacia X,",
+    "thanks_t": "Thank you for traveling with Tobu Railway today.",
+    "bye_t": "Thank you for traveling with Tobu Railway.",
+    "cafe": "The cafe counter is open in car number 1. Please feel free to visit.",
     "this": "This is",
     "svc_super": "the limited express Super Hokuto,",
     "svc_hokuto": "the limited express Hokuto,",
@@ -186,6 +211,13 @@ c = {
     "tr_44": CHANGE + "the Tokaido Shinkansen, the Odakyu line, the Hakone Tozan line, and the Daiyuzan line.",
     "tr_46": CHANGE + "the Tokaido Shinkansen, and the Tokaido line for Numazu.",
     "tr_48": CHANGE + "local trains on the Izukyu line.",
+    "tr_54": CHANGE + "the Ginza subway line, and the Asakusa subway line.",
+    "tr_55": "Please change at nearby Oshiage station for the Hanzomon subway line, the Asakusa subway line, and the Keisei line.",
+    "tr_56": CHANGE + "the Joban line, the Tsukuba Express, and the subway.",
+    "tr_57": CHANGE + "the Tobu Urban Park line.",
+    "tr_58": CHANGE + "the Ryomo line.",
+    "tr_60": CHANGE + "local trains to Tobu-Nikko, and Kinugawa-Onsen.",
+    "tr_63": CHANGE + "trains to Shin-Fujiwara, and Aizu.",
 }
 for i in range(1, 55):
     c[f"num_{i}"] = f"number {i},"

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>日本特急廣播機</title>
-<meta name="claude:search" content="日本特急列車廣播與音樂模擬器，有 283 系北斗／超級北斗（函館到札幌）、E259 系成田特快（成田空港到新宿、大船）、273 系やくも（岡山到出雲市）和 E257 系踊り子（東京到伊豆急下田）。選擇車種、路線、車站、車次、月台與旋律後，播放日文、英文或雙語的發車廣播或進站廣播，並顯示中文對照，也可以全程自動播放。畫面上有行駛中的列車插圖。Japanese train announcement simulator, KiHa 283 Hokuto, Narita Express N'EX, Yakumo, Odoriko.">
+<meta name="claude:search" content="日本特急列車廣播與音樂模擬器，有 283 系北斗／超級北斗（函館到札幌）、E259 系成田特快（成田空港到新宿、大船）、273 系やくも（岡山到出雲市）、E257 系踊り子（東京到伊豆急下田）和東武 N100 系 SPACIA X（淺草到東武日光、鬼怒川溫泉）。選擇車種、路線、車站、車次、月台與旋律後，播放日文、英文或雙語的發車廣播或進站廣播，並顯示中文對照，也可以全程自動播放。畫面上有行駛中的列車插圖。Japanese train announcement simulator, KiHa 283 Hokuto, Narita Express N'EX, Yakumo, Odoriko, Spacia X.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+JP:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1530);--ink:light-dark(#0c1b3d,#eaf0ff);--sub:light-dark(#4a5876,#a9b8da);--line:light-dark(#c9d2e6,#2c3d6b);--soft:light-dark(#eef2fb,#13224a);--blue:#0f3f9e;--act:light-dark(#0f3f9e,#8db4ff);--onact:light-dark(#fff,#0a1530);--green:#9bd13c;--red:#e0304a}
@@ -48,6 +48,9 @@ body{--g1:#f4f8ff;--g2:#e3ebf7;--mt:#fff;--mt2:#b9cfea}
 @keyframes fall{to{transform:translate(-160px,310px)}}
 body.odo{--blue:#00657a;--act:light-dark(#00657a,#79d6e8);--onact:light-dark(#fff,#00252d);--soft:light-dark(#e9f5f7,#0d2a33);--line:light-dark(#bcd9df,#25505c);--sub:light-dark(#3d5f68,#a3c8d1);--bg:light-dark(#fff,#071c23);--ink:light-dark(#06242c,#e8f8fb);--green:#ffb63d;--g1:#9fb98c;--g2:#86a274}
 .odo.s-spring{--g1:#a9c98a;--g2:#8fb074}.odo.s-summer{--g1:#5f9a55;--g2:#4c8246}.odo.s-autumn{--g1:#c79a4a;--g2:#a97f3c}.odo #mapS .done{stroke:#ffb63d}
+body.spx{--blue:#1f4d3a;--act:light-dark(#1f4d3a,#8fd0b0);--onact:light-dark(#fff,#08241a);--soft:light-dark(#eff4ee,#15291f);--line:light-dark(#c6d6cb,#35523f);--sub:light-dark(#4a6055,#aec8b9);--bg:light-dark(#fff,#0d1a14);--ink:light-dark(#0e2219,#eef6f0);--green:#e2502f;--g1:#f4f6f2;--g2:#dfe6e0}
+.cap{fill:#fff}.spx.s-summer .cap,.spx.s-autumn .cap{fill:none}.spx.s-spring .cap{opacity:.75}
+.spx.s-spring{--g1:#a9c98a;--g2:#8fb074}.spx.s-summer{--g1:#5f9a55;--g2:#4c8246}.spx.s-autumn{--g1:#c79a4a;--g2:#a97f3c}.spx #mapS .done{stroke:#ff8a6b}
 #led{background:#0b0d10;border-top:4px solid var(--green)}
 #led .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:center;padding-block:12px;min-height:92px}
 #ledS{color:#ff6b5e;font-weight:700;font-size:15px;line-height:1.35}
@@ -64,7 +67,7 @@ body.odo{--blue:#00657a;--act:light-dark(#00657a,#79d6e8);--onact:light-dark(#ff
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
 .seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
 .nex .go button.on{box-shadow:inset 0 0 0 4px #cfd5dd}
-#veh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}#veh button{line-height:1.3;padding:8px 10px}#veh span{display:block;font-size:13px;font-weight:400}
+#veh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}#veh button{line-height:1.3;padding:8px 10px}#veh span{display:block;font-size:13px;font-weight:400}
 .bar .sp{flex:1}
 
 #snd{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:14px;font-size:14px;color:var(--sub)}#snd meter{width:140px;height:18px}#wakeT{margin:4px 0 0;font-size:14px;color:var(--sub);min-height:1.55em}#keep{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}#sndT{flex:1 1 260px}#sndT.bad{color:light-dark(#b3152f,#ff93a3);font-weight:700}
@@ -94,6 +97,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act)}
 #txt .sfx{color:#cdeb95}#txt .on .sfx{color:#2d5a00}
 footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0 0 6px;max-width:80ch}
 @media(max-width:900px){#opt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1080px){#veh{grid-template-columns:repeat(7,minmax(0,1fr))}#veh button{padding-inline:4px}}
 @media(max-width:700px){#veh{grid-template-columns:repeat(2,minmax(0,1fr))}#veh button:last-child{grid-column:1/-1}}
 @media(max-width:600px){#opt{grid-template-columns:minmax(0,1fr)}#txt li{grid-template-columns:minmax(0,1fr)}.go button{padding:12px}#led .w{grid-template-columns:minmax(0,1fr);min-height:128px}#ledZ{grid-column:1}}
 #poles,#near{will-change:transform}
@@ -159,8 +163,8 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <div class="f"><label for="exit">開門側</label><select id="exit"><option value="">不播報</option><option value="left">左側</option><option value="right">右側</option></select></div>
  </div>
  <div><h2>音樂與音效</h2>
-  <div class="f"><label for="mel">車內旋律</label><select id="mel"><option value="0">雪原（音樂盒）</option><option value="1">噴火灣（音樂盒）</option><option value="2">北極星（電子音）</option><option value="3">出境大廳（電子音）</option><option value="4">湖畔黃昏（音樂盒）</option><option value="5">伊豆海風（音樂盒）</option><option value="-1">無</option></select></div>
-  <div class="f"><label for="bell">發車旋律</label><select id="bell"><option value="0">啟程</option><option value="1">港都之晨</option><option value="3">地下月台</option><option value="4">神話之國</option><option value="5">溫泉鄉</option><option value="2">電鈴</option><option value="-1">無</option></select></div>
+  <div class="f"><label for="mel">車內旋律</label><select id="mel"><option value="0">雪原（音樂盒）</option><option value="1">噴火灣（音樂盒）</option><option value="2">北極星（電子音）</option><option value="3">出境大廳（電子音）</option><option value="4">湖畔黃昏（音樂盒）</option><option value="5">伊豆海風（音樂盒）</option><option value="6">日光杉並木（音樂盒）</option><option value="-1">無</option></select></div>
+  <div class="f"><label for="bell">發車旋律</label><select id="bell"><option value="0">啟程</option><option value="1">港都之晨</option><option value="3">地下月台</option><option value="4">神話之國</option><option value="5">溫泉鄉</option><option value="6">朱色之橋</option><option value="2">電鈴</option><option value="-1">無</option></select></div>
   <div class="f"><label for="amb">站間聲音</label><select id="amb"><option value="all">行駛聲＋軌道聲</option><option value="rail">只有軌道聲</option><option value="motor">只有行駛聲</option></select></div>
   <div class="pads" id="pads"></div>
  </div>
@@ -185,7 +189,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 <!-- 備援：不支援 Wake Lock 的瀏覽器，靠播放這段無聲黑畫面影片避免休眠 -->
 <video id="keep" playsinline loop aria-hidden="true" tabindex="-1"><source type="video/mp4" src="data:video/mp4;base64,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dGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAxAAAACGZyZWUAAARDbWRhdN4CAExhdmM2MC4zMS4xMDIAAjBADgAAAnAGBf//bNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTIgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAQZYiEBX///w9FAAFC3yddeAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGaOAr5YAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGaVAK+WAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGaYBXywAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGagBTywAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZqgFPLAARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZrAFPLAARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZrgEvLAARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBw=="><source type="video/webm" src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwEAAAAAAAy8EU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggGETbuMU6uEHFO7a1Osggym7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAxV0GNTGF2ZjYwLjE2LjEwMUSJiECvUAAAAAAAFlSua0CmrgEAAAAAAAA414EBc8WIUINnlz5bTFqcgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QdzWUA4ImwgSC6gSCagQKuAQAAAAAAAFzXgQJzxYjMmI6R0n3+d5yBACK1nIN1bmSIgQCGhkFfT1BVU1aqg2MuoFa7hATEtACDgQLhkZ+BAbWIQOdwAAAAAABiZIEQY6KTT3B1c0hlYWQBATgBgLsAAAAAABJUw2dA1nNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjAuMTYuMTAxc3PWY8CLY8WIUINnlz5bTFpnyKFFo4dFTkNPREVSRIeUTGF2YzYwLjMxLjEwMiBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA0LjAwMDAwMDAwMABzc9djwItjxYjMmI6R0n3+d2fIokWjh0VOQ09ERVJEh5VMYXZjNjAuMzEuMTAyIGxpYm9wdXNnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA0LjAwODAwMDAwMAAfQ7Z1SkDngQCji4IAAIAIC+Y7I6tgo6SBAACAMAIAnQEqIAAgAABHCIWFiIWEiAICAAeQ88nA/v+rUICjioIAFYAICKyzDsajioIAKYAICKyzDsajioIAPYAICKyzDsajioIAUYAICKyzDsajioIAZYAICKyzDsajioIAeYAICKyzDsajioIAjYAICKyzDsajioIAoYAICKyzDsajioIAtYAICKyzDsajioIAyYAICKyzDsajioIA3YAICKyzDsajioIA8YAICKyzDsajioIBBYAICKyzDsajioIBGYAICKyzDsajioIBLYAICKyzDsajioIBQYAICKyzDsajioIBVYAICKyzDsajioIBaYAICKyzDsajioIBfYAICKyzDsajioIBkYAICKyzDsajioIBpYAICKyzDsajioIBuYAICKyzDsajioIBzYAICKyzDsajioIB4YAICKyzDsajioIB9YAICKyzDsajlYEB9ACxAQABEBAAGAAYWC/0AAhwAKOKggIJgAgIrLMOxqOKggIdgAgIrLMOxqOKggIxgAgIrLMOxqOKggJFgAgIrLMOxqOKggJZgAgIrLMOxqOKggJtgAgIrLMOxqOKggKBgAgIrLMOxqOKggKVgAgIrLMOxqOKggKpgAgIrLMOxqOKggK9gAgIrLMOxqOKggLRgAgIrLMOxqOKggLlgAgIrLMOxqOKggL5gAgIrLMOxqOKggMNgAgIrLMOxqOKggMhgAgIrLMOxqOKggM1gAgIrLMOxqOKggNJgAgIrLMOxqOKggNdgAgIrLMOxqOKggNxgAgIrLMOxqOKggOFgAgIrLMOxqOKggOZgAgIrLMOxqOKggOtgAgIrLMOxqOKggPBgAgIrLMOxqOKggPVgAgIrLMOxqOKggPpgAgIrLMOxqOVgQPoALEBAAEQEAAYABhYL/QACHAAo4qCA/2ACAissw7Go4qCBBGACAissw7Go4qCBCWACAissw7Go4qCBDmACAissw7Go4qCBE2ACAissw7Go4qCBGGACAissw7Go4qCBHWACAissw7Go4qCBImACAissw7Go4qCBJ2ACAissw7Go4qCBLGACAissw7Go4qCBMWACAissw7Go4qCBNmACAissw7Go4qCBO2ACAissw7Go4qCBQGACAissw7Go4qCBRWACAissw7Go4qCBSmACAissw7Go4qCBT2ACAissw7Go4qCBVGACAissw7Go4qCBWWACAissw7Go4qCBXmACAissw7Go4qCBY2ACAissw7Go4qCBaGACAissw7Go4qCBbWACAissw7Go4qCBcmACAissw7Go4qCBd2ACAissw7Go5WBBdwAsQEAARAQABgAGFgv9AAIcACjioIF8YAICKyzDsajioIGBYAICKyzDsajioIGGYAICKyzDsajioIGLYAICKyzDsajioIGQYAICKyzDsajioIGVYAICKyzDsajioIGaYAICKyzDsajioIGfYAICKyzDsajioIGkYAICKyzDsajioIGpYAICKyzDsajioIGuYAICKyzDsajioIGzYAICKyzDsajioIG4YAICKyzDsajioIG9YAICKyzDsajioIHCYAICKyzDsajioIHHYAICKyzDsajioIHMYAICKyzDsajioIHRYAICKyzDsajioIHWYAICKyzDsajioIHbYAICKyzDsajioIHgYAICKyzDsajioIHlYAICKyzDsajioIHqYAICKyzDsajioIHvYAICKyzDsajioIH0YAICKyzDsajlYEH0ACxAQABEBAAGAAYWC/0AAhwAKOKggflgAgIrLMOxqOKggf5gAgIrLMOxqOKgggNgAgIrLMOxqOKggghgAgIrLMOxqOKggg1gAgIrLMOxqOKgghJgAgIrLMOxqOKgghdgAgIrLMOxqOKgghxgAgIrLMOxqOKggiFgAgIrLMOxqOKggiZgAgIrLMOxqOKggitgAgIrLMOxqOKggjBgAgIrLMOxqOKggjVgAgIrLMOxqOKggjpgAgIrLMOxqOKggj9gAgIrLMOxqOKggkRgAgIrLMOxqOKggklgAgIrLMOxqOKggk5gAgIrLMOxqOKgglNgAgIrLMOxqOKgglhgAgIrLMOxqOKggl1gAgIrLMOxqOKggmJgAgIrLMOxqOKggmdgAgIrLMOxqOKggmxgAgIrLMOxqOKggnFgAgIrLMOxqOVgQnEALEBAAEQEAAYABhYL/QACHAAo4qCCdmACAissw7Go4qCCe2ACAissw7Go4qCCgGACAissw7Go4qCChWACAissw7Go4qCCimACAissw7Go4qCCj2ACAissw7Go4qCClGACAissw7Go4qCCmWACAissw7Go4qCCnmACAissw7Go4qCCo2ACAissw7Go4qCCqGACAissw7Go4qCCrWACAissw7Go4qCCsmACAissw7Go4qCCt2ACAissw7Go4qCCvGACAissw7Go4qCCwWACAissw7Go4qCCxmACAissw7Go4qCCy2ACAissw7Go4qCC0GACAissw7Go4qCC1WACAissw7Go4qCC2mACAissw7Go4qCC32ACAissw7Go4qCC5GACAissw7Go4qCC6WACAissw7Go4qCC7mACAissw7Go5WBC7gAsQEAARAQABgAGFgv9AAIcACjioILzYAICKyzDsajioIL4YAICKyzDsajioIL9YAICKyzDsajioIMCYAICKyzDsajioIMHYAICKyzDsajioIMMYAICKyzDsajioIMRYAICKyzDsajioIMWYAICKyzDsajioIMbYAICKyzDsajioIMgYAICKyzDsajioIMlYAICKyzDsajioIMqYAICKyzDsajioIMvYAICKyzDsajioIM0YAICKyzDsajioIM5YAICKyzDsajioIM+YAICKyzDsajioINDYAICKyzDsajioINIYAICKyzDsajioINNYAICKyzDsajioINSYAICKyzDsajioINXYAICKyzDsajioINcYAICKyzDsajioINhYAICKyzDsajioINmYAICKyzDsajioINrYAICKyzDsajlYENrACxAQABEBAUYABhYL/QACHAAKOKgg3BgAgIrLMOxqOKgg3VgAgIrLMOxqOKgg3pgAgIrLMOxqOKgg39gAgIrLMOxqOKgg4RgAgIrLMOxqOKgg4lgAgIrLMOxqOKgg45gAgIrLMOxqOKgg5NgAgIrLMOxqOKgg5hgAgIrLMOxqOKgg51gAgIrLMOxqOKgg6JgAgIrLMOxqOKgg6dgAgIrLMOxqOKgg6xgAgIrLMOxqOKgg7FgAgIrLMOxqOKgg7ZgAgIrLMOxqOKgg7tgAgIrLMOxqOKgg8BgAgIrLMOxqOKgg8VgAgIrLMOxqOKgg8pgAgIrLMOxqOKgg89gAgIrLMOxqOKgg9RgAgIrLMOxqOKgg9lgAgIrLMOxqOKgg95gAgIrLMOxqOKgg+NgAgIrLMOxqCToYqCD6EACAissw7GdaKEAM3+YBxTu2uRu4+zgQC3iveBAfGCAmDwgRA="></video>
 <footer class="w">
- <p>這是愛好者製作的模擬程式，與 JR 北海道、JR 東日本、JR 西日本、伊豆急行無關。廣播詞為仿寫，旋律皆為原創合成，並非實際錄音；月台、車次與停車站可自由設定，不代表真實時刻表。成田特快在東京站的連結與分離未模擬，踊り子也未包含往修善寺的列車。列車圖為簡化插畫。</p>
+ <p>這是愛好者製作的模擬程式，與 JR 北海道、JR 東日本、JR 西日本、伊豆急行、東武鐵道無關。廣播詞為仿寫，旋律皆為原創合成，並非實際錄音；月台、車次與停車站可自由設定，不代表真實時刻表。成田特快在東京站的連結與分離未模擬，踊り子也未包含往修善寺的列車。列車圖為簡化插畫。</p>
  <p>語音：男聲 nitech_jp_atr503_m001，© 名古屋工業大學、東京工業大學，<a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>，以 Open JTalk 合成並降低音高。英文：男聲 cmu_us_rms，© Carnegie Mellon University，以 Flite 合成。</p>
 </footer>
 
@@ -195,14 +199,17 @@ const $=i=>document.getElementById(i);
 const ST=[['函館','函館'],['五稜郭','五稜郭'],['新函館北斗','新函館北斗'],['大沼公園','大沼公園'],['森','森'],['八雲','八雲'],['長万部','長萬部'],['洞爺','洞爺'],['伊達紋別','伊達紋別'],['東室蘭','東室蘭'],['登別','登別'],['白老','白老'],['苫小牧','苫小牧'],['南千歳','南千歲'],['新札幌','新札幌'],['札幌','札幌'],
  ['成田空港','成田機場'],['空港第2ビル','機場第2航廈'],['成田','成田'],['佐倉','佐倉'],['四街道','四街道'],['千葉','千葉'],['東京','東京'],['品川','品川'],['渋谷','澀谷'],['新宿','新宿'],['武蔵小杉','武藏小杉'],['横浜','橫濱'],['戸塚','戶塚'],['大船','大船'],
  ['岡山','岡山'],['倉敷','倉敷'],['総社','總社'],['備中高梁','備中高梁'],['新見','新見'],['生山','生山'],['根雨','根雨'],['米子','米子'],['安来','安來'],['松江','松江'],['玉造温泉','玉造溫泉'],['宍道','宍道'],['出雲市','出雲市'],
- ['川崎','川崎'],['小田原','小田原'],['湯河原','湯河原'],['熱海','熱海'],['網代','網代'],['伊東','伊東'],['伊豆高原','伊豆高原'],['伊豆熱川','伊豆熱川'],['伊豆稲取','伊豆稻取'],['河津','河津'],['伊豆急下田','伊豆急下田']];
+ ['川崎','川崎'],['小田原','小田原'],['湯河原','湯河原'],['熱海','熱海'],['網代','網代'],['伊東','伊東'],['伊豆高原','伊豆高原'],['伊豆熱川','伊豆熱川'],['伊豆稲取','伊豆稻取'],['河津','河津'],['伊豆急下田','伊豆急下田'],
+ ['浅草','淺草'],['とうきょうスカイツリー','東京晴空塔'],['北千住','北千住'],['春日部','春日部'],['栃木','栃木'],['新鹿沼','新鹿沼'],['下今市','下今市'],['東武日光','東武日光'],['東武ワールドスクウェア','東武世界廣場'],['鬼怒川温泉','鬼怒川溫泉']];
 const TR={1:'可轉乘道南漁火鐵道線。',2:'可轉乘北海道新幹線。',6:'可轉乘函館線往俱知安、小樽方向。',9:'可轉乘往室蘭方向的列車。',12:'可轉乘日高線。',13:'可轉乘往新千歲機場、石勝線方向的列車。',
  16:'前往第 1 航廈的旅客，請在本站下車。',17:'前往第 2、第 3 航廈的旅客，請在本站下車。',18:'可轉乘成田線、京成線。',19:'可轉乘總武本線往成東方向。',21:'可轉乘內房線、外房線。',22:'可轉乘新幹線、山手線、京濱東北線、中央線。',23:'可轉乘東海道新幹線、京急線。',24:'可轉乘東急線、京王井之頭線、地下鐵。',25:'可轉乘中央線、小田急線、京王線、地下鐵。',26:'可轉乘南武線、東急線。',27:'可轉乘東海道線、根岸線、京急線、相鐵線。',28:'可轉乘地下鐵。',29:'可轉乘東海道線、根岸線、湘南單軌電車。',
  30:'可轉乘山陽新幹線、瀨戶大橋線、津山線、桃太郎線。',31:'可轉乘山陽線、水島臨海鐵道線。',32:'可轉乘桃太郎線、井原鐵道線。',34:'可轉乘姬新線、藝備線。',37:'可轉乘境線，以及山陰線往鳥取方向。',41:'可轉乘木次線。',42:'可轉乘山陰線往濱田方向，以及一畑電車。',
- 43:'可轉乘南武線、京濱東北線。',44:'可轉乘東海道新幹線、小田急線、箱根登山線、大雄山線。',46:'可轉乘東海道新幹線，以及東海道線往沼津方向。',48:'可轉乘伊豆急行線的普通列車。'};
-const ZH={hurry:'列車即將發車，要搭乘的旅客請儘快上車。',rush:'請勿奔跑搶搭，以免發生危險。',spring:'沿線櫻花正盛開，請欣賞窗外的風景。',summer:'天氣炎熱，請記得補充水分。',autumn:'沿線紅葉正美，請欣賞窗外的風景。',winter:'因下雪影響，列車可能誤點，敬請見諒。',slip:'月台因積雪濕滑，請小心腳步。',thanks_w:'感謝您今天搭乘 JR 西日本。',bye_w:'感謝您今天搭乘 JR 西日本。',reserved_w:'本列車全車為對號座。沒有對號座特急券的旅客，請告知乘務員。',thanks_e:'感謝您今天搭乘 JR 東日本。',bye_e:'感謝您今天搭乘 JR 東日本。',reserved:'本列車全車為對號座。持「座位未指定券」的旅客，請使用空位。',luggage:'大型行李請放置於行李放置處。',thanks:'感謝您今天搭乘 JR 北海道。',this:'本列車是',stops:'沿途停靠',tilt:'本列車過彎時車身會傾斜，站立的旅客請握好扶手。',smoke:'車廂內包含車門通道，全面禁菸。',left:'請由左側車門下車。',right:'請由右側車門下車。',forget:'請別忘了隨身物品。',bye:'感謝您今天搭乘 JR 北海道。',soon:'即將',term:'以本站為終點的列車即將進站。',noride:'本列車不開放乘車。',yellow:'為了您的安全，請退到黃線後方。',doors:'車門即將關閉，請小心。'};
+ 43:'可轉乘南武線、京濱東北線。',44:'可轉乘東海道新幹線、小田急線、箱根登山線、大雄山線。',46:'可轉乘東海道新幹線，以及東海道線往沼津方向。',48:'可轉乘伊豆急行線的普通列車。',
+ 54:'可轉乘地下鐵銀座線、都營淺草線。',55:'可在押上站轉乘地下鐵半藏門線、都營淺草線、京成線。',56:'可轉乘常磐線、筑波快線、地下鐵。',57:'可轉乘東武都市公園線。',58:'可轉乘兩毛線。',60:'可轉乘往東武日光、鬼怒川溫泉方向的普通列車。',63:'可轉乘往新藤原、會津方向的列車。'};
+const ZH={thanks_t:'感謝您今天搭乘東武鐵道。',bye_t:'感謝您今天搭乘東武鐵道。',cafe:'1 號車設有咖啡吧台，歡迎利用。',hurry:'列車即將發車，要搭乘的旅客請儘快上車。',rush:'請勿奔跑搶搭，以免發生危險。',spring:'沿線櫻花正盛開，請欣賞窗外的風景。',summer:'天氣炎熱，請記得補充水分。',autumn:'沿線紅葉正美，請欣賞窗外的風景。',winter:'因下雪影響，列車可能誤點，敬請見諒。',slip:'月台因積雪濕滑，請小心腳步。',thanks_w:'感謝您今天搭乘 JR 西日本。',bye_w:'感謝您今天搭乘 JR 西日本。',reserved_w:'本列車全車為對號座。沒有對號座特急券的旅客，請告知乘務員。',thanks_e:'感謝您今天搭乘 JR 東日本。',bye_e:'感謝您今天搭乘 JR 東日本。',reserved:'本列車全車為對號座。持「座位未指定券」的旅客，請使用空位。',luggage:'大型行李請放置於行李放置處。',thanks:'感謝您今天搭乘 JR 北海道。',this:'本列車是',stops:'沿途停靠',tilt:'本列車過彎時車身會傾斜，站立的旅客請握好扶手。',smoke:'車廂內包含車門通道，全面禁菸。',left:'請由左側車門下車。',right:'請由右側車門下車。',forget:'請別忘了隨身物品。',bye:'感謝您今天搭乘 JR 北海道。',soon:'即將',term:'以本站為終點的列車即將進站。',noride:'本列車不開放乘車。',yellow:'為了您的安全，請退到黃線後方。',doors:'車門即將關閉，請小心。'};
 /* 車種與路線。st：車站編號，依 s 方向排列；tun：從該站往下一站（s 方向）的區間有隧道，為概略設定；odd：奇數車次的方向；def：預設值 */
 const NEX={tun:[16,17,21,22],ttl:'成田特快 E259 廣播機',alt:'紅白車身的 E259 系成田特快行駛在東京天際線前',cls:'nex',svc:['nex'],max:54,odd:'h',thanks:'thanks_e',bye:'bye_e',note:['reserved','luggage','smoke'],noteL:'對號座、行李與禁菸提醒',envL:'馬達與行駛聲'};
+const SPX={tun:[],ttl:'特急 SPACIA X 廣播機',alt:'白色車身的 N100 系 SPACIA X 行駛在日光連山、杉樹與朱紅色神橋前',cls:'spx',svc:['spacia'],max:12,odd:'s',thanks:'thanks_t',bye:'bye_t',note:['reserved_w','cafe','smoke'],noteL:'對號座、咖啡吧台與禁菸提醒',envL:'馬達與行駛聲'};
 const RT={
  hokuto:{btn:['283 系 北斗','函館 — 札幌'],ttl:'北斗特急 283 廣播機',alt:'藍色車頭的 283 系特急行駛在雪山與海灣旁',cls:'',svc:['super','hokuto'],max:24,odd:'s',thanks:'thanks',bye:'bye',note:['tilt','smoke'],noteL:'傾斜行駛與禁菸提醒',envL:'柴油引擎與行駛聲',
   tun:[2,6,7,8],st:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],def:{dir:'s',svc:'super',num:5,plat:4,exit:'',mel:0,bell:0,cur:7,pass:[]}},
@@ -213,8 +220,10 @@ const RT={
  odoriko:{btn:['E257 系 踊り子','東京 — 伊豆急下田'],ttl:'特急踊子號 E257 廣播機',alt:'藍白車身的 E257 系踊り子行駛在伊豆海岸，遠方是伊豆大島',cls:'odo',svc:['odoriko'],max:20,odd:'s',thanks:'thanks_e',bye:'bye_e',note:['reserved','smoke'],noteL:'對號座與禁菸提醒',envL:'馬達與行駛聲',
   tun:[44,45,46,47,49,50,51,52],st:[22,23,43,27,29,44,45,46,47,48,49,50,51,52,53],def:{dir:'s',svc:'odoriko',num:5,plat:9,exit:'',mel:5,bell:5,cur:46,pass:[47]},
   // 東京近郊的車站和成田特快共用，但路線圖範圍不同，另設位置
-  xy:{22:[330,26,'l'],23:[322,50,'r'],27:[288,98,'r'],29:[256,114,'b']}}};
-const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲'],odoriko:['踊り子','特急踊子']};
+  xy:{22:[330,26,'l'],23:[322,50,'r'],27:[288,98,'r'],29:[256,114,'b']}},
+ spxn:{...SPX,btn:['N100 系 SPACIA X','淺草 — 東武日光'],st:[54,55,56,57,58,59,60,61],def:{dir:'s',svc:'spacia',num:5,plat:5,exit:'',mel:6,bell:6,cur:57,pass:[]}},
+ spxk:{...SPX,btn:['N100 系 SPACIA X','淺草 — 鬼怒川溫泉'],st:[54,55,56,57,58,59,60,62,63],def:{dir:'s',svc:'spacia',num:3,plat:5,exit:'',mel:6,bell:6,cur:57,pass:[]}}};
+const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲'],odoriko:['踊り子','特急踊子'],spacia:['スペーシア X','特急 SPACIA X']};
 const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,oLoc:true,kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45,vR:60};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
@@ -283,7 +292,7 @@ function script(kind,place,i){
 }
 /* 日文行轉成英文行：沿用同一組片段編號，英文片段以 e_ 開頭 */
 const toEn=l=>({z:l.z,en:1,c:l.c.flatMap(k=>{
- const t=k.match(/^(super|hokuto|nex|yakumo|odoriko)_(\d+)$/);
+ const t=k.match(/^(super|hokuto|nex|yakumo|odoriko|spacia)_(\d+)$/);
  if(t)return[`e_svc_${t[1]}`,`e_num_${t[2]}`];
  return k==='soon'?[]:['e_'+k.replace(/^(come|go)_/,'for_')];
 })});
@@ -366,14 +375,16 @@ const MEL=[
  {q:.24,p:syn,n:[[76,1],[80,1],[83,1],[88,2],[85,1],[83,2],[81,1],[80,1],[78,1],[76,4]],b:[[52,3],[57,5],[59,3],[52,4]]},
  {q:.26,p:syn,n:[[69,1],[76,1],[81,2],[80,1],[76,1],[78,2],[73,1],[76,1],[81,4]],b:[[57,4],[54,4],[57,6]]},
  {q:.32,p:box,n:[[74,2],[77,1],[79,1],[81,2],[79,1],[77,1],[74,1],[72,1],[74,4]],b:[[50,4],[53,4],[50,6]]},
- {q:.25,p:box,n:[[81,1],[79,1],[77,2],[72,1],[77,1],[79,1],[82,2],[81,1],[79,1],[77,5]],b:[[53,4],[58,3],[60,4],[53,5]]}];
+ {q:.25,p:box,n:[[81,1],[79,1],[77,2],[72,1],[77,1],[79,1],[82,2],[81,1],[79,1],[77,5]],b:[[53,4],[58,3],[60,4],[53,5]]},
+ {q:.27,p:box,n:[[74,1],[76,1],[79,2],[81,1],[84,2],[81,1],[79,1],[76,1],[74,2],[76,1],[72,4]],b:[[48,4],[53,4],[55,5],[48,4]]}];
 const BELL=[
  {q:.2,p:syn,n:[[72,1],[76,1],[79,1],[84,1],[83,2],[79,2],[77,1],[81,1],[84,1],[89,1],[88,2],[84,2],[86,1],[84,1],[81,1],[79,1],[77,1],[79,1],[81,1],[83,1],[84,6]],b:[[48,8],[53,8],[55,8],[48,6]]},
  {q:.24,p:box,n:[[77,2],[81,1],[84,2],[81,1],[82,2],[79,1],[77,3],[74,2],[77,1],[82,2],[81,1],[79,2],[76,1],[77,5]],b:[[53,6],[58,6],[58,6],[60,3],[53,5]]},
  null, // 電鈴，另外合成
  {q:.17,p:syn,n:[[74,1],[79,1],[83,1],[86,2],[83,1],[81,1],[84,1],[88,2],[86,1],[83,2],[79,1],[81,1],[83,1],[84,1],[86,1],[81,2],[78,1],[79,6]],b:[[55,6],[60,5],[55,5],[50,5],[55,6]]},
  {q:.2,p:box,n:[[74,1],[79,1],[81,2],[84,1],[81,1],[79,2],[76,1],[79,1],[81,1],[86,3],[84,1],[81,1],[79,1],[76,1],[74,2],[76,1],[79,5]],b:[[55,6],[60,6],[57,6],[55,8]]},
- {q:.18,p:box,n:[[77,1],[81,1],[84,1],[82,1],[79,2],[82,1],[86,2],[84,1],[81,2],[79,1],[77,1],[82,1],[81,1],[79,1],[76,1],[79,1],[77,6]],b:[[53,6],[58,6],[53,6],[60,4],[53,6]]}];
+ {q:.18,p:box,n:[[77,1],[81,1],[84,1],[82,1],[79,2],[82,1],[86,2],[84,1],[81,2],[79,1],[77,1],[82,1],[81,1],[79,1],[76,1],[79,1],[77,6]],b:[[53,6],[58,6],[53,6],[60,4],[53,6]]},
+ {q:.19,p:syn,n:[[67,1],[72,1],[76,1],[79,2],[81,1],[79,1],[76,2],[74,1],[76,1],[81,2],[84,1],[83,1],[79,2],[76,1],[79,1],[84,6]],b:[[48,6],[53,6],[55,7],[48,6]]}];
 function music(o,b,t,m){let u=t;for(const[n,l]of m.n){if(n)m.p(o,b,u,n,l*m.q+.35,.3);u+=l*m.q}let w=t;for(const[n,l]of m.b){m.p(o,b,w,n,l*m.q+.3,.2);w+=l*m.q}return u-t}
 function diesel(o,b,t,d,shape){
  const g=ac.createGain(),lp=ac.createBiquadFilter(),n=ac.createBufferSource();
@@ -461,7 +472,8 @@ function seaFx(o,b,t,d,vol=1){
 const LOC={0:['港口汽笛與海鷗','ship','gull','lake'],1:['路面電車','tram','crowd'],2:['新幹線通過','shinkan'],3:['湖邊鳥鳴','bird','lake'],4:['噴火灣海浪','wave'],5:['海浪與海鷗','wave','gull'],6:['海浪','wave'],7:['洞爺湖水聲與鳥鳴','lake','bird'],8:['海浪','wave'],9:['港口汽笛','ship','wave'],10:['登別溫泉','onsen'],11:['太平洋海浪','wave'],12:['渡輪汽笛與海鷗','ship','gull'],13:['新千歲機場的飛機','farplane'],14:['街上人群','crowd'],15:['鐘樓鐘聲與人群','clock','crowd'],
  16:['飛機起降','plane'],17:['飛機起降','plane'],18:['成田山鐘聲與遠處飛機','temple','farplane'],19:['城下町鳥鳴','bird'],20:['住宅區鳥鳴','bird'],21:['街上人群','crowd'],22:['旅客人潮與新幹線','crowd','shinkan'],23:['旅客人潮','crowd'],24:['行人號誌與人潮','signal','crowd'],25:['擁擠人潮','crowd'],26:['通勤人潮','crowd'],27:['橫濱港汽笛','ship','crowd'],28:['通勤人潮','crowd'],29:['大船觀音寺鐘聲','temple','bird'],
  30:['路面電車','tram','crowd'],31:['倉敷川水聲','stream','bird'],32:['吉備路鳥鳴','bird'],33:['高梁川溪流','stream'],34:['山間溪流與鳥鳴','stream','bird'],35:['山間溪流與鳥鳴','stream','bird'],36:['日野川溪流','stream'],37:['鬼太郎的木屐聲','geta'],38:['民謠鼓聲','tsuzumi'],39:['宍道湖水聲與鐘聲','lake','temple'],40:['玉造溫泉','onsen','stream'],41:['宍道湖水聲','lake','bird'],42:['神樂太鼓與笛聲','kagura'],
- 43:['旅客人潮','crowd'],44:['小田原風鈴','furin'],45:['溫泉與溪流','onsen','stream'],46:['熱海海浪與海鷗','wave','gull'],47:['漁港海鷗','gull','lake'],48:['伊東溫泉與海浪','onsen','wave'],49:['森林鳥鳴','bird'],50:['溫泉蒸氣與海浪','onsen','wave'],51:['漁港海浪與海鷗','wave','gull'],52:['河津川溪流與鳥鳴','stream','bird'],53:['下田港黑船汽笛','ship','gull','wave']};
+ 43:['旅客人潮','crowd'],44:['小田原風鈴','furin'],45:['溫泉與溪流','onsen','stream'],46:['熱海海浪與海鷗','wave','gull'],47:['漁港海鷗','gull','lake'],48:['伊東溫泉與海浪','onsen','wave'],49:['森林鳥鳴','bird'],50:['溫泉蒸氣與海浪','onsen','wave'],51:['漁港海浪與海鷗','wave','gull'],52:['河津川溪流與鳥鳴','stream','bird'],53:['下田港黑船汽笛','ship','gull','wave'],
+ 54:['淺草寺鐘聲與仲見世人潮','temple','crowd'],55:['觀光人潮','crowd'],56:['通勤人潮','crowd'],57:['街上人群與鳥鳴','crowd','bird'],58:['巴波川水聲','stream'],59:['鹿沼秋祭鼓聲','tsuzumi','bird'],60:['SL 大樹蒸汽火車','sl'],61:['日光山寺鐘聲與鳥鳴','temple','bird'],62:['森林鳥鳴','bird'],63:['鬼怒川溪流與溫泉','stream','onsen']};
 /* k：各聲音的工具。N 持續噪音（回傳音量、頻率），P 一次性音，E 每隔一段時間觸發 */
 const LFX={
  plane(k,v=1,c=1){ // 起飛與降落輪流
@@ -482,6 +494,9 @@ const LFX={
  bird(k){k.E(.8,2.4,4.6,u=>{const f=k.r(3300,4700),n=Math.floor(k.r(3,7));for(let i=0;i<n;i++)k.P(u+i*.17,.12,[[f*1.12,f,f*1.2]],.2)})},
  gull(k){k.E(1,5,9,u=>{const n=Math.floor(k.r(3,6)),f=k.r(1000,1250);for(let i=0;i<n;i++)k.P(u+i*.5,.42,[[f,f*1.45,f*.85],[f*2,f*2.9,f*1.7]],.14*(1-i*.12),'triangle')})}, // 呀—呀—
  ship(k){k.E(.8,14,20,u=>{for(const[a,d]of[[0,1.1],[1.6,2.8]])k.P(u+a,d,[[104,108,107],[131,136,135],[208,216,214]],.2,'sawtooth',420)})},
+ sl(k){const[g]=k.N('bandpass',420,.8),[h]=k.N('highpass',1800,.5);h.linearRampToValueAtTime(.06,k.t+1);k.E(.6,17,21,u=>{ // 汽笛後慢慢起步
+  for(const[a,d]of[[0,1.9],[2.2,.5]])k.P(u+a,d,[[372,392,366],[468,494,462],[558,588,550]],.1,'sawtooth',1500);
+  let a=u+3.6;for(let i=0;i<20;i++){g.setValueAtTime(0,a);g.linearRampToValueAtTime(i%4?1.1:1.7,a+.05);g.linearRampToValueAtTime(0,a+.24);a+=Math.max(.27,.75-i*.035)}})},
  temple(k){k.E(.6,10,13,u=>{for(const[r,v,d]of[[1,.34,7],[2.02,.2,5],[2.74,.14,3.5],[4.1,.08,1.6]])k.H(u,128*r,d,v)})},
  clock(k){k.E(.6,11,14,u=>{for(let i=0;i<3;i++)for(const[r,v,d]of[[1,.2,2.6],[2.4,.1,1.5],[3.1,.06,.9]])k.H(u+i*1.9,440*r,d,v)})},
  furin(k){k.E(.4,.35,2.2,u=>{const f=k.r(2500,3400);k.H(u,f,1.6,.2);k.H(u,f*2.76,.5,.07)})},
@@ -787,6 +802,37 @@ ${oCar(362,560)}${oDoor(384)}${win(436,8)}
 <path d="M930 252H1014Q1008 268 994 270H944z" fill="#2b323d"/>
 <path d="M1004 212q14 2 18 11h-18z" fill="#fffbe0"/>
 </g></g>`;
+/* N100 系 SPACIA X：胡粉白車身、六角格紋車窗；背景為男體山、杉樹與朱紅色神橋 */
+const hexa=(x,n)=>Array.from({length:n},(_,i)=>{const a=x+i*44;return`<path d="M${a} 188l10-15h19l10 15-10 15h-19z" fill="#3f5563" stroke="#8b7b55" stroke-width="2"/><path d="M${a+11} 200l12-23h7l-12 23z" fill="#8aa0ab" opacity=".55"/>`}).join('');
+const sDoor=x=>`<rect x="${x}" y="162" width="32" height="80" rx="3" fill="#e3e1d8" stroke="#a9a596"/><rect x="${x+9}" y="174" width="14" height="30" rx="3" fill="#15191c"/>`;
+const sCar=(x,w)=>`${bogie(x+30)}${bogie(x+w-110)}<rect x="${x+120}" y="244" width="${w-240}" height="17" fill="#383d40"/><path d="M${x} 160q0-12 12-12H${x+w-12}q12 0 12 12v84H${x}z" fill="url(#wh)"/><path d="M${x} 160q0-12 12-12H${x+w-12}q12 0 12 12z" fill="#c9c6ba"/><rect x="${x}" y="168" width="${w}" height="40" fill="#15191c"/><path d="M${x} 222H${x+w}" stroke="#b79b5b" stroke-width="2.5"/><rect x="${x}" y="236" width="${w}" height="8" fill="#5d6164"/>`;
+const cedar=(x,h,c)=>`<path d="M${x} ${244-h}l16 ${h*.36}h-7l13 ${h*.32}h-7l13 ${h*.32}h-56l13-${h*.32}h-7l13-${h*.32}h-7z" fill="${c}"/>`;
+const spxArt=()=>`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4d3a"/><stop offset=".55" stop-color="#86b5a2"/><stop offset="1" stop-color="#f4ecd2"/></linearGradient>
+<linearGradient id="wh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffefa"/><stop offset=".7" stop-color="#f1efe7"/><stop offset="1" stop-color="#cfccc0"/></linearGradient></defs>
+<g id="flip"><rect width="1200" height="262" fill="url(#sky)"/>
+<path d="M420 200Q560 170 650 96Q690 62 716 62H742Q770 64 808 98Q900 172 1040 200z" fill="#4f7f74"/><path d="M742 62Q770 64 808 98Q900 172 1040 200H830Q800 130 742 62z" fill="#3d685f"/>
+<path class="cap" d="M650 96Q690 62 716 62H742Q770 64 808 98L786 92 770 110 748 88 728 114 706 92 684 108 672 94z"/>
+<path d="M0 206Q180 150 380 186T760 180T1200 176V250H0z" fill="#5f8c6e"/>
+<path d="M1030 246Q1110 176 1200 188" stroke="#d63a22" stroke-width="9" fill="none"/><path d="M1030 226Q1110 156 1200 168M1050 212v24M1078 192v24M1108 178v24M1140 170v24M1172 167v24" stroke="#d63a22" stroke-width="5" fill="none"/>
+<g id="near">${Array.from({length:12},(_,i)=>cedar(i*150+20,[74,58,82,64][i%4],'#2c5a45')+cedar(i*150+84,[52,70,56,76][i%4],'#36694f')).join('')}</g>
+<rect y="240" width="1200" height="70" fill="var(--g1)"/><rect y="262" width="1200" height="48" fill="var(--g2)"/>
+<path d="M0 274h1200v14H0z" fill="#8b8d86"/><path d="M0 273h1200" stroke="#363b3a" stroke-width="4"/><path d="M0 104h1200" stroke="#30343c" stroke-width="2"/>
+<g id="poles">${[0,1,2,3,4,5,6].map(i=>mast(i*240+60)).join('')}</g>
+<g id="train">
+${sCar(-190,540)}${panto(120)}${sDoor(-140)}${hexa(-84,8)}${sDoor(296)}
+<rect x="350" y="164" width="12" height="80" fill="#23282b"/>
+${sCar(362,540)}${sDoor(384)}${hexa(440,8)}
+<path d="M800 148H916Q946 148 966 166L1030 224Q1040 234 1038 242Q1035 252 1022 252H800z" fill="url(#wh)"/>
+<path d="M800 148H916Q946 148 966 166L970 170H800z" fill="#c9c6ba"/>
+<path d="M800 168H948Q962 170 972 180L1000 206Q1004 212 996 212H930L916 208H800z" fill="#15191c"/><path d="M944 172l38 36h-13l-36-36z" fill="#8aa0ab" opacity=".5"/>
+${hexa(800,2)}
+<path d="M890 208l12-40M904 208l12-40" stroke="#f1efe7" stroke-width="4"/>
+<path d="M800 222H1027" stroke="#b79b5b" stroke-width="2.5"/>
+<path d="M800 238H1037Q1036 252 1022 252H800z" fill="#5d6164"/>
+<path d="M934 252H1024Q1018 268 1002 270H948z" fill="#2b3033"/>
+<path d="M1000 222h27l8 9h-28z" fill="#fff6d2"/>
+</g></g>`;
 /* 隧道牆面與燈：插在風景和列車之間，平時透明 */
 const WALL=`<g id="tn"><path d="M0 0H1200V310H0z" fill="#14161b"/><path d="M0 60H1200V262H0z" fill="#23262d"/><path d="M0 60h1200M0 214h1200" stroke="#3a3f49" stroke-width="3"/><path d="M0 262H1200V310H0z" fill="#1a1c21"/><path d="M0 274h1200v14H0z" fill="#33363d"/><path d="M0 273h1200" stroke="#6b7079" stroke-width="4"/><g id="lamps">${[0,1,2,3,4,5,6].map(i=>`<path d="M${i*240-20} 92h110l46 90h-202z" fill="#ffe9b0" opacity=".09"/><rect x="${i*240}" y="84" width="70" height="9" rx="2" fill="#ffe9b0"/>`).join('')}</g></g>`;
 let art;
@@ -809,7 +855,7 @@ const falling=q=>{
  const layer=(id,n,k)=>{const a=Array.from({length:n},()=>[Math.round(rnd()*1400),Math.round(rnd()*310)]);const one=a.map(([x,y])=>bit(x,y,k)).join('');return`<g id="${id}">${one}<g transform="translate(160 -310)">${one}</g></g>`};
  const w=q==='winter';return`<g id="fall">${layer('fall1',w?60:22,1.15)}${layer('fall2',w?70:20,.75)}</g>`;
 };
-function scene(){const key=R().cls+sea();if(art===key)return;art=key;const q=sea(),html=({nex:nexArt,yak:yakArt,odo:odoArt}[R().cls]||hokutoArt)().replace('<g id="train">',WALL+'<g id="train">').replace('<g id="poles">',trees(q)+'<g id="poles">');
+function scene(){const key=R().cls+sea();if(art===key)return;art=key;const q=sea(),html=({nex:nexArt,yak:yakArt,odo:odoArt,spx:spxArt}[R().cls]||hokutoArt)().replace('<g id="train">',WALL+'<g id="train">').replace('<g id="poles">',trees(q)+'<g id="poles">');
  $('scene').innerHTML=html.slice(0,html.lastIndexOf('</g>'))+falling(q)+'</g>';$('scene').setAttribute('aria-label',R().alt)}
 
 /* ---- KATO 模式：一顆按鈕輪流播發車、進站，播完自動前進；kp 是下一個要播的廣播 ---- */
@@ -846,9 +892,10 @@ function mark(k,l){
 const XY=[[150,280,'r'],[162,258,'r'],[128,238,'l'],[146,214,'r'],[122,190,'l'],[84,156,'l'],[72,104,'l'],[124,78,'t'],[146,102,'r'],[172,134,'b'],[206,114,'b'],[240,94,'b'],[280,76,'r'],[288,50,'r'],[270,28,'r'],[240,16,'l'],
  [352,110,'e'],[338,78,'u'],[300,70,'b'],[262,86,'t'],[238,112,'r'],[206,136,'b'],[130,92,'r'],[126,136,'r'],[94,116,'l'],[92,82,'l'],[100,166,'l'],[86,202,'r'],[62,232,'r'],[50,262,'r'],
  [334,254,'b'],[286,272,'b'],[272,242,'l'],[242,208,'l'],[206,168,'l'],[172,130,'l'],[214,106,'r'],[200,64,'r'],[166,58,'t'],[122,46,'t'],[106,70,'b'],[70,76,'t'],[32,92,'b'],
- [308,74,'r'],[170,110,'t'],[138,126,'l'],[122,146,'l'],[134,166,'r'],[128,188,'l'],[144,208,'r'],[128,228,'l'],[114,248,'r'],[92,262,'l'],[76,284,'r']];
+ [308,74,'r'],[170,110,'t'],[138,126,'l'],[122,146,'l'],[134,166,'r'],[128,188,'l'],[144,208,'r'],[128,228,'l'],[114,248,'r'],[92,262,'l'],[76,284,'r'],
+ [262,284,'r'],[250,262,'r'],[234,238,'l'],[216,192,'r'],[188,144,'l'],[200,112,'r'],[178,82,'l'],[106,62,'l'],[196,50,'r'],[208,20,'r']];
 const pt=i=>R().xy?.[i]||XY[i];
-const SEAS={'':[[112,132,'內浦灣'],[290,206,'太平洋']],nex:[[186,196,'東京灣']],yak:[[290,24,'日本海'],[170,290,'瀨戶內海']],odo:[[250,190,'相模灣']]};
+const SEAS={'':[[112,132,'內浦灣'],[290,206,'太平洋']],nex:[[186,196,'東京灣']],yak:[[290,24,'日本海'],[170,290,'瀨戶內海']],odo:[[250,190,'相模灣']],spx:[[80,34,'日光連山'],[310,170,'關東平原']]};
 const LAB={r:[13,5,'start'],l:[-13,5,'end'],t:[0,-13,'middle'],b:[0,24,'middle'],e:[18,24,'end'],u:[32,-14,'end']};
 let trip=null; // 全程自動播放中的區間 {a,b}
 /* a 站到 b 站之間走了 f（0–1）時的座標，沿途經過通過站 */
@@ -907,7 +954,7 @@ function draw(){
  $('veh').innerHTML=Object.entries(RT).map(([k,v])=>`<button data-r="${k}" aria-pressed="${k===S.route}">${v.btn[0]}<span>${v.btn[1]}</span></button>`).join('');
  $('svc').innerHTML=rt.svc.map(k=>`<option value="${k}">${SVC[k][0]}</option>`).join('');
  $('season').options[0].text=`自動（現在：${SEA[nowSea()]}）`;for(const k in SEA)document.body.classList.toggle('s-'+k,k===sea());
- for(const k of['nex','yak','odo'])document.body.classList.toggle(k,rt.cls===k);scene();
+ for(const k of['nex','yak','odo','spx'])document.body.classList.toggle(k,rt.cls===k);scene();
  $('num').innerHTML=nums.map(n=>`<option value="${n}">${n} 號</option>`).join('');
  for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','season','vV','vM','vE','vR'])$(k).value=S[k];
  for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc','loop','wake','kauto'])$(k).checked=S[k];
