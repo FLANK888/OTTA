@@ -58,8 +58,19 @@ ST = [
     ("Tamatsukuri-Onsen", "t aa0 m aa1 t s uw0 k uw0 r iy0 ow1 n s eh0 n"),
     ("Shinji", "sh ih1 n jh iy0"),
     ("Izumoshi", "iy0 z uw0 m ow1 sh iy0"),
+    ("Kawasaki", "k aa0 w aa0 s aa1 k iy0"),
+    ("Odawara", "ow0 d aa0 w aa1 r aa0"),
+    ("Yugawara", "y uw0 g aa0 w aa1 r aa0"),
+    ("Atami", "aa1 t aa0 m iy0"),
+    ("Ajiro", "aa1 jh iy0 r ow0"),
+    ("Ito", "iy1 t ow0"),
+    ("Izu-Kogen", "iy1 z uw0 k ow1 g eh0 n"),
+    ("Izu-Atagawa", "iy1 z uw0 aa0 t aa1 g aa0 w aa0"),
+    ("Izu-Inatori", "iy1 z uw0 iy0 n aa1 t ao0 r iy0"),
+    ("Kawazu", "k aa1 w aa0 z uw0"),
+    ("Izukyu-Shimoda", "iy1 z uw0 k y uw0 sh iy0 m ow1 d aa0"),
 ]
-TERMINALS = (0, 15, 16, 25, 29, 30, 42)
+TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53)
 WORDS = {n: p for n, p in ST if p}
 WORDS.update({
     "Hokuto": "hh ow1 k uw0 t ow0",
@@ -104,6 +115,12 @@ WORDS.update({
     "Kisuki": "k iy1 s uw0 k iy0",
     "Hamada": "hh aa0 m aa1 d aa0",
     "Ichibata": "iy0 ch iy0 b aa1 t aa0",
+    "Odoriko": "ow0 d ow1 r iy0 k ow0",
+    "Hakone": "hh aa0 k ow1 n eh0",
+    "Tozan": "t ow1 z aa0 n",
+    "Daiyuzan": "d ay1 y uw0 z aa0 n",
+    "Numazu": "n uw1 m aa0 z uw0",
+    "Izukyu": "iy1 z uw0 k y uw0",
 })
 CHANGE = "Please change here for "
 c = {
@@ -115,6 +132,7 @@ c = {
     "bye_w": "Thank you for traveling with JR West.",
     "reserved_w": "All seats on this train are reserved. If you do not have a reserved seat ticket, please tell the crew.",
     "svc_yakumo": "the limited express Yakumo,",
+    "svc_odoriko": "the limited express Odoriko,",
     "this": "This is",
     "svc_super": "the limited express Super Hokuto,",
     "svc_hokuto": "the limited express Hokuto,",
@@ -164,6 +182,10 @@ c = {
     "tr_37": CHANGE + "the Sakai line, and the Sanin line for Tottori.",
     "tr_41": CHANGE + "the Kisuki line.",
     "tr_42": CHANGE + "the Sanin line for Hamada, and the Ichibata Electric Railway.",
+    "tr_43": CHANGE + "the Nambu line, and the Keihin-Tohoku line.",
+    "tr_44": CHANGE + "the Tokaido Shinkansen, the Odakyu line, the Hakone Tozan line, and the Daiyuzan line.",
+    "tr_46": CHANGE + "the Tokaido Shinkansen, and the Tokaido line for Numazu.",
+    "tr_48": CHANGE + "local trains on the Izukyu line.",
 }
 for i in range(1, 55):
     c[f"num_{i}"] = f"number {i},"
