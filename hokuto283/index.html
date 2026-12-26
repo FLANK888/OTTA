@@ -34,6 +34,12 @@ header p{margin:0}
 #iv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-top:12px}#iv>div:not(.ck){display:grid;grid-template-columns:auto minmax(0,1fr) 5.6em;gap:12px;align-items:center}#iv output{font-weight:700;font-variant-numeric:tabular-nums}body:not(.kato) .ko{display:none}
 @media(max-width:800px){#iv{grid-template-columns:minmax(0,1fr)}#iv label{min-width:9.2em}}
 @media(max-width:600px){#iv>div:not(.ck){grid-template-columns:minmax(0,1fr) auto;gap:0 12px}#iv input[type=range]{grid-column:1/-1;grid-row:2}}
+/* 季節配色：g1 近景、g2 地面、mt/mt2 山、cap 山頂積雪 */
+body{--g1:#f4f8ff;--g2:#e3ebf7;--mt:#fff;--mt2:#b9cfea}
+.s-spring{--g1:#a9c98a;--g2:#8fb074;--mt:#dfe9f5;--mt2:#9db4d0}.s-summer{--g1:#5f9a55;--g2:#4c8246;--mt:#5b8570;--mt2:#446a5c}.s-autumn{--g1:#c79a4a;--g2:#a97f3c;--mt:#8d7f78;--mt2:#6e635f}
+.yak.s-spring{--g1:#7d7440;--g2:#5c5530;--cap:#ffe6c4}.yak.s-summer{--g1:#56622f;--g2:#3f4926;--cap:#7c3f30}.yak.s-autumn{--g1:#8a4a24;--g2:#5e331f;--cap:#7c3f30}.yak.s-winter{--g1:#efe2da;--g2:#cfbfb8;--cap:#fff3e2}
+#trees,#fall1,#fall2{will-change:transform}.run #trees{animation:mv2 5s linear infinite}#fall1{animation:fall 7s linear infinite}#fall2{animation:fall 11s linear infinite}.run #fall1{animation-duration:3.5s}.run #fall2{animation-duration:5.5s}.tun #fall{opacity:0}
+@keyframes fall{to{transform:translate(-160px,310px)}}
 #led{background:#0b0d10;border-top:4px solid var(--green)}
 #led .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:center;padding-block:12px;min-height:92px}
 #ledS{color:#ff6b5e;font-weight:700;font-size:15px;line-height:1.35}
@@ -88,7 +94,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 .rev #flip{transform:translateX(1200px) scaleX(-1)}
 @keyframes mv{to{transform:translateX(-240px)}}@keyframes mv2{to{transform:translateX(-600px)}}
 @keyframes tilt{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-@media(prefers-reduced-motion:reduce){.run *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.run *,#fall1,#fall2{animation:none!important}}
 </style>
 </head>
 <body>
@@ -136,6 +142,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 <section id="opt" class="w">
  <div><h2>列車</h2>
   <div class="f"><label for="svc">列車名</label><select id="svc"></select></div>
+  <div class="f"><label for="season">季節</label><select id="season"><option value="auto"></option><option value="spring">春</option><option value="summer">夏</option><option value="autumn">秋</option><option value="winter">冬</option></select></div>
   <div class="f"><label for="num">車次</label><select id="num"></select></div>
   <div class="f"><label for="plat">月台</label><select id="plat"></select></div>
   <div class="f"><label for="exit">開門側</label><select id="exit"><option value="">不播報</option><option value="left">左側</option><option value="right">右側</option></select></div>
@@ -149,6 +156,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
  <div><h2>廣播內容與音量</h2>
   <div class="ck"><input type="checkbox" id="oList"><label for="oList">播報沿途停車站</label></div>
   <div class="ck"><input type="checkbox" id="oNote"><label for="oNote" id="noteL"></label></div>
+  <div class="ck"><input type="checkbox" id="oSea"><label for="oSea">季節廣播</label></div>
   <div class="ck"><input type="checkbox" id="oTr"><label for="oTr">轉乘資訊</label></div>
   <div class="ck"><input type="checkbox" id="oEnv"><label for="oEnv" id="envL"></label></div>
   <div class="ck"><input type="checkbox" id="oTun"><label for="oTun">全程播放時經過隧道</label></div>
@@ -176,7 +184,7 @@ const ST=[['函館','函館'],['五稜郭','五稜郭'],['新函館北斗','新�
 const TR={1:'可轉乘道南漁火鐵道線。',2:'可轉乘北海道新幹線。',6:'可轉乘函館線往俱知安、小樽方向。',9:'可轉乘往室蘭方向的列車。',12:'可轉乘日高線。',13:'可轉乘往新千歲機場、石勝線方向的列車。',
  16:'前往第 1 航廈的旅客，請在本站下車。',17:'前往第 2、第 3 航廈的旅客，請在本站下車。',18:'可轉乘成田線、京成線。',19:'可轉乘總武本線往成東方向。',21:'可轉乘內房線、外房線。',22:'可轉乘新幹線、山手線、京濱東北線、中央線。',23:'可轉乘東海道新幹線、京急線。',24:'可轉乘東急線、京王井之頭線、地下鐵。',25:'可轉乘中央線、小田急線、京王線、地下鐵。',26:'可轉乘南武線、東急線。',27:'可轉乘東海道線、根岸線、京急線、相鐵線。',28:'可轉乘地下鐵。',29:'可轉乘東海道線、根岸線、湘南單軌電車。',
  30:'可轉乘山陽新幹線、瀨戶大橋線、津山線、桃太郎線。',31:'可轉乘山陽線、水島臨海鐵道線。',32:'可轉乘桃太郎線、井原鐵道線。',34:'可轉乘姬新線、藝備線。',37:'可轉乘境線，以及山陰線往鳥取方向。',41:'可轉乘木次線。',42:'可轉乘山陰線往濱田方向，以及一畑電車。'};
-const ZH={thanks_w:'感謝您今天搭乘 JR 西日本。',bye_w:'感謝您今天搭乘 JR 西日本。',reserved_w:'本列車全車為對號座。沒有對號座特急券的旅客，請告知乘務員。',thanks_e:'感謝您今天搭乘 JR 東日本。',bye_e:'感謝您今天搭乘 JR 東日本。',reserved:'本列車全車為對號座。持「座位未指定券」的旅客，請使用空位。',luggage:'大型行李請放置於行李放置處。',thanks:'感謝您今天搭乘 JR 北海道。',this:'本列車是',stops:'沿途停靠',tilt:'本列車過彎時車身會傾斜，站立的旅客請握好扶手。',smoke:'車廂內包含車門通道，全面禁菸。',left:'請由左側車門下車。',right:'請由右側車門下車。',forget:'請別忘了隨身物品。',bye:'感謝您今天搭乘 JR 北海道。',soon:'即將',term:'以本站為終點的列車即將進站。',noride:'本列車不開放乘車。',yellow:'為了您的安全，請退到黃線後方。',doors:'車門即將關閉，請小心。'};
+const ZH={spring:'沿線櫻花正盛開，請欣賞窗外的風景。',summer:'天氣炎熱，請記得補充水分。',autumn:'沿線紅葉正美，請欣賞窗外的風景。',winter:'因下雪影響，列車可能誤點，敬請見諒。',slip:'月台因積雪濕滑，請小心腳步。',thanks_w:'感謝您今天搭乘 JR 西日本。',bye_w:'感謝您今天搭乘 JR 西日本。',reserved_w:'本列車全車為對號座。沒有對號座特急券的旅客，請告知乘務員。',thanks_e:'感謝您今天搭乘 JR 東日本。',bye_e:'感謝您今天搭乘 JR 東日本。',reserved:'本列車全車為對號座。持「座位未指定券」的旅客，請使用空位。',luggage:'大型行李請放置於行李放置處。',thanks:'感謝您今天搭乘 JR 北海道。',this:'本列車是',stops:'沿途停靠',tilt:'本列車過彎時車身會傾斜，站立的旅客請握好扶手。',smoke:'車廂內包含車門通道，全面禁菸。',left:'請由左側車門下車。',right:'請由右側車門下車。',forget:'請別忘了隨身物品。',bye:'感謝您今天搭乘 JR 北海道。',soon:'即將',term:'以本站為終點的列車即將進站。',noride:'本列車不開放乘車。',yellow:'為了您的安全，請退到黃線後方。',doors:'車門即將關閉，請小心。'};
 /* 車種與路線。st：車站編號，依 s 方向排列；tun：從該站往下一站（s 方向）的區間有隧道，為概略設定；odd：奇數車次的方向；def：預設值 */
 const NEX={tun:[16,17,21,22],ttl:'成田特快 E259 廣播機',alt:'紅白車身的 E259 系成田特快行駛在東京天際線前',cls:'nex',svc:['nex'],max:54,odd:'h',thanks:'thanks_e',bye:'bye_e',note:['reserved','luggage','smoke'],noteL:'對號座、行李與禁菸提醒',envL:'馬達與行駛聲'};
 const RT={
@@ -187,7 +195,7 @@ const RT={
  yakumo:{btn:['273 系 やくも','岡山 — 出雲市'],ttl:'特急八雲 273 廣播機',alt:'古銅色的 273 系やくも在夕陽下行駛於宍道湖與大山旁',cls:'yak',svc:['yakumo'],max:30,odd:'s',thanks:'thanks_w',bye:'bye_w',note:['reserved_w','tilt','smoke'],noteL:'對號座、傾斜行駛與禁菸提醒',envL:'馬達與行駛聲',
   tun:[33,34,35],st:[30,31,32,33,34,35,36,37,38,39,40,41,42],def:{dir:'s',svc:'yakumo',num:9,plat:2,exit:'',mel:4,bell:4,cur:37,pass:[32,35,36,40,41]}}};
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
@@ -196,6 +204,12 @@ const save=()=>{try{localStorage.setItem('hokuto283',JSON.stringify(S))}catch(e)
 
 /* KATO 模式：行駛聲由 KATO Sound Box 負責，網頁不播 */
 const env=()=>S.oEnv&&!S.kato;
+
+/* ---- 季節 ---- */
+const SEA={spring:'春',summer:'夏',autumn:'秋',winter:'冬'};
+const nowSea=()=>['winter','spring','summer','autumn'][Math.floor((new Date().getMonth()+1)%12/3)]; // 12–2 月冬、3–5 月春…
+const sea=()=>SEA[S.season]?S.season:nowSea();
+const snowy=()=>sea()==='winter'&&R().cls!=='nex'; // 東京冬天少雪，成田特快不下雪
 
 /* ---- 路線 ---- */
 const R=()=>RT[S.route];
@@ -220,6 +234,7 @@ function script(kind,place,i){
    L.push(mel,i===first()&&say(ZH[R().thanks],R().thanks),say(`本列車是${trainZ()}，開往${dest()}。`,'this',T(),`for_${last()}`));
    if(S.oList)L.push(listLine(i));
    if(S.oNote)L.push(...R().note.map(k=>say(ZH[k],k)));
+   if(S.oSea&&(sea()!=='winter'||snowy()))L.push(say(ZH[sea()],sea()));
    L.push(nextLine(i));
   }else{
    L.push(sfx(['ding'],'月台提示音'),say(`${S.plat} 號月台，${trainZ()}，開往${dest()}，即將發車。`,`out_${S.plat}`,T(),`go_${last()}`));
@@ -230,11 +245,13 @@ function script(kind,place,i){
   L.push(mel,end?say(`即將抵達終點站 ${dest()}。`,`soonend_${last()}`):say(`即將抵達 ${ST[i][1]}。`,`arr_${i}`));
   if(S.exit)L.push(say(ZH[S.exit],S.exit));
   if(S.oTr&&TR[i])L.push(say(TR[i],`tr_${i}`));
+  if(S.oSea&&snowy())L.push(say(ZH.slip,'slip'));
   L.push(say(ZH.forget,'forget'),end&&say(ZH[R().bye],R().bye));
  }else{
   L.push(sfx(['ding'],'月台提示音'));
   if(end)L.push(say(`${trainZ()}即將進入 ${S.plat} 號月台，本列車以本站為終點。`,'soon',`in_${S.plat}`,T(),'term'),say(ZH.noride,'noride'));
   else L.push(say(`${trainZ()}，開往${dest()}，即將進入 ${S.plat} 號月台。`,'soon',`in_${S.plat}`,T(),`come_${last()}`));
+  if(S.oSea&&snowy())L.push(say(ZH.slip,'slip'));
   L.push(say(ZH.yellow,'yellow'),sfx(['horn'],'汽笛'),env()&&sfx(['enter'],'列車進站'),sfx(['door'],'開門提示音'));
  }
  return speak(L.filter(l=>l&&!(S.kato&&l.s?.[0]==='horn')));
@@ -336,18 +353,19 @@ function jointBuf(){
 }
 /* 站間行駛聲：加速 → 巡航 → 減速，途中有接縫、道岔、會車與平交道 */
 function ride(o,b,t,d){
+ const jg=sea()==='winter'?1.25:sea()==='summer'?.75:1,mute=snowy()?.6:1; // 冬天接縫大、積雪吸音；夏天接縫小
  const rail=S.amb!=='motor',motor=S.amb!=='rail',dies=S.route==='hokuto',end=t+d,rnd=(a,z)=>a+Math.random()*(z-a);
  const up=Math.min(16,d*.3),dn=Math.min(14,d*.25);
  const v=u=>Math.min(1,.5+.5*(u-t)/up,.45+.55*(end-u)/dn); // 相對速度 .45–1
  const m=ac.createGain();m.gain.setValueAtTime(0,t);m.gain.linearRampToValueAtTime(1,t+1.5);m.gain.setValueAtTime(1,end-1.5);m.gain.linearRampToValueAtTime(0,end);m.connect(b);
  const curve=(par,f,step=2)=>{par.setValueAtTime(f(t),t);for(let u=t+step;u<end;u+=step)par.linearRampToValueAtTime(f(u),u);par.linearRampToValueAtTime(f(end),end)};
- const hiss=(type,f,q,g,rate)=>{const n=ac.createBufferSource(),x=ac.createBiquadFilter(),a=ac.createGain();n.buffer=noise;n.loop=true;n.playbackRate.value=rate;x.type=type;x.Q.value=q;curve(x.frequency,u=>f*(.6+.4*v(u)));curve(a.gain,u=>g*v(u)**1.5*rnd(.82,1.12));n.connect(x).connect(a).connect(m);n.start(t,Math.random());n.stop(end);o.push(n)};
+ const hiss=(type,f,q,g,rate)=>{const n=ac.createBufferSource(),x=ac.createBiquadFilter(),a=ac.createGain();n.buffer=noise;n.loop=true;n.playbackRate.value=rate;x.type=type;x.Q.value=q;curve(x.frequency,u=>f*(.6+.4*v(u))*(mute<1?.8:1));curve(a.gain,u=>g*(f>500?mute*mute:1)*v(u)**1.5*rnd(.82,1.12));n.connect(x).connect(a).connect(m);n.start(t,Math.random());n.stop(end);o.push(n)};
  const hit=(u,g,rate=1)=>{const n=ac.createBufferSource(),a=ac.createGain();n.buffer=jointBuf();n.playbackRate.value=rate;a.gain.value=g;n.connect(a).connect(m);n.start(u);n.stop(u+1.4);o.push(n)};
  if(rail){
   for(const x of[['lowpass',300,.6,1.05,1],['lowpass',210,.5,.8,.83],['bandpass',760,.7,.3,.91],['bandpass',2300,.6,.06,1.07]])hiss(...x);
   // 接縫：有縫鋼軌與長鋼軌區段交替
   let on=true,sw=t+rnd(24,36);
-  for(let u=t+.8;u<end-1.2;u+=.86/v(u)){if(u>sw){on=!on;sw=u+(on?rnd(22,36):rnd(7,12))}hit(u,(on?.85:.22)*rnd(.85,1.1)*(.6+.4*v(u)),.82+.18*v(u))}
+  for(let u=t+.8;u<end-1.2;u+=.86/v(u)){if(u>sw){on=!on;sw=u+(on?rnd(22,36):rnd(7,12))}hit(u,jg*(on?.85:.22)*rnd(.85,1.1)*(.6+.4*v(u)),.82+.18*v(u))}
   // 道岔：連續快速的撞擊聲
   for(let u=t+rnd(18,30);u<end-6;u+=rnd(34,55))for(let k=0;k<7;k++)hit(u+k*.17+rnd(0,.04),rnd(.4,.75),rnd(1.05,1.3));
  }
@@ -372,6 +390,24 @@ function idling(o,b,t,d){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(dies?.5:.2,t+1);g.gain.setValueAtTime(dies?.5:.2,t+d-1);g.gain.linearRampToValueAtTime(0,t+d);
  lp.type='lowpass';lp.frequency.value=dies?300:700;lp.connect(g).connect(b);n.buffer=noise;n.loop=true;n.connect(lp);n.start(t);n.stop(t+d);o.push(n);
  for(const[k,v]of[[1,.4],[2,.3],[3.02,.18]]){const x=ac.createOscillator(),q=ac.createGain();x.type=dies?'sawtooth':'sine';x.frequency.value=f*k;q.gain.value=v;x.connect(q).connect(lp);x.start(t);x.stop(t+d);o.push(x)}
+}
+/* 車站外的季節聲：春天黃鶯、夏天蟬鳴、秋天鈴蟲、冬天風聲 */
+function seaFx(o,b,t,d,vol=1){
+ const m=ac.createGain(),end=t+d,rnd=(a,z)=>a+Math.random()*(z-a),q=sea();
+ m.gain.setValueAtTime(0,t);m.gain.linearRampToValueAtTime(vol,t+1);m.gain.setValueAtTime(vol,end-1);m.gain.linearRampToValueAtTime(0,end);m.connect(b);
+ const air=(type,f,k)=>{const n=ac.createBufferSource(),x=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;n.loop=true;x.type=type;x.frequency.value=f;x.Q.value=k;g.gain.setValueAtTime(0,t);n.connect(x).connect(g).connect(m);n.start(t,Math.random());n.stop(end);o.push(n);return[g.gain,x.frequency]};
+ if(q==='summer'){
+  const[jii]=air('bandpass',6200,5);jii.linearRampToValueAtTime(.5,t+2);
+  const[min]=air('bandpass',4300,9); // 「咪—咪咪咪—」
+  for(let u=t+.6;u<end-3.4;u+=rnd(3.6,4.4)){for(let k=0;k<6;k++){min.setValueAtTime(.15,u+k*.36);min.linearRampToValueAtTime(1.9,u+k*.36+.12);min.linearRampToValueAtTime(.25,u+k*.36+.34)}min.linearRampToValueAtTime(1.3,u+2.4);min.linearRampToValueAtTime(0,u+3.2)}
+ }else if(q==='autumn'){
+  for(const[f,a,z]of[[4150,.3,.9],[4480,.9,1.6]])for(let u=t+a;u<end-1.4;u+=rnd(1.3,z+1.2)){const x=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain();x.frequency.value=f;l.frequency.value=24;lg.gain.value=.055;l.connect(lg).connect(g.gain);g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(.07,u+.25);g.gain.linearRampToValueAtTime(0,u+.95);const e=ac.createGain();e.gain.setValueAtTime(0,u);e.gain.linearRampToValueAtTime(1,u+.2);e.gain.linearRampToValueAtTime(0,u+.95);x.connect(g).connect(e).connect(m);x.start(u);l.start(u);x.stop(u+1);l.stop(u+1);o.push(x,l)}
+ }else if(q==='winter'){
+  const[g,f]=air('bandpass',420,1.4);for(let u=t+1.5;u<end;u+=rnd(1.4,2.6)){g.linearRampToValueAtTime(rnd(.25,1.3),u);f.linearRampToValueAtTime(rnd(300,720),u)}
+ }else for(let u=t+.8;u<end-2.4;u+=rnd(4,7)){ // 「呵——呵起啾」
+  const x=ac.createOscillator(),g=ac.createGain(),v=.17;x.frequency.setValueAtTime(1480,u);x.frequency.setValueAtTime(1500,u+.95);x.frequency.setValueAtTime(2150,u+1.02);x.frequency.linearRampToValueAtTime(3300,u+1.14);x.frequency.setValueAtTime(2900,u+1.2);x.frequency.linearRampToValueAtTime(1900,u+1.45);
+  g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(v,u+.7);g.gain.linearRampToValueAtTime(0,u+.97);g.gain.linearRampToValueAtTime(v*1.2,u+1.04);g.gain.linearRampToValueAtTime(.02,u+1.17);g.gain.linearRampToValueAtTime(v,u+1.24);g.gain.linearRampToValueAtTime(0,u+1.5);x.connect(g).connect(m);x.start(u);x.stop(u+1.6);o.push(x);
+ }
 }
 /* 過隧道：進洞的壓力聲 → 洞內轟鳴與回音 → 出洞。base 為 true 時一併加上行駛聲（單獨試聽用） */
 function tunnelFx(o,b,t,base){
@@ -401,11 +437,12 @@ const FX={
  door:(o,t)=>{for(let k=0;k<4;k++)tone(o,bus.vM,t+k*.42,k%2?1047:1319,.4,.26);return 1.9},
  horn:(o,t)=>{for(const[u,d]of[[0,.35],[.5,1.1]])for(const f of S.route==='hokuto'?[311,370,466]:[440,554,659]){const x=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();x.type='sawtooth';x.frequency.setValueAtTime(f*.96,t+u);x.frequency.linearRampToValueAtTime(f,t+u+.07);l.type='lowpass';l.frequency.value=1700;g.gain.setValueAtTime(0,t+u);g.gain.linearRampToValueAtTime(.13,t+u+.05);g.gain.setValueAtTime(.13,t+u+d-.1);g.gain.linearRampToValueAtTime(0,t+u+d);x.connect(l).connect(g).connect(bus.vM);x.start(t+u);x.stop(t+u+d);o.push(x)}return 2},
  leave:(o,t)=>diesel(o,bus.vE,t,9,'leave'),enter:(o,t)=>diesel(o,bus.vE,t,7,'enter'),run:(o,t)=>diesel(o,bus.vE,t,8,'run'),tunnel:(o,t,base)=>tunnelFx(o,bus.vE,t,base),
+ sea:(o,t)=>{seaFx(o,bus.vE,t,9,1.6);return 9},
  demo:(o,t)=>ride(o,bus.vE,t,16),
  /* 站間行駛：ride 一次排好整段聲音，回傳到隧道（或終點）為止的長度；rest 為出隧道後剩下的時間 */
  ride:(o,t,tun)=>{const d=until(t,leg.from+S.gap,tun?20:8,`下一站 ${ST[stopsAfter(S.cur)[0]][1]}，`,'後播放進站廣播');if(env())ride(o,bus.vE,t,d);return tun?(d-10)*.45:d},
  rest:(o,t)=>leg.to-t,
- dwell:(o,t)=>{const d=until(t,leg.from+S.stay,5,`停靠 ${ST[S.cur][1]}，`,'後發車');if(env())idling(o,bus.vE,t,d);return d}, // 停站
+ dwell:(o,t)=>{const d=until(t,leg.from+S.stay,5,`停靠 ${ST[S.cur][1]}，`,'後發車');if(env()){idling(o,bus.vE,t,d);seaFx(o,bus.vE,t,d)}return d}, // 停站
  wait:(o,t,[dep,from])=>until(t,from+(dep?S.gap:S.stay),5,'','後自動播放')}; // KATO 模式的空檔，不出聲
 /* 排定間隔：到 at 為止，但至少 min 秒；倒數文字為 pre＋時間＋post */
 function until(t,at,min,pre,post){const d=Math.max(min,at-t);Object.assign(leg,{start:t,to:t+d,pre,post});return d}
@@ -454,6 +491,7 @@ async function play(L,mode,run){
  }
  if(S.loop&&!run&&!mode.startsWith('kato'))t+=2.5;
  if(run&&env())diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
+ if(env()&&S.place==='plat'&&(mode==='dep'||mode==='arr'))seaFx(me.nodes,bus.vE,t0,t-t0,.5);
  document.body.classList.toggle('run',!!run);
  return new Promise(ok=>{
   me.done=ok;let at=-1;
@@ -505,13 +543,13 @@ const hokutoArt=()=>`<defs>
 <linearGradient id="nose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2468dc"/><stop offset="1" stop-color="#0b347f"/></linearGradient></defs>
 <g id="flip"><rect width="1200" height="240" fill="url(#sky)"/>
 <path d="M0 172Q160 140 300 150T620 158T960 140T1200 158V200H0z" fill="#8fb7de"/>
-<path d="M520 178Q640 130 706 72Q716 60 730 68L752 62Q764 52 776 66Q850 138 1010 178z" fill="#fff"/>
-<path d="M752 62Q764 52 776 66Q850 138 1010 178H800Q796 130 768 108Q776 84 752 62z" fill="#b9cfea"/>
+<path d="M520 178Q640 130 706 72Q716 60 730 68L752 62Q764 52 776 66Q850 138 1010 178z" fill="var(--mt)"/>
+<path d="M752 62Q764 52 776 66Q850 138 1010 178H800Q796 130 768 108Q776 84 752 62z" fill="var(--mt2)"/>
 <path d="M600 178q50-22 72-48l10 24 18-22 8 30 24-18 10 34z" fill="#5f86b8"/>
 <rect y="177" width="1200" height="60" fill="url(#sea)"/>
 <path d="M620 190h160M680 199h190M560 208h90M840 188h70" stroke="#d6ebff" stroke-width="2" opacity=".7"/>
-<g id="near"><path d="M0 240${Array.from({length:6},(_,i)=>`q75-${26+i%2*0} 150-10t150 10`).join('')}V310H0z" fill="#f4f8ff"/></g>
-<rect y="262" width="1200" height="48" fill="#e3ebf7"/>
+<g id="near"><path d="M0 240${Array.from({length:6},(_,i)=>`q75-${26+i%2*0} 150-10t150 10`).join('')}V310H0z" fill="var(--g1)"/></g>
+<rect y="262" width="1200" height="48" fill="var(--g2)"/>
 <path d="M0 274h1200l0 14H0z" fill="#7b8596"/><path d="M0 273h1200" stroke="#3b4453" stroke-width="4"/>
 <g id="poles">${[0,1,2,3,4,5,6].map(i=>pole(i*240+60)).join('')}</g>
 <path d="M0 288h1200v8H0z" fill="#8fa3c4" opacity=".5"/>
@@ -575,12 +613,12 @@ const yakArt=()=>`<defs>
 <path d="M0 178Q130 150 260 158T520 150T700 160V186H0z" fill="#a8583a"/>
 <path d="M470 184Q610 150 690 84Q706 70 722 78L742 70Q756 62 770 78Q850 150 980 184z" fill="#7c3f30"/>
 <path d="M742 70Q756 62 770 78Q850 150 980 184H820Q800 130 742 70z" fill="#5f2f27"/>
-<path d="M690 84Q706 70 722 78L742 70 756 86 744 104 732 92 718 112 706 94 686 106 672 100z" fill="#ffe6c4"/>
+<path d="M690 84Q706 70 722 78L742 70 756 86 744 104 732 92 718 112 706 94 686 106 672 100z" fill="var(--cap)"/>
 <rect y="180" width="1200" height="70" fill="url(#sea)"/>
 <path d="M1050 188h92M1064 196h64M1040 205h112M1072 214h48" stroke="#fff3d0" stroke-width="3" stroke-linecap="round"/>
 <path d="M1128 196q34-9 70 0z" fill="#3a2420"/>${pine(1146,192,1)}${pine(1164,191,1.2)}${pine(1183,193,.9)}
-<g id="near"><path d="M0 246${Array.from({length:6},()=>'q75-22 150-8t150 8').join('')}V310H0z" fill="#5a3a2c"/></g>
-<rect y="258" width="1200" height="52" fill="#4b3026"/>
+<g id="near"><path d="M0 246${Array.from({length:6},()=>'q75-22 150-8t150 8').join('')}V310H0z" fill="var(--g1)"/></g>
+<rect y="258" width="1200" height="52" fill="var(--g2)"/>
 <path d="M0 274h1200v14H0z" fill="#87695a"/><path d="M0 273h1200" stroke="#2c1d18" stroke-width="4"/><path d="M0 104h1200" stroke="#3a2420" stroke-width="2"/>
 <g id="poles">${[0,1,2,3,4,5,6].map(i=>mast(i*240+60)).join('')}</g>
 <g id="train">
@@ -599,7 +637,27 @@ ${yCar(362,540)}${yDoor(384)}${win(436,9)}
 /* 隧道牆面與燈：插在風景和列車之間，平時透明 */
 const WALL=`<g id="tn"><path d="M0 0H1200V310H0z" fill="#14161b"/><path d="M0 60H1200V262H0z" fill="#23262d"/><path d="M0 60h1200M0 214h1200" stroke="#3a3f49" stroke-width="3"/><path d="M0 262H1200V310H0z" fill="#1a1c21"/><path d="M0 274h1200v14H0z" fill="#33363d"/><path d="M0 273h1200" stroke="#6b7079" stroke-width="4"/><g id="lamps">${[0,1,2,3,4,5,6].map(i=>`<path d="M${i*240-20} 92h110l46 90h-202z" fill="#ffe9b0" opacity=".09"/><rect x="${i*240}" y="84" width="70" height="9" rx="2" fill="#ffe9b0"/>`).join('')}</g></g>`;
 let art;
-function scene(){if(art===R().cls)return;art=R().cls;$('scene').innerHTML=({nex:nexArt,yak:yakArt}[art]||hokutoArt)().replace('<g id="train">',WALL+'<g id="train">');$('scene').setAttribute('aria-label',R().alt)}
+/* 季節的樹與飄落物；樹每 600px 重複一次，配合捲動 */
+const TREE={spring:['#f9c3d6','#ee9dbb'],summer:['#4f9152','#356b3c'],autumn:['#e58a32','#c94f27']};
+const tree=(x,h,q)=>{
+ const y=258,t=y-h;
+ if(q==='winter')return R().cls==='nex'
+  ?`<path d="M${x} ${y}V${t+14}M${x} ${y-h*.45}l-22-26M${x} ${y-h*.55}l24-28M${x} ${y-h*.75}l-14-20" stroke="#57444c" stroke-width="5" stroke-linecap="round" fill="none"/>`
+  :`<path d="M${x} ${t}l30 48h-14l24 38h-16l22 ${h-86}h-92l22-${h-86}h-16l24-38h-14z" fill="#3f6a63"/><path d="M${x} ${t}l30 48q-14-9-20 0q-10-10-20 0q-8-8-20 0zM${x-40} ${t+86}l24-38 16 8 16-8 24 38q-16-12-26 0q-14-12-28 0q-12-12-26 0z" fill="#f6faff"/>`;
+ const[a,b]=TREE[q];
+ return`<path d="M${x-5} ${y}l3-${h*.6}h5l4 ${h*.6}z" fill="#5b4038"/><circle cx="${x+18}" cy="${t+46}" r="28" fill="${b}"/><circle cx="${x-20}" cy="${t+44}" r="27" fill="${a}"/><circle cx="${x}" cy="${t+27}" r="29" fill="${a}"/><path d="M${x+8} ${t+2}a29 29 0 0 1 10 48a40 40 0 0 0-10-48z" fill="${b}" opacity=".6"/>`;
+};
+const trees=q=>`<g id="trees">${[0,1,2].map(n=>[[40,142],[178,118],[325,150],[490,126]].map(([x,h])=>tree(x+n*600,h,q)).join('')).join('')}</g>`;
+const falling=q=>{
+ if(q==='summer'||q==='winter'&&!snowy())return'';
+ let z=7;const rnd=()=>(z=z*16807%2147483647)/2147483647; // 固定亂數，每次畫面相同
+ const tint=q==='spring'?['#ffd9e6','#f7a8c4']:['#f0a03c','#d4502a'];
+ const bit=(x,y,k)=>q==='winter'?`<circle cx="${x}" cy="${y}" r="${2.6*k}" fill="#fff"/>`:`<path d="M${x} ${y}q${6*k}-${7*k} ${12*k} 0q-${6*k} ${6*k}-${12*k} 0z" fill="${tint[(x+y+310)%2]}" transform="rotate(${x*7%180} ${x} ${y})"/>`;
+ const layer=(id,n,k)=>{const a=Array.from({length:n},()=>[Math.round(rnd()*1400),Math.round(rnd()*310)]);const one=a.map(([x,y])=>bit(x,y,k)).join('');return`<g id="${id}">${one}<g transform="translate(160 -310)">${one}</g></g>`};
+ const w=q==='winter';return`<g id="fall">${layer('fall1',w?60:22,1.15)}${layer('fall2',w?70:20,.75)}</g>`;
+};
+function scene(){const key=R().cls+sea();if(art===key)return;art=key;const q=sea(),html=({nex:nexArt,yak:yakArt}[R().cls]||hokutoArt)().replace('<g id="train">',WALL+'<g id="train">').replace('<g id="poles">',trees(q)+'<g id="poles">');
+ $('scene').innerHTML=html.slice(0,html.lastIndexOf('</g>'))+falling(q)+'</g>';$('scene').setAttribute('aria-label',R().alt)}
 
 /* ---- KATO 模式：一顆按鈕輪流播發車、進站，播完自動前進；kp 是下一個要播的廣播 ---- */
 let trail=[];
@@ -664,10 +722,11 @@ function draw(){
  $('dirS').textContent='往'+ST[st.at(-1)][1];$('dirH').textContent='往'+ST[st[0]][1];
  $('veh').innerHTML=Object.entries(RT).map(([k,v])=>`<button data-r="${k}" aria-pressed="${k===S.route}">${v.btn[0]}<span>${v.btn[1]}</span></button>`).join('');
  $('svc').innerHTML=rt.svc.map(k=>`<option value="${k}">${SVC[k][0]}</option>`).join('');
+ $('season').options[0].text=`自動（現在：${SEA[nowSea()]}）`;for(const k in SEA)document.body.classList.toggle('s-'+k,k===sea());
  for(const k of['nex','yak'])document.body.classList.toggle(k,rt.cls===k);scene();
  $('num').innerHTML=nums.map(n=>`<option value="${n}">${n} 號</option>`).join('');
- for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','vV','vM','vE'])$(k).value=S[k];
- for(const k of['oList','oNote','oTr','oEnv','oTun','loop','wake','kauto'])$(k).checked=S[k];
+ for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','season','vV','vM','vE'])$(k).value=S[k];
+ for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','loop','wake','kauto'])$(k).checked=S[k];
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
  $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
  const c=$('line').querySelector('.cur'),l=$('line');l.scrollLeft=c.offsetLeft-l.offsetLeft-l.clientWidth/2+38;
@@ -693,7 +752,7 @@ function route(k){
 }
 $('veh').onclick=e=>{const b=e.target.closest('button');if(b){route(b.dataset.r);$('veh').querySelector('[aria-pressed=true]').focus()}};
 $('plat').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+1}">${i+1} 號月台</option>`).join('');
-const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']],['過隧道',()=>['tunnel',true]],['行駛與軌道聲',()=>['demo']]];
+const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']],['過隧道',()=>['tunnel',true]],['行駛與軌道聲',()=>['demo']],['季節聲',()=>['sea']]];
 $('pads').innerHTML=PAD.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
 $('pads').onclick=e=>{const p=PAD[e.target.dataset.p];if(p){const L=[sfx(p[1](),p[0])];session(async()=>{if(await play(L,'pad'))draw()});$('logH').textContent='試聽音效';$('txt').innerHTML=`<li><span class="sfx">♪ ${p[0]}</span></li>`}};
 $('dep').onclick=()=>announce('dep');$('arr').onclick=()=>announce('arr');$('auto').onclick=()=>job?.mode==='auto'?$('stop').click():auto();
@@ -707,6 +766,7 @@ document.addEventListener('keydown',e=>{
 });
 for(const k of['gap','stay'])$(k).oninput=e=>{S[k]=+e.target.value;$(k+'T').textContent=mmss(S[k]);save()}; // 從下一段開始生效
 $('kauto').onchange=e=>{S.kauto=e.target.checked;save();if(!S.kauto&&job?.mode==='katowait'){stop();quiet();draw()}};
+$('season').onchange=e=>set('season',e.target.value);
 $('amb').onchange=e=>set('amb',e.target.value);
 $('jump').onclick=()=>{held=false;awake(true);stop(true)};
 $('loop').onchange=e=>{S.loop=e.target.checked;save()};
@@ -717,7 +777,7 @@ $('skip').onclick=()=>set('pass',S.pass.includes(S.cur)?S.pass.filter(k=>k!==S.c
 $('all').onclick=()=>set('pass',[]);
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S[k]===b.dataset.v)return;const f=S.cur===first();set(k,b.dataset.v);if(k==='dir'&&f)set('cur',first())});
 for(const k of['svc','num','plat','exit','mel','bell'])$(k).onchange=e=>set(k,k==='svc'||k==='exit'?e.target.value:+e.target.value);
-for(const k of['oList','oNote','oTr','oEnv','oTun'])$(k).onchange=e=>set(k,e.target.checked);
+for(const k of['oList','oNote','oTr','oEnv','oTun','oSea'])$(k).onchange=e=>set(k,e.target.checked);
 for(const k of['vV','vM','vE'])$(k).oninput=e=>{S[k]=+e.target.value;vols();save()};
 
 draw();
