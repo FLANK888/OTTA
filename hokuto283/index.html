@@ -106,7 +106,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <div class="ck"><input type="checkbox" id="loop"><label for="loop">循環播放</label></div>
   <div class="ck"><input type="checkbox" id="wake"><label for="wake">播放時螢幕不休眠</label></div>
   <span class="sp"></span>
-  <button id="pause" disabled>暫停</button><button id="stop" disabled>停止</button>
+  <button id="jump" disabled>直達下一站</button><button id="pause" disabled>暫停</button><button id="stop" disabled>停止</button>
  </div>
  <div id="snd"><span>聲音輸出</span><meter id="lvl" min="0" max="1" value="0" aria-label="聲音輸出音量"></meter><span id="sndT"></span></div>
  <p id="wakeT" role="status"></p>
@@ -129,6 +129,8 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
  <div><h2>音樂與音效</h2>
   <div class="f"><label for="mel">車內旋律</label><select id="mel"><option value="0">雪原（音樂盒）</option><option value="1">噴火灣（音樂盒）</option><option value="2">北極星（電子音）</option><option value="3">出境大廳（電子音）</option><option value="4">湖畔黃昏（音樂盒）</option><option value="-1">無</option></select></div>
   <div class="f"><label for="bell">發車旋律</label><select id="bell"><option value="0">啟程</option><option value="1">港都之晨</option><option value="3">地下月台</option><option value="4">神話之國</option><option value="2">電鈴</option><option value="-1">無</option></select></div>
+  <div class="f"><label for="gap">站間時間</label><select id="gap"><option value="0">最短（約 8 秒）</option><option value="60">1 分鐘</option><option value="120">2 分鐘</option><option value="180">3 分鐘</option><option value="300">5 分鐘</option></select></div>
+  <div class="f"><label for="amb">站間聲音</label><select id="amb"><option value="all">行駛聲＋軌道聲</option><option value="rail">只有軌道聲</option><option value="motor">只有行駛聲</option></select></div>
   <div class="pads" id="pads"></div>
  </div>
  <div><h2>廣播內容與音量</h2>
@@ -172,7 +174,7 @@ const RT={
  yakumo:{btn:['273 系 やくも','岡山 — 出雲市'],ttl:'特急八雲 273 廣播機',alt:'古銅色的 273 系やくも在夕陽下行駛於宍道湖與大山旁',cls:'yak',svc:['yakumo'],max:30,odd:'s',thanks:'thanks_w',bye:'bye_w',note:['reserved_w','tilt','smoke'],noteL:'對號座、傾斜行駛與禁菸提醒',envL:'馬達與行駛聲',
   tun:[33,34,35],st:[30,31,32,33,34,35,36,37,38,39,40,41,42],def:{dir:'s',svc:'yakumo',num:9,plat:2,exit:'',mel:4,bell:4,cur:37,pass:[32,35,36,40,41]}}};
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,loop:false,wake:true,vV:90,vM:70,vE:45};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,amb:'all',loop:false,wake:true,vV:90,vM:70,vE:45};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
@@ -303,6 +305,50 @@ function diesel(o,b,t,d,shape){
  for(let u=t+1.2,gap=shape==='leave'?1.3:.75;u<t+d-1;u+=gap){for(const k of[0,.13])tick(o,g,u+k);if(shape==='leave')gap=Math.max(.5,gap*.86);if(shape==='enter')gap*=1.2}
  return d;
 }
+/* 鋼軌接縫聲「噠噠、噠噠」：兩個轉向架各兩軸，算好一段後重複使用 */
+let joint;
+function jointBuf(){
+ if(joint)return joint;
+ const R=ac.sampleRate,n=Math.floor(R*.8);joint=ac.createBuffer(1,n,R);const d=joint.getChannelData(0);
+ for(const[at,v]of[[0,1],[.075,.8],[.44,.92],[.515,.72]]){
+  let lp=0;const s=Math.floor(at*R);
+  for(let i=0;i<R*.2&&s+i<n;i++){const t=i/R;lp+=((Math.random()*2-1)-lp)*.16;
+   d[s+i]+=v*(lp*2.2*Math.exp(-t*42)+.55*Math.sin(6.283*88*t)*Math.exp(-t*26)+.16*Math.sin(6.283*410*t)*Math.exp(-t*55)+.05*Math.sin(6.283*1730*t)*Math.exp(-t*70))}
+ }
+ return joint;
+}
+/* 站間行駛聲：加速 → 巡航 → 減速，途中有接縫、道岔、會車與平交道 */
+function ride(o,b,t,d){
+ const rail=S.amb!=='motor',motor=S.amb!=='rail',dies=S.route==='hokuto',end=t+d,rnd=(a,z)=>a+Math.random()*(z-a);
+ const up=Math.min(16,d*.3),dn=Math.min(14,d*.25);
+ const v=u=>Math.min(1,.5+.5*(u-t)/up,.45+.55*(end-u)/dn); // 相對速度 .45–1
+ const m=ac.createGain();m.gain.setValueAtTime(0,t);m.gain.linearRampToValueAtTime(1,t+1.5);m.gain.setValueAtTime(1,end-1.5);m.gain.linearRampToValueAtTime(0,end);m.connect(b);
+ const curve=(par,f,step=2)=>{par.setValueAtTime(f(t),t);for(let u=t+step;u<end;u+=step)par.linearRampToValueAtTime(f(u),u);par.linearRampToValueAtTime(f(end),end)};
+ const hiss=(type,f,q,g,rate)=>{const n=ac.createBufferSource(),x=ac.createBiquadFilter(),a=ac.createGain();n.buffer=noise;n.loop=true;n.playbackRate.value=rate;x.type=type;x.Q.value=q;curve(x.frequency,u=>f*(.6+.4*v(u)));curve(a.gain,u=>g*v(u)**1.5*rnd(.82,1.12));n.connect(x).connect(a).connect(m);n.start(t,Math.random());n.stop(end);o.push(n)};
+ const hit=(u,g,rate=1)=>{const n=ac.createBufferSource(),a=ac.createGain();n.buffer=jointBuf();n.playbackRate.value=rate;a.gain.value=g;n.connect(a).connect(m);n.start(u);n.stop(u+1.4);o.push(n)};
+ if(rail){
+  for(const x of[['lowpass',300,.6,1.05,1],['lowpass',210,.5,.8,.83],['bandpass',760,.7,.3,.91],['bandpass',2300,.6,.06,1.07]])hiss(...x);
+  // 接縫：有縫鋼軌與長鋼軌區段交替
+  let on=true,sw=t+rnd(24,36);
+  for(let u=t+.8;u<end-1.2;u+=.86/v(u)){if(u>sw){on=!on;sw=u+(on?rnd(22,36):rnd(7,12))}hit(u,(on?.85:.22)*rnd(.85,1.1)*(.6+.4*v(u)),.82+.18*v(u))}
+  // 道岔：連續快速的撞擊聲
+  for(let u=t+rnd(18,30);u<end-6;u+=rnd(34,55))for(let k=0;k<7;k++)hit(u+k*.17+rnd(0,.04),rnd(.4,.75),rnd(1.05,1.3));
+ }
+ if(motor){
+  // 出力與惰行交替
+  const pw=[];for(let u=t+up,k=0;u<end;k++){pw.push([u,k%2?1:.35]);u+=rnd(12,22)}
+  const p=u=>{let q=1;for(const[a,g]of pw)if(u>=a)q=g;return u>end-dn?.4:q};
+  const lp=ac.createBiquadFilter(),g=ac.createGain();lp.type='lowpass';lp.frequency.value=dies?430:1500;lp.connect(g).connect(m);curve(g.gain,u=>(dies?.62:.17)*(.35+.65*p(u)));
+  for(const[k,a]of dies?[[1,.5],[1.505,.26],[2.01,.2],[.5,.3]]:[[1,.5],[2.01,.22],[2.98,.14]]){const x=ac.createOscillator(),q=ac.createGain();x.type='sawtooth';curve(x.frequency,u=>(dies?64+38*v(u)+8*p(u):150+430*v(u))*k,1.5);q.gain.value=a;x.connect(q).connect(lp);x.start(t);x.stop(end);o.push(x)}
+ }
+ // 會車：對向列車帶來的風壓聲
+ if(d>40)for(let u=t+rnd(32,55);u<end-18;u+=rnd(55,90)){
+  const n=ac.createBufferSource(),x=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;n.loop=true;x.type='bandpass';x.Q.value=.7;x.frequency.setValueAtTime(1000,u);x.frequency.exponentialRampToValueAtTime(420,u+2.6);g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(1.5,u+.18);g.gain.setValueAtTime(1.3,u+1.9);g.gain.exponentialRampToValueAtTime(.001,u+2.7);n.connect(x).connect(g).connect(m);n.start(u);n.stop(u+2.8);o.push(n);
+  for(let k=0;k<6;k++)hit(u+.1+k*.3,.6,1.35);
+ }
+ // 平交道警鈴：由近而遠，音調下降
+ if(d>40&&rail&&!R().cls.includes('nex'))for(let u=t+rnd(20,42);u<end-18;u+=rnd(48,80))for(let k=0;k<11;k++){const c=1/(1+((k-5)/1.7)**2),f=k<5?1.06:k===5?1:.94;for(const h of[705,745])tone(o,m,u+k*.36,h*f,.3,.3*c,'triangle')}
+}
 /* 過隧道：進洞的壓力聲 → 洞內轟鳴與回音 → 出洞。base 為 true 時一併加上行駛聲（單獨試聽用） */
 function tunnelFx(o,b,t,base){
  const d=10,a=t+1.2,z=t+d-1.4;
@@ -330,7 +376,12 @@ const FX={
  ding:(o,t)=>{[76,72,79].forEach((m,k)=>box(o,bus.vM,t+k*.38,m,1,.34));return 1.7},
  door:(o,t)=>{for(let k=0;k<4;k++)tone(o,bus.vM,t+k*.42,k%2?1047:1319,.4,.26);return 1.9},
  horn:(o,t)=>{for(const[u,d]of[[0,.35],[.5,1.1]])for(const f of S.route==='hokuto'?[311,370,466]:[440,554,659]){const x=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();x.type='sawtooth';x.frequency.setValueAtTime(f*.96,t+u);x.frequency.linearRampToValueAtTime(f,t+u+.07);l.type='lowpass';l.frequency.value=1700;g.gain.setValueAtTime(0,t+u);g.gain.linearRampToValueAtTime(.13,t+u+.05);g.gain.setValueAtTime(.13,t+u+d-.1);g.gain.linearRampToValueAtTime(0,t+u+d);x.connect(l).connect(g).connect(bus.vM);x.start(t+u);x.stop(t+u+d);o.push(x)}return 2},
- leave:(o,t)=>diesel(o,bus.vE,t,9,'leave'),enter:(o,t)=>diesel(o,bus.vE,t,7,'enter'),run:(o,t)=>diesel(o,bus.vE,t,8,'run'),tunnel:(o,t,base)=>tunnelFx(o,bus.vE,t,base)};
+ leave:(o,t)=>diesel(o,bus.vE,t,9,'leave'),enter:(o,t)=>diesel(o,bus.vE,t,7,'enter'),run:(o,t)=>diesel(o,bus.vE,t,8,'run'),tunnel:(o,t,base)=>tunnelFx(o,bus.vE,t,base),
+ demo:(o,t)=>ride(o,bus.vE,t,16),
+ /* 站間行駛：ride 一次排好整段聲音，回傳到隧道（或終點）為止的長度；rest 為出隧道後剩下的時間 */
+ ride:(o,t,tun)=>{const d=+S.gap?Math.max(30,S.gap-(t-leg.from)):8+(tun?10:0);leg.start=t;leg.to=t+d;if(S.oEnv)ride(o,bus.vE,t,d);return tun?(d-10)*.45:d},
+ rest:(o,t)=>leg.to-t};
+let leg={}; // 目前站間行駛的時間：from 開車廣播開始、start 行駛聲開始、to 進站廣播開始
 
 /* ---- 防止休眠：播放期間保持螢幕開啟 ---- */
 let lock=null,want=false,sess=0,held=false;
@@ -365,42 +416,47 @@ async function play(L,mode,run){
  for(let i=0;i<20&&ac.state!=='running'&&job===me;i++)await new Promise(r=>setTimeout(r,100));
  if(job!==me)return false;
  if(ac.state!=='running'){stop();tell('瀏覽器沒有允許播放聲音。請再按一次；仍然沒有的話，改用 Safari 或 Chrome 開啟這個頁面。',true);return false}
+ ui();
  if(!(+S.vV||+S.vM||+S.vE))tell('三個音量都是 0，請在下方調高。',true);else tell(HINT);
- let t=ac.currentTime+.12;const t0=t,marks=[];
+ let t=ac.currentTime+.12;const t0=t,marks=[];leg={from:t};
  for(const l of L){
   marks.push(t);
   if(l.s)t+=FX[l.s[0]](me.nodes,t,l.s[1]);
   else{for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t);me.nodes.push(n);t+=buf[k].duration+(/^(e_)?n_/.test(k)?.06:0)}t+=.55}
  }
  if(S.loop&&!run)t+=2.5;
- if(run&&S.oEnv)diesel(me.nodes,bus.vE,t0,t-t0,'run');
+ if(run&&S.oEnv)diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
  document.body.classList.toggle('run',!!run);
  return new Promise(ok=>{
   me.done=ok;let at=-1;
   me.iv=setInterval(()=>{
    level();
    const now=ac.currentTime;let k=marks.length-1;while(k>0&&marks[k]>now)k--;
-   if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];document.body.classList.toggle('tun',s==='tunnel');if(['leave','enter','tunnel'].includes(s))document.body.classList.add('run');else if(!run)document.body.classList.remove('run')}
+   if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];document.body.classList.toggle('tun',s==='tunnel');if(['leave','enter','tunnel','demo'].includes(s))document.body.classList.add('run');else if(!run)document.body.classList.remove('run')}
+   const going=!!leg.start&&now>=leg.start;$('jump').disabled=!going;
+   if(going){const c=Math.max(0,Math.ceil(leg.to-now)),n=ST[stopsAfter(S.cur)[0]],z=`下一站 ${n[1]}，${c>=60?Math.floor(c/60)+' 分 ':''}${c%60} 秒後播放進站廣播`;if($('ledZ').textContent!==z)$('ledZ').textContent=z}
    if(now>=t){clearInterval(me.iv);job=null;level();document.body.classList.remove('run','tun');mark(-1);ui();ok(true)}
   },60);
  });
 }
-function stop(){
+function stop(ok=false){
  if(!job)return;const j=job;job=null;clearInterval(j.iv);
  for(const n of j.nodes)try{n.stop()}catch(e){}
  if(ac.state==='suspended')ac.resume();
  level();
- document.body.classList.remove('run','tun');mark(-1);ui();j.done?.(false);
+ document.body.classList.remove('run','tun');mark(-1);ui();j.done?.(ok);
 }
 const announce=kind=>session(async()=>{
  shown={kind,place:S.place};draw();
  while(await play(script(kind,S.place,S.cur),kind,S.place==='car')&&S.loop);
 });
+/* 站間：行駛聲，有隧道的路段在途中插入隧道 */
+const ways=()=>{const tun=S.oEnv&&S.oTun&&tunnel(S.cur,stopsAfter(S.cur)[0]),l='行駛中';return tun?[sfx(['ride',true],l),sfx(['tunnel'],'通過隧道'),sfx(['rest'],l)]:[sfx(['ride'],l)]};
 const auto=()=>session(async()=>{
  if(S.cur===last())S.cur=first();S.pass=S.pass.filter(k=>k!==S.cur);
  for(;;){
   shown={kind:'dep',place:'car'};draw();
-  if(!await play([...script('dep','car',S.cur),...S.oEnv?[sfx(['run'],'行駛中'),...S.oTun&&tunnel(S.cur,stopsAfter(S.cur)[0])?[sfx(['tunnel'],'通過隧道')]:[]]:[]],'auto',true))return;
+  if(!await play([...script('dep','car',S.cur),...ways()],'auto',true))return;
   S.cur=stopsAfter(S.cur)[0];shown={kind:'arr',place:'car'};draw();
   if(!await play([...script('arr','car',S.cur),sfx(['door'],'開門提示音')],'auto',true))return;
   if(S.cur===last()){if(!S.loop)return;S.dir=S.dir==='s'?'h':'s'} // 循環時折返
@@ -530,7 +586,7 @@ let lost='';
 function ui(){
  $('dep').classList.toggle('on',job?.mode==='dep');$('arr').classList.toggle('on',job?.mode==='arr');
  $('auto').setAttribute('aria-pressed',job?.mode==='auto');
- $('pause').disabled=$('stop').disabled=!job;$('pause').textContent=job&&ac.state==='suspended'?'繼續':'暫停';
+ if(!job)$('jump').disabled=true;$('pause').disabled=$('stop').disabled=!job;$('pause').textContent=job&&ac.state==='suspended'?'繼續':'暫停';
  const ok=ready(),at=S.cur;
  $('dep').disabled=!ok||at===last();$('arr').disabled=!ok||at===first();$('auto').disabled=!ok;
  const p=S.place==='car'?'車內':'月台';
@@ -548,7 +604,7 @@ function draw(){
  $('svc').innerHTML=rt.svc.map(k=>`<option value="${k}">${SVC[k][0]}</option>`).join('');
  for(const k of['nex','yak'])document.body.classList.toggle(k,rt.cls===k);scene();
  $('num').innerHTML=nums.map(n=>`<option value="${n}">${n} 號</option>`).join('');
- for(const k of['svc','num','plat','exit','mel','bell','vV','vM','vE'])$(k).value=S[k];
+ for(const k of['svc','num','plat','exit','mel','bell','gap','amb','vV','vM','vE'])$(k).value=S[k];
  for(const k of['oList','oNote','oTr','oEnv','oTun','loop','wake'])$(k).checked=S[k];
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
  $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
@@ -575,11 +631,14 @@ function route(k){
 }
 $('veh').onclick=e=>{const b=e.target.closest('button');if(b){route(b.dataset.r);$('veh').querySelector('[aria-pressed=true]').focus()}};
 $('plat').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+1}">${i+1} 號月台</option>`).join('');
-const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']],['過隧道',()=>['tunnel',true]]];
+const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']],['過隧道',()=>['tunnel',true]],['行駛與軌道聲',()=>['demo']]];
 $('pads').innerHTML=PAD.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
 $('pads').onclick=e=>{const p=PAD[e.target.dataset.p];if(p){const L=[sfx(p[1](),p[0])];session(async()=>{if(await play(L,'pad'))draw()});$('logH').textContent='試聽音效';$('txt').innerHTML=`<li><span class="sfx">♪ ${p[0]}</span></li>`}};
 $('dep').onclick=()=>announce('dep');$('arr').onclick=()=>announce('arr');$('auto').onclick=()=>job?.mode==='auto'?$('stop').click():auto();
 $('stop').onclick=()=>{stop();quiet();draw()};
+$('gap').onchange=e=>{S.gap=+e.target.value;save()};
+$('amb').onchange=e=>set('amb',e.target.value);
+$('jump').onclick=()=>{held=false;awake(true);stop(true)};
 $('loop').onchange=e=>{S.loop=e.target.checked;save()};
 $('wake').onchange=e=>{S.wake=e.target.checked;save();if(job&&!held)awake(true)};
 $('pause').onclick=async()=>{held=ac.state!=='suspended';awake(!held);await(held?ac.suspend():ac.resume());ui()};
