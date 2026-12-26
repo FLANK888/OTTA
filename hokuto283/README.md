@@ -13,4 +13,4 @@ JR 北海道 283 系特急（スーパー北斗／北斗，函館↔札幌）的
 | `tools/make_voice.py` | 產生 `voice.js`；要改日文廣播詞或站名時修改這裡再執行 |
 
 旋律皆為原創，廣播詞為仿寫，並非實際錄音，與 JR 北海道無關。
-語音使用 HTS Voice "Mei"（© 名古屋工業大學 MMDAgent Project，CC BY 3.0）。
+語音使用男聲 nitech_jp_atr503_m001（© 名古屋工業大學、東京工業大學，CC BY 3.0），並降低音高。

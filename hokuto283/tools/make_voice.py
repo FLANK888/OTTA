@@ -1,12 +1,15 @@
 """產生 voice.js：用 Open JTalk 預先合成所有廣播語音片段。
 
 需求：pip install pyopenjtalk numpy，以及 ffmpeg
-用法：python make_voice.py   （輸出到上一層的 voice.js）
+聲音：apt install hts-voice-nitech-jp-atr503-m001（成年男聲，CC BY 3.0）
+用法：python make_voice.py [聲音檔.htsvoice]   （輸出到上一層的 voice.js）
 """
 import base64
 import json
 import pathlib
 import subprocess
+import sys
+import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -60,14 +63,24 @@ for i in range(1, 25):
     c[f"hokuto_{i}"] = f"特急、北斗{i}号、"
 
 
+VOICE = sys.argv[1] if len(sys.argv) > 1 else \
+    "/usr/share/hts-voice/nitech-jp-atr503-m001/nitech_jp_atr503_m001.htsvoice"
+HALF_TONE = -1.5  # 降低音高，讓聲音更像中年車掌
+SPEED = 0.95
+engine = pyopenjtalk.HTSEngine(VOICE.encode())
+engine.set_speed(SPEED)
+engine.add_half_tone(HALF_TONE)
+lock = threading.Lock()  # 合成引擎不能同時使用
+
 READING = {"苫小牧": "とまこまい"}  # 字典讀錯的站名，合成時改用假名
 
 
 def synth(text):
     for a, b in READING.items():
         text = text.replace(a, b)
-    x, sr = pyopenjtalk.tts(text, speed=0.93)
-    x = x / max(1, np.abs(x).max())
+    with lock:
+        x, sr = engine.synthesize(pyopenjtalk.extract_fullcontext(text)), engine.get_sampling_frequency()
+    x = x / np.abs(x).max()
     on = np.flatnonzero(np.abs(x) > 0.012)
     x = x[max(0, on[0] - 1200): on[-1] + 2400] * 0.9
     return subprocess.run(
@@ -76,13 +89,13 @@ def synth(text):
         input=x.astype("<f4").tobytes(), stdout=subprocess.PIPE, check=True).stdout
 
 
-pyopenjtalk.tts("あ")  # 先載入字典與聲音模型
+pyopenjtalk.g2p("あ")  # 先載入字典
 with ThreadPoolExecutor(4) as pool:
     audio = list(pool.map(synth, c.values()))
 rows = [f" {json.dumps(k)}:{json.dumps([t, base64.b64encode(a).decode()], ensure_ascii=False)}"
         for (k, t), a in zip(c.items(), audio)]
 out = pathlib.Path(__file__).resolve().parent.parent / "voice.js"
 out.write_text("// 由 tools/make_voice.py 產生，請勿手動編輯。\n"
-               "// 語音：HTS Voice \"Mei\" © 2009-2018 Nagoya Institute of Technology (MMDAgent), CC BY 3.0\n"
+               "// 語音：nitech_jp_atr503_m001 (c) 2003-2012 Nagoya Institute of Technology, 2003-2008 Tokyo Institute of Technology, CC BY 3.0\n"
                "window.VOICE={\n" + ",\n".join(rows) + "\n};\n", encoding="utf-8")
 print(len(c), "clips", out.stat().st_size, "bytes")
