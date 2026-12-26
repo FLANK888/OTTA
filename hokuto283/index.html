@@ -42,6 +42,7 @@ header p{margin:0}
 .seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
 .bar .sp{flex:1}
 
+#snd{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:14px;font-size:14px;color:var(--sub)}#snd meter{width:140px;height:18px}#sndT{flex:1 1 260px}#sndT.bad{color:light-dark(#b3152f,#ff93a3);font-weight:700}
 #route{background:var(--soft);padding-block:22px}
 .rh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}.rh h2{margin:0}
 #line{display:flex;overflow-x:auto;padding-block:6px 10px;scrollbar-width:thin}
@@ -96,6 +97,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <span class="sp"></span>
   <button id="pause" disabled>暫停</button><button id="stop" disabled>停止</button>
  </div>
+ <div id="snd"><span>聲音輸出</span><meter id="lvl" min="0" max="1" value="0" aria-label="聲音輸出音量"></meter><span id="sndT"></span></div>
 </section>
 
 <section id="route"><div class="w">
@@ -188,11 +190,26 @@ function script(kind,place,i){
 const ja=l=>l.s?`♪ ${l.l}`:l.c.map(k=>window.VOICE?VOICE[k][0]:'').join('');
 
 /* ---- 聲音引擎 ---- */
-let ac,bus,noise,buf={},job=null,shown={kind:'dep',place:S.place};
+let ac,bus,noise,ana,hush,buf={},job=null,shown={kind:'dep',place:S.place};
+/* iPhone 靜音模式會把 Web Audio 一起靜音：宣告為媒體播放；舊版 iOS 則靠同時播放一段無聲的 <audio> */
+function unmute(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ if(!hush){
+  const n=8000,u=new Uint8Array(44+n).fill(128),d=new DataView(u.buffer),w=(p,t)=>[...t].forEach((c,i)=>u[p+i]=c.charCodeAt(0));
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,n,true);d.setUint32(28,n,true);d.setUint16(32,1,true);d.setUint16(34,8,true);w(36,'data');d.setUint32(40,n,true);
+  hush=new Audio(URL.createObjectURL(new Blob([u],{type:'audio/wav'})));hush.loop=true;
+ }
+ hush.play().catch(()=>{});
+}
+const HINT='音量表有跳動卻沒聲音時，請調高裝置音量、關閉靜音模式，並檢查藍牙耳機與分頁是否靜音。';
+function tell(t,bad){$('sndT').textContent=t;$('sndT').classList.toggle('bad',!!bad)}
+tell(HINT);
+function level(){let m=0;if(job&&ac.state==='running'){const x=new Uint8Array(ana.fftSize);ana.getByteTimeDomainData(x);for(const v of x)m=Math.max(m,Math.abs(v-128)/128)}$('lvl').value=m}
 function audio(){
+ unmute();
  if(ac)return;
  ac=new (window.AudioContext||window.webkitAudioContext)();
- const lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.connect(ac.destination);
+ const lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;ana=ac.createAnalyser();lim.connect(ana);ana.connect(ac.destination);
  bus={};for(const k of['vV','vM','vE']){bus[k]=ac.createGain();bus[k].connect(lim)}
  vols();
  noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -243,10 +260,13 @@ const FX={
 /* 播放一組廣播；回傳是否完整播完 */
 async function play(L,mode,run){
  stop();const me=job={nodes:[],mode};
- ac.resume();ui();
+ ac.resume().catch(()=>{});ui();
  const all=[...new Set(L.flatMap(l=>l.c||[]))];
  await Promise.all(all.map(clip));
+ for(let i=0;i<20&&ac.state!=='running'&&job===me;i++)await new Promise(r=>setTimeout(r,100));
  if(job!==me)return false;
+ if(ac.state!=='running'){stop();tell('瀏覽器沒有允許播放聲音。請再按一次；仍然沒有的話，改用 Safari 或 Chrome 開啟這個頁面。',true);return false}
+ if(!(+S.vV||+S.vM||+S.vE))tell('三個音量都是 0，請在下方調高。',true);else tell(HINT);
  let t=ac.currentTime+.12;const t0=t,marks=[];
  for(const l of L){
   marks.push(t);
@@ -258,9 +278,10 @@ async function play(L,mode,run){
  return new Promise(ok=>{
   me.done=ok;let at=-1;
   me.iv=setInterval(()=>{
+   level();
    const now=ac.currentTime;let k=marks.length-1;while(k>0&&marks[k]>now)k--;
    if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];if(s==='leave'||s==='enter')document.body.classList.add('run');else if(!run)document.body.classList.remove('run')}
-   if(now>=t){clearInterval(me.iv);job=null;document.body.classList.remove('run');mark(-1);ui();ok(true)}
+   if(now>=t){clearInterval(me.iv);job=null;hush.pause();level();document.body.classList.remove('run');mark(-1);ui();ok(true)}
   },60);
  });
 }
@@ -268,6 +289,7 @@ function stop(){
  if(!job)return;const j=job;job=null;clearInterval(j.iv);
  for(const n of j.nodes)try{n.stop()}catch(e){}
  if(ac.state==='suspended')ac.resume();
+ level();
  document.body.classList.remove('run');mark(-1);ui();j.done?.(false);
 }
 async function announce(kind){audio();shown={kind,place:S.place};draw();await play(script(kind,S.place,S.cur),kind,S.place==='car')}
@@ -322,14 +344,14 @@ function draw(){
  if(!job)idle();ui();
 }
 /* 變更設定時停止目前播放，讓畫面與聲音一致 */
-function set(k,v){stop();S[k]=v;shown.place=S.place;draw()}
+function set(k,v){stop();hush?.pause();S[k]=v;shown.place=S.place;draw()}
 
 $('plat').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+1}">${i+1} 號月台</option>`).join('');
 const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']]];
 $('pads').innerHTML=PAD.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
 $('pads').onclick=e=>{const p=PAD[e.target.dataset.p];if(p){audio();stop();const L=[sfx(p[1](),p[0])];$('txt').innerHTML='';play(L,'pad').then(ok=>ok&&draw());$('logH').textContent='試聽音效';$('txt').innerHTML=`<li><span class="sfx">♪ ${p[0]}</span></li>`}};
 $('dep').onclick=()=>announce('dep');$('arr').onclick=()=>announce('arr');$('auto').onclick=()=>job?.mode==='auto'?stop():auto();
-$('stop').onclick=()=>{stop();draw()};
+$('stop').onclick=()=>{stop();hush.pause();draw()};
 $('pause').onclick=async()=>{await(ac.state==='suspended'?ac.resume():ac.suspend());ui()};
 $('line').onclick=e=>{const b=e.target.closest('button');if(b)set('cur',+b.dataset.i)};
 $('skip').onclick=()=>set('pass',S.pass.includes(S.cur)?S.pass.filter(k=>k!==S.cur):[...S.pass,S.cur]);
