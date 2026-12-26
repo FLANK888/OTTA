@@ -31,6 +31,9 @@ header p{margin:0}
 #kp{display:none}.kato #kp{display:block}.kato .go,.kato .nk{display:none}
 #kb{width:100%;min-height:clamp(150px,26vh,220px);border:0;border-radius:14px;color:#fff;background:var(--blue);padding:18px;text-align:center}.nex #kb{background:light-dark(#23272f,#4a5261)}#kb.arr{background:#c01f3a}#kb.on{box-shadow:inset 0 0 0 5px #ffd76a}#kb b{display:block;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2}#kb span{font-size:16px}
 #kp p{margin:10px 0 0;font-size:14px;color:var(--sub);max-width:75ch}
+#iv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-top:12px}#iv>div:not(.ck){display:grid;grid-template-columns:auto minmax(0,1fr) 5.6em;gap:12px;align-items:center}#iv output{font-weight:700;font-variant-numeric:tabular-nums}body:not(.kato) .ko{display:none}
+@media(max-width:800px){#iv{grid-template-columns:minmax(0,1fr)}#iv label{min-width:9.2em}}
+@media(max-width:600px){#iv>div:not(.ck){grid-template-columns:minmax(0,1fr) auto;gap:0 12px}#iv input[type=range]{grid-column:1/-1;grid-row:2}}
 #led{background:#0b0d10;border-top:4px solid var(--green)}
 #led .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:center;padding-block:12px;min-height:92px}
 #ledS{color:#ff6b5e;font-weight:700;font-size:15px;line-height:1.35}
@@ -114,6 +117,11 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <span class="sp"></span>
   <button id="jump" class="nk" disabled>直達下一站</button><button id="pause" disabled>暫停</button><button id="stop" disabled>停止</button>
  </div>
+ <div id="iv">
+  <div><label for="gap">出站 → 下一站進站</label><input type="range" id="gap" min="30" max="180" step="10"><output id="gapT" for="gap"></output></div>
+  <div><label for="stay">進站 → 出站</label><input type="range" id="stay" min="30" max="180" step="10"><output id="stayT" for="stay"></output></div>
+  <div class="ck ko"><input type="checkbox" id="kauto"><label for="kauto">自動接續（照上面的間隔輪流播）</label></div>
+ </div>
  <div id="snd"><span>聲音輸出</span><meter id="lvl" min="0" max="1" value="0" aria-label="聲音輸出音量"></meter><span id="sndT"></span></div>
  <p id="wakeT" role="status"></p>
 </section>
@@ -135,7 +143,6 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
  <div><h2>音樂與音效</h2>
   <div class="f"><label for="mel">車內旋律</label><select id="mel"><option value="0">雪原（音樂盒）</option><option value="1">噴火灣（音樂盒）</option><option value="2">北極星（電子音）</option><option value="3">出境大廳（電子音）</option><option value="4">湖畔黃昏（音樂盒）</option><option value="-1">無</option></select></div>
   <div class="f"><label for="bell">發車旋律</label><select id="bell"><option value="0">啟程</option><option value="1">港都之晨</option><option value="3">地下月台</option><option value="4">神話之國</option><option value="2">電鈴</option><option value="-1">無</option></select></div>
-  <div class="f"><label for="gap">站間時間</label><select id="gap"><option value="0">最短（約 8 秒）</option><option value="60">1 分鐘</option><option value="120">2 分鐘</option><option value="180">3 分鐘</option><option value="300">5 分鐘</option></select></div>
   <div class="f"><label for="amb">站間聲音</label><select id="amb"><option value="all">行駛聲＋軌道聲</option><option value="rail">只有軌道聲</option><option value="motor">只有行駛聲</option></select></div>
   <div class="pads" id="pads"></div>
  </div>
@@ -180,10 +187,11 @@ const RT={
  yakumo:{btn:['273 系 やくも','岡山 — 出雲市'],ttl:'特急八雲 273 廣播機',alt:'古銅色的 273 系やくも在夕陽下行駛於宍道湖與大山旁',cls:'yak',svc:['yakumo'],max:30,odd:'s',thanks:'thanks_w',bye:'bye_w',note:['reserved_w','tilt','smoke'],noteL:'對號座、傾斜行駛與禁菸提醒',envL:'馬達與行駛聲',
   tun:[33,34,35],st:[30,31,32,33,34,35,36,37,38,39,40,41,42],def:{dir:'s',svc:'yakumo',num:9,plat:2,exit:'',mel:4,bell:4,cur:37,pass:[32,35,36,40,41]}}};
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,amb:'all',kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
+for(const k of['gap','stay'])S[k]=Math.min(180,Math.max(30,+S[k]||30)); // 舊版存過 0 或 300
 const save=()=>{try{localStorage.setItem('hokuto283',JSON.stringify(S))}catch(e){}};
 
 /* KATO 模式：行駛聲由 KATO Sound Box 負責，網頁不播 */
@@ -358,6 +366,13 @@ function ride(o,b,t,d){
  // 平交道警鈴：由近而遠，音調下降
  if(d>40&&rail&&!R().cls.includes('nex'))for(let u=t+rnd(20,42);u<end-18;u+=rnd(48,80))for(let k=0;k<11;k++){const c=1/(1+((k-5)/1.7)**2),f=k<5?1.06:k===5?1:.94;for(const h of[705,745])tone(o,m,u+k*.36,h*f,.3,.3*c,'triangle')}
 }
+/* 停站：引擎怠速或車內空調的低鳴 */
+function idling(o,b,t,d){
+ const g=ac.createGain(),lp=ac.createBiquadFilter(),n=ac.createBufferSource(),dies=S.route==='hokuto',f=dies?31:100;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(dies?.5:.2,t+1);g.gain.setValueAtTime(dies?.5:.2,t+d-1);g.gain.linearRampToValueAtTime(0,t+d);
+ lp.type='lowpass';lp.frequency.value=dies?300:700;lp.connect(g).connect(b);n.buffer=noise;n.loop=true;n.connect(lp);n.start(t);n.stop(t+d);o.push(n);
+ for(const[k,v]of[[1,.4],[2,.3],[3.02,.18]]){const x=ac.createOscillator(),q=ac.createGain();x.type=dies?'sawtooth':'sine';x.frequency.value=f*k;q.gain.value=v;x.connect(q).connect(lp);x.start(t);x.stop(t+d);o.push(x)}
+}
 /* 過隧道：進洞的壓力聲 → 洞內轟鳴與回音 → 出洞。base 為 true 時一併加上行駛聲（單獨試聽用） */
 function tunnelFx(o,b,t,base){
  const d=10,a=t+1.2,z=t+d-1.4;
@@ -388,9 +403,13 @@ const FX={
  leave:(o,t)=>diesel(o,bus.vE,t,9,'leave'),enter:(o,t)=>diesel(o,bus.vE,t,7,'enter'),run:(o,t)=>diesel(o,bus.vE,t,8,'run'),tunnel:(o,t,base)=>tunnelFx(o,bus.vE,t,base),
  demo:(o,t)=>ride(o,bus.vE,t,16),
  /* 站間行駛：ride 一次排好整段聲音，回傳到隧道（或終點）為止的長度；rest 為出隧道後剩下的時間 */
- ride:(o,t,tun)=>{const d=+S.gap?Math.max(30,S.gap-(t-leg.from)):8+(tun?10:0);leg.start=t;leg.to=t+d;if(env())ride(o,bus.vE,t,d);return tun?(d-10)*.45:d},
- rest:(o,t)=>leg.to-t};
-let leg={}; // 目前站間行駛的時間：from 開車廣播開始、start 行駛聲開始、to 進站廣播開始
+ ride:(o,t,tun)=>{const d=until(t,leg.from+S.gap,tun?20:8,`下一站 ${ST[stopsAfter(S.cur)[0]][1]}，`,'後播放進站廣播');if(env())ride(o,bus.vE,t,d);return tun?(d-10)*.45:d},
+ rest:(o,t)=>leg.to-t,
+ dwell:(o,t)=>{const d=until(t,leg.from+S.stay,5,`停靠 ${ST[S.cur][1]}，`,'後發車');if(env())idling(o,bus.vE,t,d);return d}, // 停站
+ wait:(o,t,[dep,from])=>until(t,from+(dep?S.gap:S.stay),5,'','後自動播放')}; // KATO 模式的空檔，不出聲
+/* 排定間隔：到 at 為止，但至少 min 秒；倒數文字為 pre＋時間＋post */
+function until(t,at,min,pre,post){const d=Math.max(min,at-t);Object.assign(leg,{start:t,to:t+d,pre,post});return d}
+let leg={}; // 目前間隔的時間：from 廣播開始、start 空檔開始、to 下一段廣播開始
 
 /* ---- 防止休眠：播放期間保持螢幕開啟 ---- */
 let lock=null,want=false,sess=0,held=false;
@@ -433,7 +452,7 @@ async function play(L,mode,run){
   if(l.s)t+=FX[l.s[0]](me.nodes,t,l.s[1]);
   else{for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t);me.nodes.push(n);t+=buf[k].duration+(/^(e_)?n_/.test(k)?.06:0)}t+=.55}
  }
- if(S.loop&&!run&&mode!=='kato')t+=2.5;
+ if(S.loop&&!run&&!mode.startsWith('kato'))t+=2.5;
  if(run&&env())diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
  document.body.classList.toggle('run',!!run);
  return new Promise(ok=>{
@@ -441,9 +460,9 @@ async function play(L,mode,run){
   me.iv=setInterval(()=>{
    level();
    const now=ac.currentTime;let k=marks.length-1;while(k>0&&marks[k]>now)k--;
-   if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];document.body.classList.toggle('tun',s==='tunnel');if(['leave','enter','tunnel','demo'].includes(s))document.body.classList.add('run');else if(!run)document.body.classList.remove('run')}
-   const going=!!leg.start&&now>=leg.start;$('jump').disabled=!going;
-   if(going){const c=Math.max(0,Math.ceil(leg.to-now)),n=ST[stopsAfter(S.cur)[0]],z=`下一站 ${n[1]}，${c>=60?Math.floor(c/60)+' 分 ':''}${c%60} 秒後播放進站廣播`;if($('ledZ').textContent!==z)$('ledZ').textContent=z}
+   if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];document.body.classList.toggle('tun',s==='tunnel');if(s==='dwell')document.body.classList.remove('run');else if(['leave','enter','tunnel','demo'].includes(s)||s==='wait'&&L[k].s[1][0])document.body.classList.add('run');else if(!run)document.body.classList.remove('run')}
+   const going=!!leg.start&&now>=leg.start;$('jump').disabled=!going;$('jump').textContent=shown.kind==='arr'?'立即發車':'直達下一站';
+   if(going){const c=Math.max(0,Math.ceil(leg.to-now)),z=leg.pre+mmss(c)+leg.post;if($('ledZ').textContent!==z)$('ledZ').textContent=z;if(mode==='katowait')$('kb').children[1].textContent=z+'，按一下立即播放'}
    if(now>=t){clearInterval(me.iv);job=null;level();document.body.classList.remove('run','tun');mark(-1);ui();ok(true)}
   },60);
  });
@@ -467,8 +486,9 @@ const auto=()=>session(async()=>{
   shown={kind:'dep',place:'car'};draw();
   if(!await play([...script('dep','car',S.cur),...ways()],'auto',true))return;
   S.cur=stopsAfter(S.cur)[0];shown={kind:'arr',place:'car'};draw();
-  if(!await play([...script('arr','car',S.cur),sfx(['door'],'開門提示音')],'auto',true))return;
-  if(S.cur===last()){if(!S.loop)return;S.dir=S.dir==='s'?'h':'s'} // 循環時折返
+  const over=S.cur===last()&&!S.loop;
+  if(!await play([...script('arr','car',S.cur),sfx(['door'],'開門提示音'),...over?[]:[sfx(['dwell'],'停車中')]],'auto',true)||over)return;
+  if(S.cur===last())S.dir=S.dir==='s'?'h':'s'; // 循環時折返
  }
 });
 
@@ -592,8 +612,18 @@ function katoNext(){
 function katoPress(){
  if(!ready())return;
  if(job?.mode==='kato'){held=false;stop(true);return}
- session(async()=>{shown={kind:S.kp,place:S.place};draw();if(await play(script(S.kp,S.place,S.cur),'kato'))katoNext()});
+ if(job?.mode==='katowait'){held=false;awake(true);stop(true);return} // 不等了，立即播放
+ session(async()=>{
+  for(;;){
+   const dep=S.kp==='dep';shown={kind:S.kp,place:S.place};draw();
+   if(!await play(script(S.kp,S.place,S.cur),'kato'))return;
+   const from=leg.from;katoNext();
+   if(!S.kauto||!await play([sfx(['wait',[dep,from]],dep?'行駛中':'停車中')],'katowait'))return;
+  }
+ });
 }
+
+const mmss=c=>c<60?`${c} 秒`:`${Math.floor(c/60)} 分${c%60?` ${c%60} 秒`:'鐘'}`;
 
 /* ---- 畫面 ---- */
 function mark(k,l){
@@ -630,14 +660,14 @@ function draw(){
  if(S.cur===last())S.kp='arr';else if(S.cur===first())S.kp='dep';
  if(S.kato)shown.kind=S.kp;
  document.body.classList.toggle('kato',S.kato);$('kato').setAttribute('aria-pressed',S.kato);$('back').hidden=!S.kato;
- $('ttl').textContent=rt.ttl;$('oTun').disabled=!env();$('oEnv').disabled=$('gap').disabled=$('amb').disabled=S.kato;$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;
+ $('ttl').textContent=rt.ttl;$('oTun').disabled=!env();$('oEnv').disabled=$('amb').disabled=S.kato;for(const k of['gap','stay'])$(k+'T').textContent=mmss(S[k]);$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;
  $('dirS').textContent='往'+ST[st.at(-1)][1];$('dirH').textContent='往'+ST[st[0]][1];
  $('veh').innerHTML=Object.entries(RT).map(([k,v])=>`<button data-r="${k}" aria-pressed="${k===S.route}">${v.btn[0]}<span>${v.btn[1]}</span></button>`).join('');
  $('svc').innerHTML=rt.svc.map(k=>`<option value="${k}">${SVC[k][0]}</option>`).join('');
  for(const k of['nex','yak'])document.body.classList.toggle(k,rt.cls===k);scene();
  $('num').innerHTML=nums.map(n=>`<option value="${n}">${n} 號</option>`).join('');
- for(const k of['svc','num','plat','exit','mel','bell','gap','amb','vV','vM','vE'])$(k).value=S[k];
- for(const k of['oList','oNote','oTr','oEnv','oTun','loop','wake'])$(k).checked=S[k];
+ for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','vV','vM','vE'])$(k).value=S[k];
+ for(const k of['oList','oNote','oTr','oEnv','oTun','loop','wake','kauto'])$(k).checked=S[k];
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
  $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
  const c=$('line').querySelector('.cur'),l=$('line');l.scrollLeft=c.offsetLeft-l.offsetLeft-l.clientWidth/2+38;
@@ -675,7 +705,8 @@ document.addEventListener('keydown',e=>{
  if(!S.kato||e.repeat||![' ','PageDown','ArrowRight'].includes(e.key)||e.target.closest?.('input,select,button,a'))return;
  e.preventDefault();katoPress();
 });
-$('gap').onchange=e=>{S.gap=+e.target.value;save()};
+for(const k of['gap','stay'])$(k).oninput=e=>{S[k]=+e.target.value;$(k+'T').textContent=mmss(S[k]);save()}; // 從下一段開始生效
+$('kauto').onchange=e=>{S.kauto=e.target.checked;save();if(!S.kauto&&job?.mode==='katowait'){stop();quiet();draw()}};
 $('amb').onchange=e=>set('amb',e.target.value);
 $('jump').onclick=()=>{held=false;awake(true);stop(true)};
 $('loop').onchange=e=>{S.loop=e.target.checked;save()};
