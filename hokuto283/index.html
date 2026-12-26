@@ -123,7 +123,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <button id="arr"><b>進站廣播</b><span id="arrS"></span></button>
  </div>
  <div id="kp"><button id="kb"><b></b><span></span></button>
-  <p>行駛聲和汽笛交給 Sound Box，這裡只播廣播、旋律和車門提示音。接線：手機耳機孔接到 22-102 的聲音輸入端子。播放中再按一次會略過剩下的廣播。也可以用鍵盤空白鍵或簡報遙控器的「下一頁」。</p></div>
+  <p>行駛聲和汽笛交給 Sound Box，這裡只播廣播、旋律、車門提示音和月台當地特色聲。接線：手機耳機孔接到 22-102 的聲音輸入端子。播放中再按一次會略過剩下的廣播。也可以用鍵盤空白鍵或簡報遙控器的「下一頁」。</p></div>
  <div class="bar">
   <button id="kato">KATO 模式</button><button id="back" hidden>上一步</button>
   <div class="seg" role="group" aria-label="廣播位置"><button data-k="place" data-v="car">車內</button><button data-k="place" data-v="plat">月台</button></div>
@@ -169,6 +169,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <div class="ck"><input type="checkbox" id="oNote"><label for="oNote" id="noteL"></label></div>
   <div class="ck"><input type="checkbox" id="oSea"><label for="oSea">季節廣播</label></div>
   <div class="ck"><input type="checkbox" id="oUrge"><label for="oUrge">發車前月台催促</label></div>
+  <div class="ck"><input type="checkbox" id="oLoc"><label for="oLoc" id="locL"></label></div>
   <div class="ck"><input type="checkbox" id="oTr"><label for="oTr">轉乘資訊</label></div>
   <div class="ck"><input type="checkbox" id="oEnv"><label for="oEnv" id="envL"></label></div>
   <div class="ck"><input type="checkbox" id="oTun"><label for="oTun">全程播放時經過隧道</label></div>
@@ -214,7 +215,7 @@ const RT={
   // 東京近郊的車站和成田特快共用，但路線圖範圍不同，另設位置
   xy:{22:[330,26,'l'],23:[322,50,'r'],27:[288,98,'r'],29:[256,114,'b']}}};
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲'],odoriko:['踊り子','特急踊子']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45,vR:60};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,oLoc:true,kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45,vR:60};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
@@ -456,6 +457,58 @@ function seaFx(o,b,t,d,vol=1){
   g.gain.setValueAtTime(0,u);g.gain.linearRampToValueAtTime(v,u+.7);g.gain.linearRampToValueAtTime(0,u+.97);g.gain.linearRampToValueAtTime(v*1.2,u+1.04);g.gain.linearRampToValueAtTime(.02,u+1.17);g.gain.linearRampToValueAtTime(v,u+1.24);g.gain.linearRampToValueAtTime(0,u+1.5);x.connect(g).connect(m);x.start(u);x.stop(u+1.6);o.push(x);
  }
 }
+/* ---- 月台的當地特色聲：[說明, 聲音…]，依目前車站播放，全部即時合成 ---- */
+const LOC={0:['港口汽笛與海鷗','ship','gull','lake'],1:['路面電車','tram','crowd'],2:['新幹線通過','shinkan'],3:['湖邊鳥鳴','bird','lake'],4:['噴火灣海浪','wave'],5:['海浪與海鷗','wave','gull'],6:['海浪','wave'],7:['洞爺湖水聲與鳥鳴','lake','bird'],8:['海浪','wave'],9:['港口汽笛','ship','wave'],10:['登別溫泉','onsen'],11:['太平洋海浪','wave'],12:['渡輪汽笛與海鷗','ship','gull'],13:['新千歲機場的飛機','farplane'],14:['街上人群','crowd'],15:['鐘樓鐘聲與人群','clock','crowd'],
+ 16:['飛機起降','plane'],17:['飛機起降','plane'],18:['成田山鐘聲與遠處飛機','temple','farplane'],19:['城下町鳥鳴','bird'],20:['住宅區鳥鳴','bird'],21:['街上人群','crowd'],22:['旅客人潮與新幹線','crowd','shinkan'],23:['旅客人潮','crowd'],24:['行人號誌與人潮','signal','crowd'],25:['擁擠人潮','crowd'],26:['通勤人潮','crowd'],27:['橫濱港汽笛','ship','crowd'],28:['通勤人潮','crowd'],29:['大船觀音寺鐘聲','temple','bird'],
+ 30:['路面電車','tram','crowd'],31:['倉敷川水聲','stream','bird'],32:['吉備路鳥鳴','bird'],33:['高梁川溪流','stream'],34:['山間溪流與鳥鳴','stream','bird'],35:['山間溪流與鳥鳴','stream','bird'],36:['日野川溪流','stream'],37:['鬼太郎的木屐聲','geta'],38:['民謠鼓聲','tsuzumi'],39:['宍道湖水聲與鐘聲','lake','temple'],40:['玉造溫泉','onsen','stream'],41:['宍道湖水聲','lake','bird'],42:['神樂太鼓與笛聲','kagura'],
+ 43:['旅客人潮','crowd'],44:['小田原風鈴','furin'],45:['溫泉與溪流','onsen','stream'],46:['熱海海浪與海鷗','wave','gull'],47:['漁港海鷗','gull','lake'],48:['伊東溫泉與海浪','onsen','wave'],49:['森林鳥鳴','bird'],50:['溫泉蒸氣與海浪','onsen','wave'],51:['漁港海浪與海鷗','wave','gull'],52:['河津川溪流與鳥鳴','stream','bird'],53:['下田港黑船汽笛','ship','gull','wave']};
+/* k：各聲音的工具。N 持續噪音（回傳音量、頻率），P 一次性音，E 每隔一段時間觸發 */
+const LFX={
+ plane(k,v=1,c=1){ // 起飛與降落輪流
+  const[g,f]=k.N('lowpass',300*c,.6),[h,hf]=k.N('bandpass',2200*c,1.1);let up=true;
+  k.E(.2,15,18,u=>{
+   const ramp=(p,...a)=>{p.setValueAtTime(a[0],u);for(let i=1;i<a.length;i+=2)p.linearRampToValueAtTime(a[i+1],u+a[i])};
+   if(up){ramp(g,0,2.5,.7*v,5,2.6*v,6.2,2.6*v,9,.8*v,13,0);ramp(f,260*c,5,1500*c,7,1100*c,13,240*c);ramp(h,0,2.5,.12*v,5.2,.7*v,8,.1*v,12,0);ramp(hf,1700*c,5,3200*c,7.5,1500*c);k.P(u+1,8,[[1900*c,2600*c,1500*c]],.035*v)}
+   else{ramp(g,0,3.2,1.4*v,4.6,.5*v,5.4,.5*v,6.4,2*v,8.5,1.3*v,12,0);ramp(f,900*c,3.2,1000*c,5.2,300*c,6.4,800*c,12,220*c);ramp(h,0,3,.35*v,4.6,.04*v,5.5,.04*v,5.6,.7*v,5.8,.05*v,12,0);ramp(hf,3000*c,3,2400*c,5.4,2400*c)} // 著地聲與反推力
+   up=!up;
+  });
+ },
+ farplane(k){LFX.plane(k,.45,.5)},
+ shinkan(k){const[g,f]=k.N('bandpass',500,.6);k.E(1,16,22,u=>{g.setValueAtTime(0,u);g.linearRampToValueAtTime(1.4,u+2);for(let i=0;i<12;i++)g.linearRampToValueAtTime(i%2?1.5:1,u+2.1+i*.17);g.linearRampToValueAtTime(0,u+6.5);f.setValueAtTime(420,u);f.linearRampToValueAtTime(1000,u+2.6);f.linearRampToValueAtTime(330,u+6)})},
+ wave(k,v=1){const[g,f]=k.N('lowpass',500,.5),[h]=k.N('highpass',2600,.5);g.linearRampToValueAtTime(.25*v,k.t+.5);k.E(.6,5,7,u=>{g.setValueAtTime(.25*v,u);g.linearRampToValueAtTime(1.5*v,u+1.8);g.linearRampToValueAtTime(.25*v,u+4.6);f.setValueAtTime(380,u);f.linearRampToValueAtTime(1300,u+1.9);f.linearRampToValueAtTime(380,u+4.6);h.setValueAtTime(0,u+1.2);h.linearRampToValueAtTime(.16*v,u+2.1);h.linearRampToValueAtTime(0,u+4.8)})},
+ lake(k){const[g]=k.N('bandpass',620,1.2);k.E(.2,1.3,2.4,u=>{g.setValueAtTime(.1,u);g.linearRampToValueAtTime(k.r(.4,.9),u+.4);g.linearRampToValueAtTime(.1,u+1.2)})},
+ stream(k){const[g,f]=k.N('bandpass',1000,.7),[h]=k.N('bandpass',2700,1.2);k.E(0,.18,.4,u=>{g.linearRampToValueAtTime(k.r(.3,.65),u);f.linearRampToValueAtTime(k.r(750,1350),u);h.linearRampToValueAtTime(k.r(.08,.28),u)})},
+ onsen(k){const[h]=k.N('highpass',2400,.5),[g]=k.N('lowpass',260,1);h.linearRampToValueAtTime(.1,k.t+1);g.linearRampToValueAtTime(.5,k.t+1);k.E(1,3,5,u=>{h.setValueAtTime(.1,u);h.linearRampToValueAtTime(.3,u+.9);h.linearRampToValueAtTime(.1,u+2.6)});k.E(.3,.09,.34,u=>{const f=k.r(240,520);k.P(u,.09,[[f,f*1.7]],k.r(.05,.16))})}, // 蒸氣與冒泡
+ bird(k){k.E(.8,2.4,4.6,u=>{const f=k.r(3300,4700),n=Math.floor(k.r(3,7));for(let i=0;i<n;i++)k.P(u+i*.17,.12,[[f*1.12,f,f*1.2]],.2)})},
+ gull(k){k.E(1,5,9,u=>{const n=Math.floor(k.r(3,6)),f=k.r(1000,1250);for(let i=0;i<n;i++)k.P(u+i*.5,.42,[[f,f*1.45,f*.85],[f*2,f*2.9,f*1.7]],.14*(1-i*.12),'triangle')})}, // 呀—呀—
+ ship(k){k.E(.8,14,20,u=>{for(const[a,d]of[[0,1.1],[1.6,2.8]])k.P(u+a,d,[[104,108,107],[131,136,135],[208,216,214]],.2,'sawtooth',420)})},
+ temple(k){k.E(.6,10,13,u=>{for(const[r,v,d]of[[1,.34,7],[2.02,.2,5],[2.74,.14,3.5],[4.1,.08,1.6]])k.H(u,128*r,d,v)})},
+ clock(k){k.E(.6,11,14,u=>{for(let i=0;i<3;i++)for(const[r,v,d]of[[1,.2,2.6],[2.4,.1,1.5],[3.1,.06,.9]])k.H(u+i*1.9,440*r,d,v)})},
+ furin(k){k.E(.4,.35,2.2,u=>{const f=k.r(2500,3400);k.H(u,f,1.6,.2);k.H(u,f*2.76,.5,.07)})},
+ tram(k){const[g]=k.N('lowpass',190,1);k.E(.8,9,13,u=>{for(const a of[0,.28]){k.H(u+a,1850,.7,.16);k.H(u+a,4900,.25,.05)}g.setValueAtTime(0,u+.8);g.linearRampToValueAtTime(1.6,u+3);g.linearRampToValueAtTime(0,u+7);for(let i=0;i<4;i++)k.H(u+2+i*.55,210,.08,.25)})}, // 叮叮
+ crowd(k){const[g,f]=k.N('bandpass',480,1),[h]=k.N('bandpass',1500,1.4);k.E(0,.1,.24,u=>{g.linearRampToValueAtTime(k.r(.25,.9),u);f.linearRampToValueAtTime(k.r(360,680),u);h.linearRampToValueAtTime(k.r(.03,.3),u)});k.E(.2,.22,.55,u=>k.H(u,k.r(150,230),.05,.1))}, // 人聲嘈雜與腳步
+ signal(k){k.E(.6,1.5,1.5,u=>{k.P(u,.2,[[1010,1010]],.15);k.P(u+.3,.3,[[800,800]],.15)})}, // 布穀聲號誌
+ geta(k){k.E(.5,7,9,u=>{for(let i=0;i<10;i++){const f=i%2?620:880;k.H(u+i*.44,f,.11,.6);k.H(u+i*.44,f*2.6,.05,.25)}})}, // 喀啷叩隆
+ tsuzumi(k){k.E(.5,5,6,u=>{for(const[a,f]of[[0,330],[.9,250],[1.35,250],[2.2,330],[2.9,330],[3.15,250]])k.P(u+a,.22,[[f*1.15,f,f*1.05]],.24)})},
+ kagura(k){k.E(.5,8,9,u=>{for(const a of[0,1,1.9,2.6,3.1,3.45,3.7,3.9,4.1])k.P(u+a,.4,[[115,62,50]],.38);let a=1;for(const[m,d]of[[86,1.1],[84,.4],[81,.9],[79,.4],[81,1.6]]){const f=hz(m);k.P(u+a,d,[[f*.97,f,f*1.01,f,f*.99]],.05);a+=d}})},
+};
+const local=()=>S.oLoc&&LOC[S.cur];
+function locFx(o,b,t,d,vol=1){
+ const m=ac.createGain(),lm=ac.createGain(),end=t+d,fade=Math.min(1,d/3);
+ m.gain.setValueAtTime(0,t);m.gain.linearRampToValueAtTime(vol,t+fade);m.gain.setValueAtTime(vol,end-fade);m.gain.linearRampToValueAtTime(0,end);lm.connect(m).connect(b);
+ const osc=(u,z,type,to)=>{const x=ac.createOscillator(),g=ac.createGain();x.type=type;x.connect(g).connect(to);x.start(u);x.stop(Math.min(end,z));o.push(x);g.gain.setValueAtTime(0,u);return[x.frequency,g.gain]};
+ const k={t,r:(a,z)=>a+Math.random()*(z-a),
+  N(type,f,q){const n=ac.createBufferSource(),x=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;n.loop=true;x.type=type;x.frequency.setValueAtTime(f,t);x.Q.value=q;g.gain.setValueAtTime(0,t);n.connect(x).connect(g).connect(lm);n.start(t,Math.random());n.stop(end);o.push(n);return[g.gain,x.frequency]},
+  P(u,d,fs,v,type='sine',cut){if(u>=end)return;let to=lm;if(cut){to=ac.createBiquadFilter();to.type='lowpass';to.frequency.value=cut;to.connect(lm)}for(const f of fs){const[p,g]=osc(u,u+d,type,to);f.forEach((x,i)=>i?p.linearRampToValueAtTime(x,u+d*i/(f.length-1)):p.setValueAtTime(x,u));g.linearRampToValueAtTime(v,u+Math.min(.25,d*.2));g.setValueAtTime(v,u+d*.6);g.linearRampToValueAtTime(0,u+d)}},
+  H(u,f,d,v){if(u>=end)return;const[p,g]=osc(u,u+d,'sine',lm);p.setValueAtTime(f,u);g.linearRampToValueAtTime(v,u+.004);g.exponentialRampToValueAtTime(.0005,u+d)}, // 敲擊音
+  E(a,x,z,f){for(let u=t+a;u<end;u+=k.r(x,z))f(u)}};
+ for(const n of LOC[S.cur].slice(1))LFX[n](k);
+}
+/* 月台背景：季節聲（KATO 模式不播）加當地特色聲 */
+function backdrop(o,t,d,vol=1){
+ if(env())seaFx(o,bus.vE,t,d,local()?vol*.5:vol);
+ if(local())locFx(o,bus.vE,t,d,vol);
+}
 /* 過隧道：進洞的壓力聲 → 洞內轟鳴與回音 → 出洞。base 為 true 時一併加上行駛聲（單獨試聽用） */
 function tunnelFx(o,b,t,base){
  const d=10,a=t+1.2,z=t+d-1.4;
@@ -484,13 +537,14 @@ const FX={
  door:(o,t)=>{for(let k=0;k<4;k++)tone(o,bus.vM,t+k*.42,k%2?1047:1319,.4,.26);return 1.9},
  horn:(o,t)=>{for(const[u,d]of[[0,.35],[.5,1.1]])for(const f of S.route==='hokuto'?[311,370,466]:[440,554,659]){const x=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();x.type='sawtooth';x.frequency.setValueAtTime(f*.96,t+u);x.frequency.linearRampToValueAtTime(f,t+u+.07);l.type='lowpass';l.frequency.value=1700;g.gain.setValueAtTime(0,t+u);g.gain.linearRampToValueAtTime(.13,t+u+.05);g.gain.setValueAtTime(.13,t+u+d-.1);g.gain.linearRampToValueAtTime(0,t+u+d);x.connect(l).connect(g).connect(bus.vM);x.start(t+u);x.stop(t+u+d);o.push(x)}return 2},
  leave:(o,t)=>diesel(o,bus.vE,t,9,'leave'),enter:(o,t)=>diesel(o,bus.vE,t,7,'enter'),run:(o,t)=>diesel(o,bus.vE,t,8,'run'),tunnel:(o,t,base)=>tunnelFx(o,bus.vE,t,base),
+ loc:(o,t)=>{locFx(o,bus.vE,t,14,1.4);return 14},
  sea:(o,t)=>{seaFx(o,bus.vE,t,9,1.6);return 9},
  demo:(o,t)=>ride(o,bus.vE,t,16),
  /* 站間行駛：ride 一次排好整段聲音，回傳到隧道（或終點）為止的長度；rest 為出隧道後剩下的時間 */
  ride:(o,t,tun)=>{const d=until(t,leg.from+S.gap,tun?20:8,`下一站 ${ST[stopsAfter(S.cur)[0]][1]}，`,'後播放進站廣播');if(env())ride(o,bus.vE,t,d);return tun?(d-10)*.45:d},
  rest:(o,t)=>leg.to-t,
- dwell:(o,t,next)=>{const d=until(t,leg.from+S.stay-span(next),5,`停靠 ${ST[S.cur][1]}，`,next.length?'後播放催促廣播':'後發車');if(env()){idling(o,bus.vE,t,d);seaFx(o,bus.vE,t,d)}return d}, // 停站
- wait:(o,t,[dep,from])=>until(t,from+(dep?S.gap:S.stay),5,'','後自動播放')}; // KATO 模式的空檔，不出聲
+ dwell:(o,t,next)=>{const d=until(t,leg.from+S.stay-span(next),5,`停靠 ${ST[S.cur][1]}，`,next.length?'後播放催促廣播':'後發車');if(env())idling(o,bus.vE,t,d);backdrop(o,t,d);return d}, // 停站
+ wait:(o,t,[dep,from])=>{const d=until(t,from+(dep?S.gap:S.stay),5,'','後自動播放');if(!dep&&S.place==='plat')backdrop(o,t,d);return d}}; // KATO 模式的空檔：行駛中不出聲，停站時有月台背景
 /* 排定間隔：到 at 為止，但至少 min 秒；倒數文字為 pre＋時間＋post */
 function until(t,at,min,pre,post){const d=Math.max(min,at-t);Object.assign(leg,{start:t,to:t+d,pre,post});return d}
 let leg={}; // 目前間隔的時間：from 廣播開始、start 空檔開始、to 下一段廣播開始
@@ -549,7 +603,7 @@ async function play(L,mode,run){
  if(S.loop&&!run&&!mode.startsWith('kato'))t+=2.5;
  if(run==='stand'){if(env())idling(me.nodes,bus.vE,t0,t-t0)}
  else if(run&&env())diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
- if(env()&&S.place==='plat'&&(mode==='dep'||mode==='arr'))seaFx(me.nodes,bus.vE,t0,t-t0,.5);
+ if(shown.place==='plat'&&['dep','arr','kato','auto'].includes(mode))backdrop(me.nodes,t0,t-t0,.5);
  document.body.classList.toggle('run',run===true);
  return new Promise(ok=>{
   me.done=ok;let at=-1;
@@ -848,7 +902,7 @@ function draw(){
  if(S.cur===last())S.kp='arr';else if(S.cur===first())S.kp='dep';
  if(S.kato)shown.kind=S.kp;
  document.body.classList.toggle('kato',S.kato);$('kato').setAttribute('aria-pressed',S.kato);$('back').hidden=!S.kato;
- $('ttl').textContent=rt.ttl;$('oTun').disabled=!env();$('oEnv').disabled=$('amb').disabled=S.kato;for(const k of['gap','stay'])$(k+'T').textContent=mmss(S[k]);$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;
+ $('ttl').textContent=rt.ttl;$('oTun').disabled=!env();$('oEnv').disabled=$('amb').disabled=S.kato;for(const k of['gap','stay'])$(k+'T').textContent=mmss(S[k]);$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;$('locL').textContent=`月台當地特色聲（${ST[S.cur][1]}：${LOC[S.cur][0]}）`;
  $('dirS').textContent='往'+ST[st.at(-1)][1];$('dirH').textContent='往'+ST[st[0]][1];
  $('veh').innerHTML=Object.entries(RT).map(([k,v])=>`<button data-r="${k}" aria-pressed="${k===S.route}">${v.btn[0]}<span>${v.btn[1]}</span></button>`).join('');
  $('svc').innerHTML=rt.svc.map(k=>`<option value="${k}">${SVC[k][0]}</option>`).join('');
@@ -856,7 +910,7 @@ function draw(){
  for(const k of['nex','yak','odo'])document.body.classList.toggle(k,rt.cls===k);scene();
  $('num').innerHTML=nums.map(n=>`<option value="${n}">${n} 號</option>`).join('');
  for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','season','vV','vM','vE','vR'])$(k).value=S[k];
- for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','loop','wake','kauto'])$(k).checked=S[k];
+ for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc','loop','wake','kauto'])$(k).checked=S[k];
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
  $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
  const c=$('line').querySelector('.cur'),l=$('line');l.scrollLeft=c.offsetLeft-l.offsetLeft-l.clientWidth/2+38;
@@ -882,7 +936,7 @@ function route(k){
 }
 $('veh').onclick=e=>{const b=e.target.closest('button');if(b){route(b.dataset.r);$('veh').querySelector('[aria-pressed=true]').focus()}};
 $('plat').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+1}">${i+1} 號月台</option>`).join('');
-const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']],['過隧道',()=>['tunnel',true]],['行駛與軌道聲',()=>['demo']],['季節聲',()=>['sea']]];
+const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']],['過隧道',()=>['tunnel',true]],['行駛與軌道聲',()=>['demo']],['季節聲',()=>['sea']],['當地特色聲',()=>['loc']]];
 $('pads').innerHTML=PAD.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
 $('pads').onclick=e=>{const p=PAD[e.target.dataset.p];if(p){const L=[sfx(p[1](),p[0])];session(async()=>{if(await play(L,'pad'))draw()});$('logH').textContent='試聽音效';$('txt').innerHTML=`<li><span class="sfx">♪ ${p[0]}</span></li>`}};
 $('dep').onclick=()=>announce('dep');$('arr').onclick=()=>announce('arr');$('auto').onclick=()=>job?.mode==='auto'?$('stop').click():auto();
@@ -907,7 +961,7 @@ $('skip').onclick=()=>set('pass',S.pass.includes(S.cur)?S.pass.filter(k=>k!==S.c
 $('all').onclick=()=>set('pass',[]);
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S[k]===b.dataset.v)return;const f=S.cur===first();set(k,b.dataset.v);if(k==='dir'&&f)set('cur',first())});
 for(const k of['svc','num','plat','exit','mel','bell'])$(k).onchange=e=>set(k,k==='svc'||k==='exit'?e.target.value:+e.target.value);
-for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge'])$(k).onchange=e=>set(k,e.target.checked);
+for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc'])$(k).onchange=e=>set(k,e.target.checked);
 for(const k of['vV','vM','vE','vR'])$(k).oninput=e=>{S[k]=+e.target.value;vols();save()};
 
 draw();
