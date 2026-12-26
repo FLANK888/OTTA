@@ -1,0 +1,177 @@
+"""產生 voice-en.js：用 Flite 的英文男聲 rms 預先合成英文廣播片段。
+
+需求：apt install flite，pip install numpy，以及 ffmpeg
+用法：python make_voice_en.py   （輸出到上一層的 voice-en.js）
+"""
+import base64
+import json
+import pathlib
+import re
+import subprocess
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+
+# 站名與發音（CMU 音素）；順序要和 index.html 的 ST 一致
+ST = [
+    ("Hakodate", "hh aa1 k ow0 d aa1 t ey0"),
+    ("Goryokaku", "g ao1 r y ow0 k aa1 k uw0"),
+    ("Shin-Hakodate-Hokuto", "sh ih1 n hh aa0 k ow0 d aa1 t ey0 hh ow1 k uw0 t ow0"),
+    ("Onuma-Koen", "ow1 n uw0 m aa0 k ow1 eh0 n"),
+    ("Mori", "m ao1 r iy0"),
+    ("Yakumo", "y aa1 k uw0 m ow0"),
+    ("Oshamambe", "ow0 sh aa0 m aa1 m b ey0"),
+    ("Toya", "t ow1 y aa0"),
+    ("Date-Mombetsu", "d aa1 t ey0 m ow0 m b eh1 t s uw0"),
+    ("Higashi-Muroran", "hh ih0 g aa1 sh iy0 m uh1 r ow0 r aa0 n"),
+    ("Noboribetsu", "n ow0 b ao1 r iy0 b eh1 t s uw0"),
+    ("Shiraoi", "sh ih0 r aa1 ow0 iy0"),
+    ("Tomakomai", "t ow0 m aa0 k ow0 m ay1"),
+    ("Minami-Chitose", "m iy0 n aa1 m iy0 ch ih0 t ow1 s ey0"),
+    ("Shin-Sapporo", "sh ih1 n s aa1 p ao0 r ow0"),
+    ("Sapporo", "s aa1 p ao0 r ow0"),
+    ("Narita Airport Terminal 1", None),
+    ("Narita Airport Terminal 2 and 3", None),
+    ("Narita", "n aa1 r iy0 t aa0"),
+    ("Sakura", "s aa1 k uh0 r aa0"),
+    ("Yotsukaido", "y ow0 t s uw0 k ay1 d ow0"),
+    ("Chiba", "ch iy1 b aa0"),
+    ("Tokyo", "t ow1 k y ow0"),
+    ("Shinagawa", "sh iy0 n aa1 g aa0 w aa0"),
+    ("Shibuya", "sh ih0 b uw1 y aa0"),
+    ("Shinjuku", "sh ih1 n jh uw0 k uw0"),
+    ("Musashi-Kosugi", "m uw0 s aa1 sh iy0 k ow0 s uw1 g iy0"),
+    ("Yokohama", "y ow0 k ow0 hh aa1 m aa0"),
+    ("Totsuka", "t ow1 t s uw0 k aa0"),
+    ("Ofuna", "ow1 f uw0 n aa0"),
+]
+TERMINALS = (0, 15, 16, 25, 29)
+WORDS = {n: p for n, p in ST if p}
+WORDS.update({
+    "Hokuto": "hh ow1 k uw0 t ow0",
+    "Isaribi": "iy0 s aa1 r iy0 b iy0",
+    "Hokkaido": "hh ao0 k ay1 d ow0",
+    "Shinkansen": "sh ih1 n k aa1 n s eh0 n",
+    "Kutchan": "k uw1 ch aa0 n",
+    "Otaru": "ow1 t aa0 r uw0",
+    "Muroran": "m uh1 r ow0 r aa0 n",
+    "Hidaka": "hh iy1 d aa0 k aa0",
+    "Chitose": "ch ih0 t ow1 s ey0",
+    "Sekisho": "s eh1 k iy0 sh ow0",
+    "Keisei": "k ey1 s ey0",
+    "Sobu": "s ow1 b uw0",
+    "Uchibo": "uw1 ch iy0 b ow0",
+    "Sotobo": "s ow1 t ow0 b ow0",
+    "Yamanote": "y aa0 m aa0 n ow1 t ey0",
+    "Keihin-Tohoku": "k ey1 hh ih0 n t ow1 hh ow0 k uw0",
+    "Chuo": "ch uw1 ow0",
+    "Tokaido": "t ow0 k ay1 d ow0",
+    "Keikyu": "k ey1 k y uw0",
+    "Tokyu": "t ow1 k y uw0",
+    "Keio": "k ey1 ow0",
+    "Inokashira": "iy1 n ow0 k aa1 sh iy0 r aa0",
+    "Odakyu": "ow0 d aa1 k y uw0",
+    "Nambu": "n aa1 m b uw0",
+    "Negishi": "n eh1 g iy0 sh iy0",
+    "Sotetsu": "s ow1 t eh0 t s uw0",
+    "Shonan": "sh ow1 n aa0 n",
+})
+CHANGE = "Please change here for "
+c = {
+    "thanks": "Thank you for traveling with JR Hokkaido today.",
+    "bye": "Thank you for traveling with JR Hokkaido.",
+    "thanks_e": "Thank you for traveling with JR East today.",
+    "bye_e": "Thank you for traveling with JR East.",
+    "this": "This is",
+    "svc_super": "the limited express Super Hokuto,",
+    "svc_hokuto": "the limited express Hokuto,",
+    "svc_nex": "the limited express Narita Express,",
+    "stops": "We will be stopping at",
+    "tilt": "This train tilts as it goes around curves. If you are standing, please hold on to a handrail.",
+    "smoke": "Smoking is not allowed anywhere on this train.",
+    "reserved": "All seats on this train are reserved. If your ticket does not have a seat number, please use any vacant seat.",
+    "luggage": "Please use the luggage racks for large bags.",
+    "left": "The doors on the left side will open.",
+    "right": "The doors on the right side will open.",
+    "forget": "Please make sure you have all your belongings with you.",
+    "term": "terminating here.",
+    "noride": "Please do not board this train.",
+    "yellow": "For your safety, please stand behind the yellow line.",
+    "doors": "The doors are closing. Please be careful.",
+    "tr_1": CHANGE + "the South Hokkaido Isaribi Railway line.",
+    "tr_2": CHANGE + "the Hokkaido Shinkansen.",
+    "tr_6": CHANGE + "the Hakodate line, for Kutchan and Otaru.",
+    "tr_9": CHANGE + "trains to Muroran.",
+    "tr_12": CHANGE + "the Hidaka line.",
+    "tr_13": CHANGE + "trains to New Chitose Airport, and the Sekisho line.",
+    "tr_16": "Passengers for Terminal 1, please get off here.",
+    "tr_17": "Passengers for Terminal 2 and Terminal 3, please get off here.",
+    "tr_18": CHANGE + "the Narita line, and the Keisei line.",
+    "tr_19": CHANGE + "the Sobu Main line.",
+    "tr_21": CHANGE + "the Uchibo line, and the Sotobo line.",
+    "tr_22": CHANGE + "the Shinkansen, the Yamanote line, the Keihin-Tohoku line, and the Chuo line.",
+    "tr_23": CHANGE + "the Tokaido Shinkansen, and the Keikyu line.",
+    "tr_24": CHANGE + "the Tokyu line, the Keio Inokashira line, and the subway.",
+    "tr_25": CHANGE + "the Chuo line, the Odakyu line, the Keio line, and the subway.",
+    "tr_26": CHANGE + "the Nambu line, and the Tokyu line.",
+    "tr_27": CHANGE + "the Tokaido line, the Negishi line, the Keikyu line, and the Sotetsu line.",
+    "tr_28": CHANGE + "the subway.",
+    "tr_29": CHANGE + "the Tokaido line, the Negishi line, and the Shonan Monorail.",
+}
+for i in range(1, 55):
+    c[f"num_{i}"] = f"number {i},"
+for i in range(1, 12):
+    c[f"in_{i}"] = f"Now approaching platform {i},"
+    c[f"out_{i}"] = f"Departing from platform {i},"
+for i, (n, _) in enumerate(ST):
+    c[f"n_{i}"] = f"{n},"
+    c[f"next_{i}"] = f"The next station is {n}."
+    c[f"arr_{i}"] = f"We will soon be arriving at {n}."
+for i in TERMINALS:
+    n = ST[i][0]
+    c[f"for_{i}"] = f"bound for {n}."
+    c[f"end_{i}"] = f"and {n}, our final stop."
+    c[f"nextend_{i}"] = f"The next station is {n}, our final stop."
+    c[f"soonend_{i}"] = f"We will soon be arriving at {n}, our final stop."
+
+# 每個站名換成單一代號，再用自訂字典指定發音，避免連字號被拆開唸。
+# 代號必須像英文單字（子音母音相間），否則 Flite 會逐個字母拼讀
+SYL = ["ba", "do", "fi", "ga", "lo", "mi", "na", "po"]
+ALIAS = {w: "ra" + SYL[i // 8] + SYL[i % 8] + "lo" for i, w in enumerate(WORDS)}
+PATTERN = re.compile(r"\b(" + "|".join(sorted(map(re.escape, WORDS), key=len, reverse=True)) + r")\b")
+
+
+def synth(text, lex, tmp, k):
+    wav = pathlib.Path(tmp, f"{k}.wav")
+    spoken = PATTERN.sub(lambda m: ALIAS[m[1]], text).replace("JR", "J R")
+    said = subprocess.run(["flite", "-voice", "rms", "-add_lex", lex, "--setf", "duration_stretch=1.08", "-ps",
+                           "-t", spoken + " ", "-o", str(wav)], check=True, capture_output=True, text=True).stdout
+    said = " ".join(said.replace("pau", "").split())
+    for w in PATTERN.findall(text):  # 確認站名、路線名真的照指定的音素發音
+        want = re.sub(r"\d", "", WORDS[w])
+        if want not in said:
+            raise SystemExit(f"{k}：{w} 發音不符，應為 {want}，實際 {said}")
+    # 去頭尾靜音、統一音量
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(wav), "-af",
+                          "silenceremove=1:0:-45dB,areverse,silenceremove=1:0:-45dB,areverse,"
+                          "adelay=30,apad=pad_dur=0.06", "-f", "f32le", "-"], stdout=subprocess.PIPE, check=True).stdout
+    x = np.frombuffer(raw, "<f4")
+    x = x / np.abs(x).max() * 0.9
+    return subprocess.run(["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", "16000", "-ac", "1", "-i", "-",
+                           "-ar", "24000", "-b:a", "32k", "-f", "mp3", "-"],
+                          input=x.astype("<f4").tobytes(), stdout=subprocess.PIPE, check=True).stdout
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
+        lex = pathlib.Path(tmp, "lex")
+        lex.write_text("".join(f"{ALIAS[w]} : {p}\n" for w, p in WORDS.items()))
+        audio = list(pool.map(lambda kv: synth(kv[1], str(lex), tmp, kv[0]), c.items()))
+    rows = [f" {json.dumps('e_' + k)}:{json.dumps([t, base64.b64encode(a).decode()])}"
+            for (k, t), a in zip(c.items(), audio)]
+    out = pathlib.Path(__file__).resolve().parent.parent / "voice-en.js"
+    out.write_text("// 由 tools/make_voice_en.py 產生，請勿手動編輯。\n"
+                   "// 語音：Flite cmu_us_rms (c) Carnegie Mellon University\n"
+                   "window.VOICE_EN={\n" + ",\n".join(rows) + "\n};\n", encoding="utf-8")
+    print(len(c), "clips", out.stat().st_size, "bytes")

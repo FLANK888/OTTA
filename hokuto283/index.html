@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>北斗・成田特快 廣播機</title>
-<meta name="claude:search" content="日本特急列車廣播與音樂模擬器，有 283 系北斗／超級北斗（函館到札幌）和 E259 系成田特快（成田空港到新宿、大船）。選擇車種、路線、車站、車次、月台與旋律後，播放日文發車廣播或進站廣播，並顯示中文對照，也可以全程自動播放。畫面上有行駛中的列車插圖。Japanese train announcement simulator, KiHa 283 Hokuto, Narita Express N'EX.">
+<meta name="claude:search" content="日本特急列車廣播與音樂模擬器，有 283 系北斗／超級北斗（函館到札幌）和 E259 系成田特快（成田空港到新宿、大船）。選擇車種、路線、車站、車次、月台與旋律後，播放日文、英文或雙語的發車廣播或進站廣播，並顯示中文對照，也可以全程自動播放。畫面上有行駛中的列車插圖。Japanese train announcement simulator, KiHa 283 Hokuto, Narita Express N'EX.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+JP:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0a1530);--ink:light-dark(#0c1b3d,#eaf0ff);--sub:light-dark(#4a5876,#a9b8da);--line:light-dark(#c9d2e6,#2c3d6b);--soft:light-dark(#eef2fb,#13224a);--blue:#0f3f9e;--act:light-dark(#0f3f9e,#8db4ff);--onact:light-dark(#fff,#0a1530);--green:#9bd13c;--red:#e0304a}
@@ -97,6 +97,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
  </div>
  <div class="bar">
   <div class="seg" role="group" aria-label="廣播位置"><button data-k="place" data-v="car">車內</button><button data-k="place" data-v="plat">月台</button></div>
+  <div class="seg" role="group" aria-label="廣播語言"><button data-k="lang" data-v="both">日＋英</button><button data-k="lang" data-v="ja">日文</button><button data-k="lang" data-v="en">英文</button></div>
   <button id="auto">全程自動播放</button>
   <div class="ck"><input type="checkbox" id="loop"><label for="loop">循環播放</label></div>
   <div class="ck"><input type="checkbox" id="wake"><label for="wake">播放時螢幕不休眠</label></div>
@@ -143,7 +144,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 <video id="keep" playsinline loop aria-hidden="true" tabindex="-1"><source type="video/mp4" src="data:video/mp4;base64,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dGEAAAAAAAAAIWhkbHIAAAAAAAAAAG1kaXJhcHBsAAAAAAAAAAAAAAAALWlsc3QAAAAlqXRvbwAAAB1kYXRhAAAAAQAAAABMYXZmNjAuMTYuMTAxAAAACGZyZWUAAARDbWRhdN4CAExhdmM2MC4zMS4xMDIAAjBADgAAAnAGBf//bNxF6b3m2Ui3lizYINkj7u94MjY0IC0gY29yZSAxNjQgcjMxMDggMzFlMTlmOSAtIEguMjY0L01QRUctNCBBVkMgY29kZWMgLSBDb3B5bGVmdCAyMDAzLTIwMjMgLSBodHRwOi8vd3d3LnZpZGVvbGFuLm9yZy94MjY0Lmh0bWwgLSBvcHRpb25zOiBjYWJhYz0wIHJlZj0zIGRlYmxvY2s9MTowOjAgYW5hbHlzZT0weDE6MHgxMTEgbWU9aGV4IHN1Ym1lPTcgcHN5PTEgcHN5X3JkPTEuMDA6MC4wMCBtaXhlZF9yZWY9MSBtZV9yYW5nZT0xNiBjaHJvbWFfbWU9MSB0cmVsbGlzPTEgOHg4ZGN0PTAgY3FtPTAgZGVhZHpvbmU9MjEsMTEgZmFzdF9wc2tpcD0xIGNocm9tYV9xcF9vZmZzZXQ9LTIgdGhyZWFkcz0xIGxvb2thaGVhZF90aHJlYWRzPTEgc2xpY2VkX3RocmVhZHM9MCBucj0wIGRlY2ltYXRlPTEgaW50ZXJsYWNlZD0wIGJsdXJheV9jb21wYXQ9MCBjb25zdHJhaW5lZF9pbnRyYT0wIGJmcmFtZXM9MCB3ZWlnaHRwPTAga2V5aW50PTI1MCBrZXlpbnRfbWluPTIgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD00MCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAAQZYiEBX///w9FAAFC3yddeAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGaOAr5YAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGaVAK+WAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGaYBXywAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHAAAABkGagBTywAEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZqgFPLAARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZrAFPLAARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcAAAAGQZrgEvLAARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBwEYIAcBGCAHARggBw=="><source type="video/webm" src="data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwEAAAAAAAy8EU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggGETbuMU6uEHFO7a1Osggym7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAxV0GNTGF2ZjYwLjE2LjEwMUSJiECvUAAAAAAAFlSua0CmrgEAAAAAAAA414EBc8WIUINnlz5bTFqcgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QdzWUA4ImwgSC6gSCagQKuAQAAAAAAAFzXgQJzxYjMmI6R0n3+d5yBACK1nIN1bmSIgQCGhkFfT1BVU1aqg2MuoFa7hATEtACDgQLhkZ+BAbWIQOdwAAAAAABiZIEQY6KTT3B1c0hlYWQBATgBgLsAAAAAABJUw2dA1nNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjAuMTYuMTAxc3PWY8CLY8WIUINnlz5bTFpnyKFFo4dFTkNPREVSRIeUTGF2YzYwLjMxLjEwMiBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA0LjAwMDAwMDAwMABzc9djwItjxYjMmI6R0n3+d2fIokWjh0VOQ09ERVJEh5VMYXZjNjAuMzEuMTAyIGxpYm9wdXNnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjA0LjAwODAwMDAwMAAfQ7Z1SkDngQCji4IAAIAIC+Y7I6tgo6SBAACAMAIAnQEqIAAgAABHCIWFiIWEiAICAAeQ88nA/v+rUICjioIAFYAICKyzDsajioIAKYAICKyzDsajioIAPYAICKyzDsajioIAUYAICKyzDsajioIAZYAICKyzDsajioIAeYAICKyzDsajioIAjYAICKyzDsajioIAoYAICKyzDsajioIAtYAICKyzDsajioIAyYAICKyzDsajioIA3YAICKyzDsajioIA8YAICKyzDsajioIBBYAICKyzDsajioIBGYAICKyzDsajioIBLYAICKyzDsajioIBQYAICKyzDsajioIBVYAICKyzDsajioIBaYAICKyzDsajioIBfYAICKyzDsajioIBkYAICKyzDsajioIBpYAICKyzDsajioIBuYAICKyzDsajioIBzYAICKyzDsajioIB4YAICKyzDsajioIB9YAICKyzDsajlYEB9ACxAQABEBAAGAAYWC/0AAhwAKOKggIJgAgIrLMOxqOKggIdgAgIrLMOxqOKggIxgAgIrLMOxqOKggJFgAgIrLMOxqOKggJZgAgIrLMOxqOKggJtgAgIrLMOxqOKggKBgAgIrLMOxqOKggKVgAgIrLMOxqOKggKpgAgIrLMOxqOKggK9gAgIrLMOxqOKggLRgAgIrLMOxqOKggLlgAgIrLMOxqOKggL5gAgIrLMOxqOKggMNgAgIrLMOxqOKggMhgAgIrLMOxqOKggM1gAgIrLMOxqOKggNJgAgIrLMOxqOKggNdgAgIrLMOxqOKggNxgAgIrLMOxqOKggOFgAgIrLMOxqOKggOZgAgIrLMOxqOKggOtgAgIrLMOxqOKggPBgAgIrLMOxqOKggPVgAgIrLMOxqOKggPpgAgIrLMOxqOVgQPoALEBAAEQEAAYABhYL/QACHAAo4qCA/2ACAissw7Go4qCBBGACAissw7Go4qCBCWACAissw7Go4qCBDmACAissw7Go4qCBE2ACAissw7Go4qCBGGACAissw7Go4qCBHWACAissw7Go4qCBImACAissw7Go4qCBJ2ACAissw7Go4qCBLGACAissw7Go4qCBMWACAissw7Go4qCBNmACAissw7Go4qCBO2ACAissw7Go4qCBQGACAissw7Go4qCBRWACAissw7Go4qCBSmACAissw7Go4qCBT2ACAissw7Go4qCBVGACAissw7Go4qCBWWACAissw7Go4qCBXmACAissw7Go4qCBY2ACAissw7Go4qCBaGACAissw7Go4qCBbWACAissw7Go4qCBcmACAissw7Go4qCBd2ACAissw7Go5WBBdwAsQEAARAQABgAGFgv9AAIcACjioIF8YAICKyzDsajioIGBYAICKyzDsajioIGGYAICKyzDsajioIGLYAICKyzDsajioIGQYAICKyzDsajioIGVYAICKyzDsajioIGaYAICKyzDsajioIGfYAICKyzDsajioIGkYAICKyzDsajioIGpYAICKyzDsajioIGuYAICKyzDsajioIGzYAICKyzDsajioIG4YAICKyzDsajioIG9YAICKyzDsajioIHCYAICKyzDsajioIHHYAICKyzDsajioIHMYAICKyzDsajioIHRYAICKyzDsajioIHWYAICKyzDsajioIHbYAICKyzDsajioIHgYAICKyzDsajioIHlYAICKyzDsajioIHqYAICKyzDsajioIHvYAICKyzDsajioIH0YAICKyzDsajlYEH0ACxAQABEBAAGAAYWC/0AAhwAKOKggflgAgIrLMOxqOKggf5gAgIrLMOxqOKgggNgAgIrLMOxqOKggghgAgIrLMOxqOKggg1gAgIrLMOxqOKgghJgAgIrLMOxqOKgghdgAgIrLMOxqOKgghxgAgIrLMOxqOKggiFgAgIrLMOxqOKggiZgAgIrLMOxqOKggitgAgIrLMOxqOKggjBgAgIrLMOxqOKggjVgAgIrLMOxqOKggjpgAgIrLMOxqOKggj9gAgIrLMOxqOKggkRgAgIrLMOxqOKggklgAgIrLMOxqOKggk5gAgIrLMOxqOKgglNgAgIrLMOxqOKgglhgAgIrLMOxqOKggl1gAgIrLMOxqOKggmJgAgIrLMOxqOKggmdgAgIrLMOxqOKggmxgAgIrLMOxqOKggnFgAgIrLMOxqOVgQnEALEBAAEQEAAYABhYL/QACHAAo4qCCdmACAissw7Go4qCCe2ACAissw7Go4qCCgGACAissw7Go4qCChWACAissw7Go4qCCimACAissw7Go4qCCj2ACAissw7Go4qCClGACAissw7Go4qCCmWACAissw7Go4qCCnmACAissw7Go4qCCo2ACAissw7Go4qCCqGACAissw7Go4qCCrWACAissw7Go4qCCsmACAissw7Go4qCCt2ACAissw7Go4qCCvGACAissw7Go4qCCwWACAissw7Go4qCCxmACAissw7Go4qCCy2ACAissw7Go4qCC0GACAissw7Go4qCC1WACAissw7Go4qCC2mACAissw7Go4qCC32ACAissw7Go4qCC5GACAissw7Go4qCC6WACAissw7Go4qCC7mACAissw7Go5WBC7gAsQEAARAQABgAGFgv9AAIcACjioILzYAICKyzDsajioIL4YAICKyzDsajioIL9YAICKyzDsajioIMCYAICKyzDsajioIMHYAICKyzDsajioIMMYAICKyzDsajioIMRYAICKyzDsajioIMWYAICKyzDsajioIMbYAICKyzDsajioIMgYAICKyzDsajioIMlYAICKyzDsajioIMqYAICKyzDsajioIMvYAICKyzDsajioIM0YAICKyzDsajioIM5YAICKyzDsajioIM+YAICKyzDsajioINDYAICKyzDsajioINIYAICKyzDsajioINNYAICKyzDsajioINSYAICKyzDsajioINXYAICKyzDsajioINcYAICKyzDsajioINhYAICKyzDsajioINmYAICKyzDsajioINrYAICKyzDsajlYENrACxAQABEBAUYABhYL/QACHAAKOKgg3BgAgIrLMOxqOKgg3VgAgIrLMOxqOKgg3pgAgIrLMOxqOKgg39gAgIrLMOxqOKgg4RgAgIrLMOxqOKgg4lgAgIrLMOxqOKgg45gAgIrLMOxqOKgg5NgAgIrLMOxqOKgg5hgAgIrLMOxqOKgg51gAgIrLMOxqOKgg6JgAgIrLMOxqOKgg6dgAgIrLMOxqOKgg6xgAgIrLMOxqOKgg7FgAgIrLMOxqOKgg7ZgAgIrLMOxqOKgg7tgAgIrLMOxqOKgg8BgAgIrLMOxqOKgg8VgAgIrLMOxqOKgg8pgAgIrLMOxqOKgg89gAgIrLMOxqOKgg9RgAgIrLMOxqOKgg9lgAgIrLMOxqOKgg95gAgIrLMOxqOKgg+NgAgIrLMOxqCToYqCD6EACAissw7GdaKEAM3+YBxTu2uRu4+zgQC3iveBAfGCAmDwgRA="></video>
 <footer class="w">
  <p>這是愛好者製作的模擬程式，與 JR 北海道、JR 東日本無關。廣播詞為仿寫，旋律皆為原創合成，並非實際錄音；月台、車次與停車站可自由設定，不代表真實時刻表。成田特快在東京站的連結與分離未模擬。列車圖為簡化插畫。</p>
- <p>語音：男聲 nitech_jp_atr503_m001，© 名古屋工業大學、東京工業大學，<a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>，以 Open JTalk 合成並降低音高。</p>
+ <p>語音：男聲 nitech_jp_atr503_m001，© 名古屋工業大學、東京工業大學，<a href="https://creativecommons.org/licenses/by/3.0/" style="color:inherit">CC BY 3.0</a>，以 Open JTalk 合成並降低音高。英文：男聲 cmu_us_rms，© Carnegie Mellon University，以 Flite 合成。</p>
 </footer>
 
 <script>
@@ -162,7 +163,7 @@ const RT={
  nexs:{...NEX,btn:['E259 系 成田特快','成田機場 — 新宿'],st:[16,17,18,19,20,21,22,23,24,25],def:{dir:'s',svc:'nex',num:10,plat:2,exit:'',mel:3,bell:3,cur:22,pass:[18,19,20,23]}},
  nexo:{...NEX,btn:['E259 系 成田特快','成田機場 — 大船'],st:[16,17,18,19,20,21,22,23,26,27,28,29],def:{dir:'s',svc:'nex',num:10,plat:2,exit:'',mel:3,bell:3,cur:22,pass:[18,19,20,28]}}};
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快']};
-const D={route:'hokuto',mem:{},place:'car',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,loop:false,wake:true,vV:90,vM:70,vE:45};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,loop:false,wake:true,vV:90,vM:70,vE:45};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
@@ -206,9 +207,26 @@ function script(kind,place,i){
   else L.push(say(`${trainZ()}，開往${dest()}，即將進入 ${S.plat} 號月台。`,'soon',`in_${S.plat}`,T(),`come_${last()}`));
   L.push(say(ZH.yellow,'yellow'),sfx(['horn'],'汽笛'),S.oEnv&&sfx(['enter'],'列車進站'),sfx(['door'],'開門提示音'));
  }
- return L.filter(Boolean);
+ return speak(L.filter(Boolean));
 }
-const ja=l=>l.s?`♪ ${l.l}`:l.c.map(k=>window.VOICE?VOICE[k][0]:'').join('');
+/* 日文行轉成英文行：沿用同一組片段編號，英文片段以 e_ 開頭 */
+const toEn=l=>({z:l.z,en:1,c:l.c.flatMap(k=>{
+ const t=k.match(/^(super|hokuto|nex)_(\d+)$/);
+ if(t)return[`e_svc_${t[1]}`,`e_num_${t[2]}`];
+ return k==='soon'?[]:['e_'+k.replace(/^(come|go)_/,'for_')];
+})});
+/* 雙語時，每一段連續的日文播完，再播同一段的英文 */
+function speak(L){
+ if(S.lang==='ja')return L;
+ const out=[];let run=[];
+ const flush=()=>{if(S.lang==='both')out.push(...run);out.push(...run.map(toEn));run=[]};
+ for(const l of L)if(l.s){flush();out.push(l)}else run.push(l);
+ flush();return out;
+}
+const text=k=>(window.VOICE?.[k]||window.VOICE_EN?.[k]||[''])[0];
+const words=l=>l.s?`♪ ${l.l}`:l.c.map(text).join(l.en?' ':'');
+const tongue=l=>l.s?'zh-Hant':l.en?'en':'ja';
+const ready=()=>!!window.VOICE&&(S.lang==='ja'||!!window.VOICE_EN);
 
 /* ---- 聲音引擎 ---- */
 let ac,bus,noise,ana,hush,buf={},job=null,shown={kind:'dep',place:S.place};
@@ -237,7 +255,7 @@ function audio(){
 }
 function vols(){if(bus)for(const k in bus)bus[k].gain.value=(S[k]/100)**1.5}
 async function clip(k){
- if(!buf[k]){const b=atob(VOICE[k][1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);buf[k]=await ac.decodeAudioData(u.buffer)}
+ if(!buf[k]){const b=atob((VOICE[k]||VOICE_EN[k])[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);buf[k]=await ac.decodeAudioData(u.buffer)}
  return buf[k];
 }
 const hz=m=>440*2**((m-69)/12);
@@ -319,7 +337,7 @@ async function play(L,mode,run){
  for(const l of L){
   marks.push(t);
   if(l.s)t+=FX[l.s[0]](me.nodes,t,l.s[1]);
-  else{for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t);me.nodes.push(n);t+=buf[k].duration+(k.startsWith('n_')?.06:0)}t+=.55}
+  else{for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t);me.nodes.push(n);t+=buf[k].duration+(/^(e_)?n_/.test(k)?.06:0)}t+=.55}
  }
  if(S.loop&&!run)t+=2.5;
  if(run&&S.oEnv)diesel(me.nodes,bus.vE,t0,t-t0,'run');
@@ -433,21 +451,22 @@ function scene(){if(art===R().cls)return;art=R().cls;$('scene').innerHTML=art?ne
 function mark(k,l){
  [...$('txt').children].forEach((e,i)=>e.classList.toggle('on',i===k));
  if(k<0)return idle();
- $('ledT').textContent=l?ja(l):'';$('ledZ').textContent=l.s?'':l.z;
+ $('ledT').lang=tongue(l);$('ledT').textContent=words(l);$('ledZ').textContent=l.s?'':l.z;
 }
 function idle(){
- $('ledS').textContent=`${SVC[S.svc][0]} ${S.num}号`;
+ $('ledT').lang='ja';$('ledS').textContent=`${SVC[S.svc][0]} ${S.num}号`;
  $('ledT').textContent=`${ST[last()][0]} ゆき　ただいま ${ST[S.cur][0]}`;$('ledZ').textContent=`開往${dest()}，目前車站：${ST[S.cur][1]}`;
 }
+let lost='';
 function ui(){
  $('dep').classList.toggle('on',job?.mode==='dep');$('arr').classList.toggle('on',job?.mode==='arr');
  $('auto').setAttribute('aria-pressed',job?.mode==='auto');
  $('pause').disabled=$('stop').disabled=!job;$('pause').textContent=job&&ac.state==='suspended'?'繼續':'暫停';
- const ok=!!window.VOICE,at=S.cur;
+ const ok=ready(),at=S.cur;
  $('dep').disabled=!ok||at===last();$('arr').disabled=!ok||at===first();$('auto').disabled=!ok;
  const p=S.place==='car'?'車內':'月台';
- $('depS').textContent=!ok?'語音載入中…':at===last()?'終點站沒有發車廣播':`${p}，從${ST[at][1]}開出`;
- $('arrS').textContent=!ok?'語音載入中…':at===first()?'起點站沒有進站廣播':`${p}，抵達${ST[at][1]}`;
+ $('depS').textContent=!ok?(lost||'語音載入中…'):at===last()?'終點站沒有發車廣播':`${p}，從${ST[at][1]}開出`;
+ $('arrS').textContent=!ok?(lost||'語音載入中…'):at===first()?'起點站沒有進站廣播':`${p}，抵達${ST[at][1]}`;
 }
 function draw(){
  save();
@@ -472,7 +491,7 @@ function draw(){
  document.body.classList.toggle('rev',S.dir==='h');$('scene').setAttribute('preserveAspectRatio',S.dir==='h'?'xMinYMax slice':'xMaxYMax slice');
  let k=shown.kind;if(k==='dep'&&S.cur===last())k='arr';if(k==='arr'&&S.cur===first())k='dep';shown.kind=k;
  $('logH').textContent=`${shown.place==='car'?'車內':'月台'}${k==='dep'?'發車':'進站'}廣播詞`;
- $('txt').innerHTML=script(k,shown.place,S.cur).map(l=>`<li><span lang="${l.s?'zh-Hant':'ja'}" class="${l.s?'sfx':''}">${ja(l)}</span><span>${l.s?'':l.z}</span></li>`).join('');
+ $('txt').innerHTML=script(k,shown.place,S.cur).map(l=>`<li><span lang="${tongue(l)}" class="${l.s?'sfx':''}">${words(l)}</span><span>${l.s?'':l.z}</span></li>`).join('');
  if(!job)idle();ui();
 }
 /* 變更設定時停止目前播放，讓畫面與聲音一致 */
@@ -504,9 +523,10 @@ for(const k of['oList','oNote','oTr','oEnv'])$(k).onchange=e=>set(k,e.target.che
 for(const k of['vV','vM','vE'])$(k).oninput=e=>{S[k]=+e.target.value;vols();save()};
 
 draw();
-window.voiceReady=draw;
+window.voiceReady=f=>{lost=f?`${f} 載入失敗，請重新整理${f==='voice-en.js'?'，或改選日文':''}`:lost;draw()};
 }
 </script>
-<script src="voice.js" onload="voiceReady()" onerror="document.getElementById('depS').textContent=document.getElementById('arrS').textContent='語音檔 voice.js 載入失敗，請重新整理'"></script>
+<script src="voice.js" onload="voiceReady()" onerror="voiceReady('voice.js')"></script>
+<script src="voice-en.js" onload="voiceReady()" onerror="voiceReady('voice-en.js')"></script>
 </body>
 </html>
