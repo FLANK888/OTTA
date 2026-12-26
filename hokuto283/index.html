@@ -28,6 +28,9 @@ header .w{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-
 header p{margin:0}
 #scene{display:block;width:100%;height:clamp(170px,26vw,310px)}
 #tn{opacity:0;transition:opacity .3s}.tun #tn{opacity:1}.tun #lamps{animation:mv .35s linear infinite}
+#kp{display:none}.kato #kp{display:block}.kato .go,.kato .nk{display:none}
+#kb{width:100%;min-height:clamp(150px,26vh,220px);border:0;border-radius:14px;color:#fff;background:var(--blue);padding:18px;text-align:center}.nex #kb{background:light-dark(#23272f,#4a5261)}#kb.arr{background:#c01f3a}#kb.on{box-shadow:inset 0 0 0 5px #ffd76a}#kb b{display:block;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2}#kb span{font-size:16px}
+#kp p{margin:10px 0 0;font-size:14px;color:var(--sub);max-width:75ch}
 #led{background:#0b0d10;border-top:4px solid var(--green)}
 #led .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:center;padding-block:12px;min-height:92px}
 #ledS{color:#ff6b5e;font-weight:700;font-size:15px;line-height:1.35}
@@ -99,14 +102,17 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <button id="dep"><b>發車廣播</b><span id="depS"></span></button>
   <button id="arr"><b>進站廣播</b><span id="arrS"></span></button>
  </div>
+ <div id="kp"><button id="kb"><b></b><span></span></button>
+  <p>行駛聲和汽笛交給 Sound Box，這裡只播廣播、旋律和車門提示音。接線：手機耳機孔接到 22-102 的聲音輸入端子。播放中再按一次會略過剩下的廣播。也可以用鍵盤空白鍵或簡報遙控器的「下一頁」。</p></div>
  <div class="bar">
+  <button id="kato">KATO 模式</button><button id="back" hidden>上一步</button>
   <div class="seg" role="group" aria-label="廣播位置"><button data-k="place" data-v="car">車內</button><button data-k="place" data-v="plat">月台</button></div>
   <div class="seg" role="group" aria-label="廣播語言"><button data-k="lang" data-v="both">日＋英</button><button data-k="lang" data-v="ja">日文</button><button data-k="lang" data-v="en">英文</button></div>
-  <button id="auto">全程自動播放</button>
-  <div class="ck"><input type="checkbox" id="loop"><label for="loop">循環播放</label></div>
+  <button id="auto" class="nk">全程自動播放</button>
+  <div class="ck nk"><input type="checkbox" id="loop"><label for="loop">循環播放</label></div>
   <div class="ck"><input type="checkbox" id="wake"><label for="wake">播放時螢幕不休眠</label></div>
   <span class="sp"></span>
-  <button id="jump" disabled>直達下一站</button><button id="pause" disabled>暫停</button><button id="stop" disabled>停止</button>
+  <button id="jump" class="nk" disabled>直達下一站</button><button id="pause" disabled>暫停</button><button id="stop" disabled>停止</button>
  </div>
  <div id="snd"><span>聲音輸出</span><meter id="lvl" min="0" max="1" value="0" aria-label="聲音輸出音量"></meter><span id="sndT"></span></div>
  <p id="wakeT" role="status"></p>
@@ -174,11 +180,14 @@ const RT={
  yakumo:{btn:['273 系 やくも','岡山 — 出雲市'],ttl:'特急八雲 273 廣播機',alt:'古銅色的 273 系やくも在夕陽下行駛於宍道湖與大山旁',cls:'yak',svc:['yakumo'],max:30,odd:'s',thanks:'thanks_w',bye:'bye_w',note:['reserved_w','tilt','smoke'],noteL:'對號座、傾斜行駛與禁菸提醒',envL:'馬達與行駛聲',
   tun:[33,34,35],st:[30,31,32,33,34,35,36,37,38,39,40,41,42],def:{dir:'s',svc:'yakumo',num:9,plat:2,exit:'',mel:4,bell:4,cur:37,pass:[32,35,36,40,41]}}};
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,amb:'all',loop:false,wake:true,vV:90,vM:70,vE:45};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,amb:'all',kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
 const save=()=>{try{localStorage.setItem('hokuto283',JSON.stringify(S))}catch(e){}};
+
+/* KATO 模式：行駛聲由 KATO Sound Box 負責，網頁不播 */
+const env=()=>S.oEnv&&!S.kato;
 
 /* ---- 路線 ---- */
 const R=()=>RT[S.route];
@@ -207,7 +216,7 @@ function script(kind,place,i){
   }else{
    L.push(sfx(['ding'],'月台提示音'),say(`${S.plat} 號月台，${trainZ()}，開往${dest()}，即將發車。`,`out_${S.plat}`,T(),`go_${last()}`));
    if(S.oList)L.push(listLine(i));
-   L.push(nextLine(i),+S.bell>=0&&sfx(['bell',+S.bell],'發車旋律'),say(ZH.doors,'doors'),sfx(['door'],'關門提示音'),sfx(['horn'],'汽笛'),S.oEnv&&sfx(['leave'],'列車駛離'));
+   L.push(nextLine(i),+S.bell>=0&&sfx(['bell',+S.bell],'發車旋律'),say(ZH.doors,'doors'),sfx(['door'],'關門提示音'),sfx(['horn'],'汽笛'),env()&&sfx(['leave'],'列車駛離'));
   }
  }else if(place==='car'){
   L.push(mel,end?say(`即將抵達終點站 ${dest()}。`,`soonend_${last()}`):say(`即將抵達 ${ST[i][1]}。`,`arr_${i}`));
@@ -218,9 +227,9 @@ function script(kind,place,i){
   L.push(sfx(['ding'],'月台提示音'));
   if(end)L.push(say(`${trainZ()}即將進入 ${S.plat} 號月台，本列車以本站為終點。`,'soon',`in_${S.plat}`,T(),'term'),say(ZH.noride,'noride'));
   else L.push(say(`${trainZ()}，開往${dest()}，即將進入 ${S.plat} 號月台。`,'soon',`in_${S.plat}`,T(),`come_${last()}`));
-  L.push(say(ZH.yellow,'yellow'),sfx(['horn'],'汽笛'),S.oEnv&&sfx(['enter'],'列車進站'),sfx(['door'],'開門提示音'));
+  L.push(say(ZH.yellow,'yellow'),sfx(['horn'],'汽笛'),env()&&sfx(['enter'],'列車進站'),sfx(['door'],'開門提示音'));
  }
- return speak(L.filter(Boolean));
+ return speak(L.filter(l=>l&&!(S.kato&&l.s?.[0]==='horn')));
 }
 /* 日文行轉成英文行：沿用同一組片段編號，英文片段以 e_ 開頭 */
 const toEn=l=>({z:l.z,en:1,c:l.c.flatMap(k=>{
@@ -379,7 +388,7 @@ const FX={
  leave:(o,t)=>diesel(o,bus.vE,t,9,'leave'),enter:(o,t)=>diesel(o,bus.vE,t,7,'enter'),run:(o,t)=>diesel(o,bus.vE,t,8,'run'),tunnel:(o,t,base)=>tunnelFx(o,bus.vE,t,base),
  demo:(o,t)=>ride(o,bus.vE,t,16),
  /* 站間行駛：ride 一次排好整段聲音，回傳到隧道（或終點）為止的長度；rest 為出隧道後剩下的時間 */
- ride:(o,t,tun)=>{const d=+S.gap?Math.max(30,S.gap-(t-leg.from)):8+(tun?10:0);leg.start=t;leg.to=t+d;if(S.oEnv)ride(o,bus.vE,t,d);return tun?(d-10)*.45:d},
+ ride:(o,t,tun)=>{const d=+S.gap?Math.max(30,S.gap-(t-leg.from)):8+(tun?10:0);leg.start=t;leg.to=t+d;if(env())ride(o,bus.vE,t,d);return tun?(d-10)*.45:d},
  rest:(o,t)=>leg.to-t};
 let leg={}; // 目前站間行駛的時間：from 開車廣播開始、start 行駛聲開始、to 進站廣播開始
 
@@ -424,8 +433,8 @@ async function play(L,mode,run){
   if(l.s)t+=FX[l.s[0]](me.nodes,t,l.s[1]);
   else{for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t);me.nodes.push(n);t+=buf[k].duration+(/^(e_)?n_/.test(k)?.06:0)}t+=.55}
  }
- if(S.loop&&!run)t+=2.5;
- if(run&&S.oEnv)diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
+ if(S.loop&&!run&&mode!=='kato')t+=2.5;
+ if(run&&env())diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
  document.body.classList.toggle('run',!!run);
  return new Promise(ok=>{
   me.done=ok;let at=-1;
@@ -451,7 +460,7 @@ const announce=kind=>session(async()=>{
  while(await play(script(kind,S.place,S.cur),kind,S.place==='car')&&S.loop);
 });
 /* 站間：行駛聲，有隧道的路段在途中插入隧道 */
-const ways=()=>{const tun=S.oEnv&&S.oTun&&tunnel(S.cur,stopsAfter(S.cur)[0]),l='行駛中';return tun?[sfx(['ride',true],l),sfx(['tunnel'],'通過隧道'),sfx(['rest'],l)]:[sfx(['ride'],l)]};
+const ways=()=>{const tun=env()&&S.oTun&&tunnel(S.cur,stopsAfter(S.cur)[0]),l='行駛中';return tun?[sfx(['ride',true],l),sfx(['tunnel'],'通過隧道'),sfx(['rest'],l)]:[sfx(['ride'],l)]};
 const auto=()=>session(async()=>{
  if(S.cur===last())S.cur=first();S.pass=S.pass.filter(k=>k!==S.cur);
  for(;;){
@@ -572,6 +581,20 @@ const WALL=`<g id="tn"><path d="M0 0H1200V310H0z" fill="#14161b"/><path d="M0 60
 let art;
 function scene(){if(art===R().cls)return;art=R().cls;$('scene').innerHTML=({nex:nexArt,yak:yakArt}[art]||hokutoArt)().replace('<g id="train">',WALL+'<g id="train">');$('scene').setAttribute('aria-label',R().alt)}
 
+/* ---- KATO 模式：一顆按鈕輪流播發車、進站，播完自動前進；kp 是下一個要播的廣播 ---- */
+let trail=[];
+function katoNext(){
+ trail.push({cur:S.cur,kp:S.kp,dir:S.dir});trail=trail.slice(-30);
+ if(S.kp==='dep'){S.cur=stopsAfter(S.cur)[0];S.kp='arr'}
+ else{if(S.cur===last())S.dir=S.dir==='s'?'h':'s';S.kp='dep'} // 到終點就折返
+ shown={kind:S.kp,place:S.place};draw();
+}
+function katoPress(){
+ if(!ready())return;
+ if(job?.mode==='kato'){held=false;stop(true);return}
+ session(async()=>{shown={kind:S.kp,place:S.place};draw();if(await play(script(S.kp,S.place,S.cur),'kato'))katoNext()});
+}
+
 /* ---- 畫面 ---- */
 function mark(k,l){
  [...$('txt').children].forEach((e,i)=>e.classList.toggle('on',i===k));
@@ -587,18 +610,27 @@ function ui(){
  $('dep').classList.toggle('on',job?.mode==='dep');$('arr').classList.toggle('on',job?.mode==='arr');
  $('auto').setAttribute('aria-pressed',job?.mode==='auto');
  if(!job)$('jump').disabled=true;$('pause').disabled=$('stop').disabled=!job;$('pause').textContent=job&&ac.state==='suspended'?'繼續':'暫停';
- const ok=ready(),at=S.cur;
+ katoUi();const ok=ready(),at=S.cur;
  $('dep').disabled=!ok||at===last();$('arr').disabled=!ok||at===first();$('auto').disabled=!ok;
  const p=S.place==='car'?'車內':'月台';
  $('depS').textContent=!ok?(lost||'語音載入中…'):at===last()?'終點站沒有發車廣播':`${p}，從${ST[at][1]}開出`;
  $('arrS').textContent=!ok?(lost||'語音載入中…'):at===first()?'起點站沒有進站廣播':`${p}，抵達${ST[at][1]}`;
+}
+function katoUi(){
+ const b=$('kb'),dep=S.kp==='dep',on=job?.mode==='kato',n=dep&&stopsAfter(S.cur)[0];
+ b.className=(dep?'':'arr ')+(on?'on':'');b.disabled=!ready();$('back').disabled=!trail.length;
+ b.children[0].textContent=!ready()?(lost||'語音載入中…'):`${ST[S.cur][1]} ${dep?'發車':'進站'}廣播`;
+ b.children[1].textContent=on?'播放中，再按一次略過':dep?`播完後準備：${ST[n][1]} 進站`:S.cur===last()?`終點站，播完後折返往${ST[first()][1]}`:`播完後準備：${ST[S.cur][1]} 發車`;
 }
 function draw(){
  save();
  const nums=[];for(let i=S.dir===R().odd?1:2;i<=R().max;i+=2)nums.push(i);
  if(!nums.includes(+S.num))S.num=S.dir===R().odd?+S.num-1||1:Math.min(R().max,+S.num+1);
  const rt=R(),st=rt.st;
- $('ttl').textContent=rt.ttl;$('oTun').disabled=!S.oEnv;$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;
+ if(S.cur===last())S.kp='arr';else if(S.cur===first())S.kp='dep';
+ if(S.kato)shown.kind=S.kp;
+ document.body.classList.toggle('kato',S.kato);$('kato').setAttribute('aria-pressed',S.kato);$('back').hidden=!S.kato;
+ $('ttl').textContent=rt.ttl;$('oTun').disabled=!env();$('oEnv').disabled=$('gap').disabled=$('amb').disabled=S.kato;$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;
  $('dirS').textContent='往'+ST[st.at(-1)][1];$('dirH').textContent='往'+ST[st[0]][1];
  $('veh').innerHTML=Object.entries(RT).map(([k,v])=>`<button data-r="${k}" aria-pressed="${k===S.route}">${v.btn[0]}<span>${v.btn[1]}</span></button>`).join('');
  $('svc').innerHTML=rt.svc.map(k=>`<option value="${k}">${SVC[k][0]}</option>`).join('');
@@ -627,7 +659,7 @@ function route(k){
  stop();quiet();
  const keep=o=>Object.fromEntries(Object.keys(RT.hokuto.def).map(x=>[x,o[x]]));
  S.mem={...S.mem,[S.route]:keep(S)};
- S={...S,...RT[k].def,...S.mem[k],route:k};shown.place=S.place;draw();
+ trail=[];S={...S,...RT[k].def,...S.mem[k],route:k,kp:'dep'};shown.place=S.place;draw();
 }
 $('veh').onclick=e=>{const b=e.target.closest('button');if(b){route(b.dataset.r);$('veh').querySelector('[aria-pressed=true]').focus()}};
 $('plat').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+1}">${i+1} 號月台</option>`).join('');
@@ -636,13 +668,20 @@ $('pads').innerHTML=PAD.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).joi
 $('pads').onclick=e=>{const p=PAD[e.target.dataset.p];if(p){const L=[sfx(p[1](),p[0])];session(async()=>{if(await play(L,'pad'))draw()});$('logH').textContent='試聽音效';$('txt').innerHTML=`<li><span class="sfx">♪ ${p[0]}</span></li>`}};
 $('dep').onclick=()=>announce('dep');$('arr').onclick=()=>announce('arr');$('auto').onclick=()=>job?.mode==='auto'?$('stop').click():auto();
 $('stop').onclick=()=>{stop();quiet();draw()};
+$('kb').onclick=katoPress;
+$('kato').onclick=()=>{trail=[];set('kato',!S.kato)};
+$('back').onclick=()=>{const t=trail.pop();if(!t)return;stop();quiet();Object.assign(S,t);draw()};
+document.addEventListener('keydown',e=>{
+ if(!S.kato||e.repeat||![' ','PageDown','ArrowRight'].includes(e.key)||e.target.closest?.('input,select,button,a'))return;
+ e.preventDefault();katoPress();
+});
 $('gap').onchange=e=>{S.gap=+e.target.value;save()};
 $('amb').onchange=e=>set('amb',e.target.value);
 $('jump').onclick=()=>{held=false;awake(true);stop(true)};
 $('loop').onchange=e=>{S.loop=e.target.checked;save()};
 $('wake').onchange=e=>{S.wake=e.target.checked;save();if(job&&!held)awake(true)};
 $('pause').onclick=async()=>{held=ac.state!=='suspended';awake(!held);await(held?ac.suspend():ac.resume());ui()};
-$('line').onclick=e=>{const b=e.target.closest('button');if(b)set('cur',+b.dataset.i)};
+$('line').onclick=e=>{const b=e.target.closest('button');if(b){trail=[];S.kp='dep';set('cur',+b.dataset.i)}};
 $('skip').onclick=()=>set('pass',S.pass.includes(S.cur)?S.pass.filter(k=>k!==S.cur):[...S.pass,S.cur]);
 $('all').onclick=()=>set('pass',[]);
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S[k]===b.dataset.v)return;const f=S.cur===first();set(k,b.dataset.v);if(k==='dir'&&f)set('cur',first())});
