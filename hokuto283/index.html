@@ -157,6 +157,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <div class="ck"><input type="checkbox" id="oList"><label for="oList">播報沿途停車站</label></div>
   <div class="ck"><input type="checkbox" id="oNote"><label for="oNote" id="noteL"></label></div>
   <div class="ck"><input type="checkbox" id="oSea"><label for="oSea">季節廣播</label></div>
+  <div class="ck"><input type="checkbox" id="oUrge"><label for="oUrge">發車前月台催促</label></div>
   <div class="ck"><input type="checkbox" id="oTr"><label for="oTr">轉乘資訊</label></div>
   <div class="ck"><input type="checkbox" id="oEnv"><label for="oEnv" id="envL"></label></div>
   <div class="ck"><input type="checkbox" id="oTun"><label for="oTun">全程播放時經過隧道</label></div>
@@ -184,7 +185,7 @@ const ST=[['函館','函館'],['五稜郭','五稜郭'],['新函館北斗','新�
 const TR={1:'可轉乘道南漁火鐵道線。',2:'可轉乘北海道新幹線。',6:'可轉乘函館線往俱知安、小樽方向。',9:'可轉乘往室蘭方向的列車。',12:'可轉乘日高線。',13:'可轉乘往新千歲機場、石勝線方向的列車。',
  16:'前往第 1 航廈的旅客，請在本站下車。',17:'前往第 2、第 3 航廈的旅客，請在本站下車。',18:'可轉乘成田線、京成線。',19:'可轉乘總武本線往成東方向。',21:'可轉乘內房線、外房線。',22:'可轉乘新幹線、山手線、京濱東北線、中央線。',23:'可轉乘東海道新幹線、京急線。',24:'可轉乘東急線、京王井之頭線、地下鐵。',25:'可轉乘中央線、小田急線、京王線、地下鐵。',26:'可轉乘南武線、東急線。',27:'可轉乘東海道線、根岸線、京急線、相鐵線。',28:'可轉乘地下鐵。',29:'可轉乘東海道線、根岸線、湘南單軌電車。',
  30:'可轉乘山陽新幹線、瀨戶大橋線、津山線、桃太郎線。',31:'可轉乘山陽線、水島臨海鐵道線。',32:'可轉乘桃太郎線、井原鐵道線。',34:'可轉乘姬新線、藝備線。',37:'可轉乘境線，以及山陰線往鳥取方向。',41:'可轉乘木次線。',42:'可轉乘山陰線往濱田方向，以及一畑電車。'};
-const ZH={spring:'沿線櫻花正盛開，請欣賞窗外的風景。',summer:'天氣炎熱，請記得補充水分。',autumn:'沿線紅葉正美，請欣賞窗外的風景。',winter:'因下雪影響，列車可能誤點，敬請見諒。',slip:'月台因積雪濕滑，請小心腳步。',thanks_w:'感謝您今天搭乘 JR 西日本。',bye_w:'感謝您今天搭乘 JR 西日本。',reserved_w:'本列車全車為對號座。沒有對號座特急券的旅客，請告知乘務員。',thanks_e:'感謝您今天搭乘 JR 東日本。',bye_e:'感謝您今天搭乘 JR 東日本。',reserved:'本列車全車為對號座。持「座位未指定券」的旅客，請使用空位。',luggage:'大型行李請放置於行李放置處。',thanks:'感謝您今天搭乘 JR 北海道。',this:'本列車是',stops:'沿途停靠',tilt:'本列車過彎時車身會傾斜，站立的旅客請握好扶手。',smoke:'車廂內包含車門通道，全面禁菸。',left:'請由左側車門下車。',right:'請由右側車門下車。',forget:'請別忘了隨身物品。',bye:'感謝您今天搭乘 JR 北海道。',soon:'即將',term:'以本站為終點的列車即將進站。',noride:'本列車不開放乘車。',yellow:'為了您的安全，請退到黃線後方。',doors:'車門即將關閉，請小心。'};
+const ZH={hurry:'列車即將發車，要搭乘的旅客請儘快上車。',rush:'請勿奔跑搶搭，以免發生危險。',spring:'沿線櫻花正盛開，請欣賞窗外的風景。',summer:'天氣炎熱，請記得補充水分。',autumn:'沿線紅葉正美，請欣賞窗外的風景。',winter:'因下雪影響，列車可能誤點，敬請見諒。',slip:'月台因積雪濕滑，請小心腳步。',thanks_w:'感謝您今天搭乘 JR 西日本。',bye_w:'感謝您今天搭乘 JR 西日本。',reserved_w:'本列車全車為對號座。沒有對號座特急券的旅客，請告知乘務員。',thanks_e:'感謝您今天搭乘 JR 東日本。',bye_e:'感謝您今天搭乘 JR 東日本。',reserved:'本列車全車為對號座。持「座位未指定券」的旅客，請使用空位。',luggage:'大型行李請放置於行李放置處。',thanks:'感謝您今天搭乘 JR 北海道。',this:'本列車是',stops:'沿途停靠',tilt:'本列車過彎時車身會傾斜，站立的旅客請握好扶手。',smoke:'車廂內包含車門通道，全面禁菸。',left:'請由左側車門下車。',right:'請由右側車門下車。',forget:'請別忘了隨身物品。',bye:'感謝您今天搭乘 JR 北海道。',soon:'即將',term:'以本站為終點的列車即將進站。',noride:'本列車不開放乘車。',yellow:'為了您的安全，請退到黃線後方。',doors:'車門即將關閉，請小心。'};
 /* 車種與路線。st：車站編號，依 s 方向排列；tun：從該站往下一站（s 方向）的區間有隧道，為概略設定；odd：奇數車次的方向；def：預設值 */
 const NEX={tun:[16,17,21,22],ttl:'成田特快 E259 廣播機',alt:'紅白車身的 E259 系成田特快行駛在東京天際線前',cls:'nex',svc:['nex'],max:54,odd:'h',thanks:'thanks_e',bye:'bye_e',note:['reserved','luggage','smoke'],noteL:'對號座、行李與禁菸提醒',envL:'馬達與行駛聲'};
 const RT={
@@ -195,7 +196,7 @@ const RT={
  yakumo:{btn:['273 系 やくも','岡山 — 出雲市'],ttl:'特急八雲 273 廣播機',alt:'古銅色的 273 系やくも在夕陽下行駛於宍道湖與大山旁',cls:'yak',svc:['yakumo'],max:30,odd:'s',thanks:'thanks_w',bye:'bye_w',note:['reserved_w','tilt','smoke'],noteL:'對號座、傾斜行駛與禁菸提醒',envL:'馬達與行駛聲',
   tun:[33,34,35],st:[30,31,32,33,34,35,36,37,38,39,40,41,42],def:{dir:'s',svc:'yakumo',num:9,plat:2,exit:'',mel:4,bell:4,cur:37,pass:[32,35,36,40,41]}}};
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
@@ -227,7 +228,12 @@ const sfx=(s,l)=>({s,l}),say=(z,...c)=>({z,c});
 const T=()=>`${S.svc}_${S.num}`;
 function nextLine(i){const n=stopsAfter(i)[0];return n===last()?say(`下一站是終點站 ${dest()}。`,`nextend_${last()}`):say(`下一站 ${ST[n][1]}。`,`next_${n}`)}
 function listLine(i){const a=stopsAfter(i);return a.length>1?say(`沿途停靠${a.slice(0,-1).map(k=>ST[k][1]).join('、')}，終點站 ${dest()}。`,'stops',...a.slice(0,-1).map(k=>`n_${k}`),`end_${last()}`):null}
+/* 發車前的月台催促：催促上車 → 發車旋律 → 勿搶搭 → 關門 */
+function urge(){
+ return[S.oUrge&&say(ZH.hurry,'hurry'),+S.bell>=0&&sfx(['bell',+S.bell],'發車旋律'),S.oUrge&&say(ZH.rush,'rush'),say(ZH.doors,'doors'),sfx(['door'],'關門提示音')];
+}
 function script(kind,place,i){
+ if(kind==='urge')return speak(urge().filter(Boolean)); // 全程自動播放：停站結束前插入
  const L=[],end=i===last(),mel=+S.mel>=0&&sfx(['mel',+S.mel],'車內旋律');
  if(kind==='dep'){
   if(place==='car'){
@@ -239,7 +245,7 @@ function script(kind,place,i){
   }else{
    L.push(sfx(['ding'],'月台提示音'),say(`${S.plat} 號月台，${trainZ()}，開往${dest()}，即將發車。`,`out_${S.plat}`,T(),`go_${last()}`));
    if(S.oList)L.push(listLine(i));
-   L.push(nextLine(i),+S.bell>=0&&sfx(['bell',+S.bell],'發車旋律'),say(ZH.doors,'doors'),sfx(['door'],'關門提示音'),sfx(['horn'],'汽笛'),env()&&sfx(['leave'],'列車駛離'));
+   L.push(nextLine(i),...urge(),sfx(['horn'],'汽笛'),env()&&sfx(['leave'],'列車駛離'));
   }
  }else if(place==='car'){
   L.push(mel,end?say(`即將抵達終點站 ${dest()}。`,`soonend_${last()}`):say(`即將抵達 ${ST[i][1]}。`,`arr_${i}`));
@@ -442,7 +448,7 @@ const FX={
  /* 站間行駛：ride 一次排好整段聲音，回傳到隧道（或終點）為止的長度；rest 為出隧道後剩下的時間 */
  ride:(o,t,tun)=>{const d=until(t,leg.from+S.gap,tun?20:8,`下一站 ${ST[stopsAfter(S.cur)[0]][1]}，`,'後播放進站廣播');if(env())ride(o,bus.vE,t,d);return tun?(d-10)*.45:d},
  rest:(o,t)=>leg.to-t,
- dwell:(o,t)=>{const d=until(t,leg.from+S.stay,5,`停靠 ${ST[S.cur][1]}，`,'後發車');if(env()){idling(o,bus.vE,t,d);seaFx(o,bus.vE,t,d)}return d}, // 停站
+ dwell:(o,t,next)=>{const d=until(t,leg.from+S.stay-span(next),5,`停靠 ${ST[S.cur][1]}，`,next.length?'後播放催促廣播':'後發車');if(env()){idling(o,bus.vE,t,d);seaFx(o,bus.vE,t,d)}return d}, // 停站
  wait:(o,t,[dep,from])=>until(t,from+(dep?S.gap:S.stay),5,'','後自動播放')}; // KATO 模式的空檔，不出聲
 /* 排定間隔：到 at 為止，但至少 min 秒；倒數文字為 pre＋時間＋post */
 function until(t,at,min,pre,post){const d=Math.max(min,at-t);Object.assign(leg,{start:t,to:t+d,pre,post});return d}
@@ -472,11 +478,23 @@ async function session(f){
 }
 function quiet(){sess++;held=false;hush?.pause();awake(false)}
 
+/* 從 t 開始排定一行，回傳長度 */
+function put(l,o,t){
+ if(l.s)return FX[l.s[0]](o,t,l.s[1]);
+ let d=0;for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t+d);o.push(n);d+=buf[k].duration+(/^(e_)?n_/.test(k)?.06:0)}
+ return d+.55;
+}
+/* 一組廣播的總長度：排在很久以後量出長度，再全部取消 */
+function span(L){
+ const o=[],t0=ac.currentTime+9999;let t=t0;for(const l of L)t+=put(l,o,t);
+ for(const n of o)try{n.stop();n.disconnect()}catch(e){}
+ return t-t0;
+}
 /* 播放一組廣播；回傳是否完整播完 */
 async function play(L,mode,run){
  stop();const me=job={nodes:[],mode};
  ac.resume().catch(()=>{});ui();
- const all=[...new Set(L.flatMap(l=>l.c||[]))];
+ const all=[...new Set(L.flatMap(l=>l.c||(l.s[0]==='dwell'?l.s[1].flatMap(x=>x.c||[]):[])))];
  try{await Promise.all(all.map(clip))}catch(e){if(job===me){stop();tell('語音片段載入失敗，請重新整理頁面。',true)}return false}
  for(let i=0;i<20&&ac.state!=='running'&&job===me;i++)await new Promise(r=>setTimeout(r,100));
  if(job!==me)return false;
@@ -485,14 +503,13 @@ async function play(L,mode,run){
  if(!(+S.vV||+S.vM||+S.vE))tell('三個音量都是 0，請在下方調高。',true);else tell(HINT);
  let t=ac.currentTime+.12;const t0=t,marks=[];leg={from:t};
  for(const l of L){
-  marks.push(t);
-  if(l.s)t+=FX[l.s[0]](me.nodes,t,l.s[1]);
-  else{for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t);me.nodes.push(n);t+=buf[k].duration+(/^(e_)?n_/.test(k)?.06:0)}t+=.55}
+  marks.push(t);t+=put(l,me.nodes,t);
  }
  if(S.loop&&!run&&!mode.startsWith('kato'))t+=2.5;
- if(run&&env())diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
+ if(run==='stand'){if(env())idling(me.nodes,bus.vE,t0,t-t0)}
+ else if(run&&env())diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
  if(env()&&S.place==='plat'&&(mode==='dep'||mode==='arr'))seaFx(me.nodes,bus.vE,t0,t-t0,.5);
- document.body.classList.toggle('run',!!run);
+ document.body.classList.toggle('run',run===true);
  return new Promise(ok=>{
   me.done=ok;let at=-1;
   me.iv=setInterval(()=>{
@@ -521,11 +538,12 @@ const ways=()=>{const tun=env()&&S.oTun&&tunnel(S.cur,stopsAfter(S.cur)[0]),l='�
 const auto=()=>session(async()=>{
  if(S.cur===last())S.cur=first();S.pass=S.pass.filter(k=>k!==S.cur);
  for(;;){
+  if(S.oUrge){shown={kind:'urge',place:'plat'};draw();if(!await play(script('urge'),'auto','stand'))return}
   shown={kind:'dep',place:'car'};draw();
   if(!await play([...script('dep','car',S.cur),...ways()],'auto',true))return;
   S.cur=stopsAfter(S.cur)[0];shown={kind:'arr',place:'car'};draw();
   const over=S.cur===last()&&!S.loop;
-  if(!await play([...script('arr','car',S.cur),sfx(['door'],'開門提示音'),...over?[]:[sfx(['dwell'],'停車中')]],'auto',true)||over)return;
+  if(!await play([...script('arr','car',S.cur),sfx(['door'],'開門提示音'),...over?[]:[sfx(['dwell',S.oUrge?script('urge'):[]],'停車中')]],'auto',true)||over)return;
   if(S.cur===last())S.dir=S.dir==='s'?'h':'s'; // 循環時折返
  }
 });
@@ -726,7 +744,7 @@ function draw(){
  for(const k of['nex','yak'])document.body.classList.toggle(k,rt.cls===k);scene();
  $('num').innerHTML=nums.map(n=>`<option value="${n}">${n} 號</option>`).join('');
  for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','season','vV','vM','vE'])$(k).value=S[k];
- for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','loop','wake','kauto'])$(k).checked=S[k];
+ for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','loop','wake','kauto'])$(k).checked=S[k];
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
  $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
  const c=$('line').querySelector('.cur'),l=$('line');l.scrollLeft=c.offsetLeft-l.offsetLeft-l.clientWidth/2+38;
@@ -736,7 +754,7 @@ function draw(){
  $('sum').textContent=`${trainZ()}，${ST[first()][1]}開往${dest()}`;
  document.body.classList.toggle('rev',S.dir==='h');$('scene').setAttribute('preserveAspectRatio',S.dir==='h'?'xMinYMax slice':'xMaxYMax slice');
  let k=shown.kind;if(k==='dep'&&S.cur===last())k='arr';if(k==='arr'&&S.cur===first())k='dep';shown.kind=k;
- $('logH').textContent=`${shown.place==='car'?'車內':'月台'}${k==='dep'?'發車':'進站'}廣播詞`;
+ $('logH').textContent=`${shown.place==='car'?'車內':'月台'}${{dep:'發車',arr:'進站',urge:'催促'}[k]}廣播詞`;
  $('txt').innerHTML=script(k,shown.place,S.cur).map(l=>`<li><span lang="${tongue(l)}" class="${l.s?'sfx':''}">${words(l)}</span><span>${l.s?'':l.z}</span></li>`).join('');
  if(!job)idle();ui();
 }
@@ -777,7 +795,7 @@ $('skip').onclick=()=>set('pass',S.pass.includes(S.cur)?S.pass.filter(k=>k!==S.c
 $('all').onclick=()=>set('pass',[]);
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S[k]===b.dataset.v)return;const f=S.cur===first();set(k,b.dataset.v);if(k==='dir'&&f)set('cur',first())});
 for(const k of['svc','num','plat','exit','mel','bell'])$(k).onchange=e=>set(k,k==='svc'||k==='exit'?e.target.value:+e.target.value);
-for(const k of['oList','oNote','oTr','oEnv','oTun','oSea'])$(k).onchange=e=>set(k,e.target.checked);
+for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge'])$(k).onchange=e=>set(k,e.target.checked);
 for(const k of['vV','vM','vE'])$(k).oninput=e=>{S[k]=+e.target.value;vols();save()};
 
 draw();

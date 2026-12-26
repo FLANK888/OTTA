@@ -135,6 +135,8 @@ c = {
     "term": "terminating here.",
     "noride": "Please do not board this train.",
     "yellow": "For your safety, please stand behind the yellow line.",
+    "hurry": "The train is about to depart. Please board now.",
+    "rush": "Please do not rush onto the train.",
     "doors": "The doors are closing. Please be careful.",
     "tr_1": CHANGE + "the South Hokkaido Isaribi Railway line.",
     "tr_2": CHANGE + "the Hokkaido Shinkansen.",
