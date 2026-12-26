@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北斗特急 283 廣播機</title>
+<meta name="claude:search" content="電車廣播與音樂模擬器，車型為 JR 北海道 283 系特急北斗／超級北斗。選擇車站、車次、月台與旋律後，播放日文的發車廣播或進站廣播，並顯示中文對照，也可以自動跑完函館到札幌全程。畫面是藍色車頭的列車行駛在雪山與海灣旁。Japanese train announcement simulator, KiHa 283 Hokuto.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Sans+JP:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1530);--ink:light-dark(#0c1b3d,#eaf0ff);--sub:light-dark(#4a5876,#a9b8da);--line:light-dark(#c9d2e6,#2c3d6b);--soft:light-dark(#eef2fb,#13224a);--blue:#0f3f9e;--act:light-dark(#0f3f9e,#8db4ff);--onact:light-dark(#fff,#0a1530);--green:#9bd13c;--red:#e0304a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+[lang=ja]{font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(28px,4.4vw,46px);font-weight:900;line-height:1.05;margin:0}
+h2{font-size:20px;margin:0 0 12px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:6px 14px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+[aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:700}
+
+header{background:var(--blue);color:#fff;padding-top:18px}
+header .w{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;padding-bottom:14px}
+header p{margin:0}
+#scene{display:block;width:100%;height:clamp(170px,26vw,310px)}
+#led{background:#0b0d10;border-top:4px solid var(--green)}
+#led .w{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 20px;align-items:center;padding-block:12px;min-height:92px}
+#ledS{color:#ff6b5e;font-weight:700;font-size:15px;line-height:1.35}
+#ledT{color:#ffb43a;font-size:clamp(18px,2.7vw,30px);font-weight:700;line-height:1.3}
+#ledZ{color:#d8dde8;font-size:15px;grid-column:2}
+
+#deck{padding-block:24px 28px}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.go button{border:0;color:#fff;padding:16px 18px;text-align:left;min-height:88px;border-radius:12px}
+.go b{display:block;font-size:clamp(21px,3vw,30px);font-weight:900;line-height:1.2}
+.go span{font-size:14px}
+#dep{background:#0f3f9e}#arr{background:#c01f3a}
+.go .on{box-shadow:inset 0 0 0 4px var(--green)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+.bar .sp{flex:1}
+
+#route{background:var(--soft);padding-block:22px}
+.rh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin-bottom:8px}.rh h2{margin:0}
+#line{display:flex;overflow-x:auto;padding-block:6px 10px;scrollbar-width:thin}
+#line button{flex:1 0 68px;border:0;background:none;border-radius:0;padding:4px 2px;min-height:86px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;line-height:1.25;position:relative}
+#line i{width:22px;height:22px;border-radius:50%;background:var(--bg);border:5px solid var(--act);z-index:1}
+#line button::before{content:"";position:absolute;top:12px;left:0;right:0;height:6px;background:var(--act)}
+#line button:first-child::before{left:50%}#line button:last-child::before{right:50%}
+#line .pass{color:var(--sub)}#line .pass i{width:10px;height:10px;margin:6px;border:0;background:var(--bg)}
+#line .cur{color:inherit;font-weight:900;background:none}#line .cur i{background:var(--red);border-color:var(--bg);box-shadow:0 0 0 3px var(--red)}
+
+#opt{padding-block:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px}
+.f{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
+select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px}
+input[type=range]{width:100%;height:44px;accent-color:var(--act)}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}
+.ck input{width:22px;height:22px;accent-color:var(--act);flex:none}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+
+#log{background:var(--blue);color:#fff;padding-block:28px 36px}
+#txt{list-style:none;margin:0;padding:0}
+#txt li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:4px 28px;padding:9px 12px;border-top:1px solid #ffffff33}
+#txt li.on{background:#fff;color:#0c1b3d;font-weight:700}
+#txt .sfx{color:#cdeb95}#txt .on .sfx{color:#2d5a00}
+footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0 0 6px;max-width:80ch}
+@media(max-width:900px){#opt{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#opt{grid-template-columns:minmax(0,1fr)}#txt li{grid-template-columns:minmax(0,1fr)}.go button{padding:12px}#led .w{grid-template-columns:minmax(0,1fr);min-height:128px}#ledZ{grid-column:1}}
+#poles,#near{will-change:transform}
+.run #poles{animation:mv .9s linear infinite}.run #near{animation:mv2 5s linear infinite}
+.run #train{animation:tilt 3.2s ease-in-out infinite}
+.rev #flip{transform:translateX(1200px) scaleX(-1)}
+@keyframes mv{to{transform:translateX(-240px)}}@keyframes mv2{to{transform:translateX(-600px)}}
+@keyframes tilt{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@media(prefers-reduced-motion:reduce){.run *{animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="w"><h1>北斗特急 283 廣播機</h1><p id="sum"></p></div>
+ <svg id="scene" viewBox="0 0 1200 310" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="藍色車頭的 283 系特急行駛在雪山與海灣旁"></svg>
+</header>
+<div id="led" aria-live="off"><div class="w"><div id="ledS" lang="ja"></div><div id="ledT" lang="ja"></div><div id="ledZ"></div></div></div>
+
+<main>
+<section id="deck" class="w">
+ <div class="go">
+  <button id="dep"><b>發車廣播</b><span id="depS"></span></button>
+  <button id="arr"><b>進站廣播</b><span id="arrS"></span></button>
+ </div>
+ <div class="bar">
+  <div class="seg" role="group" aria-label="廣播位置"><button data-k="place" data-v="car">車內</button><button data-k="place" data-v="plat">月台</button></div>
+  <button id="auto">全程自動播放</button>
+  <span class="sp"></span>
+  <button id="pause" disabled>暫停</button><button id="stop" disabled>停止</button>
+ </div>
+</section>
+
+<section id="route"><div class="w">
+ <div class="rh"><h2>選擇車站</h2>
+  <div class="bar" style="margin:0"><div class="seg" role="group" aria-label="行車方向"><button data-k="dir" data-v="s">往札幌</button><button data-k="dir" data-v="h">往函館</button></div>
+  <button id="skip"></button><button id="all">全部停車</button></div></div>
+ <div id="line"></div>
+</div></section>
+
+<section id="opt" class="w">
+ <div><h2>列車</h2>
+  <div class="f"><label for="svc">列車名</label><select id="svc"><option value="super">スーパー北斗（超級北斗）</option><option value="hokuto">北斗</option></select></div>
+  <div class="f"><label for="num">車次</label><select id="num"></select></div>
+  <div class="f"><label for="plat">月台</label><select id="plat"></select></div>
+  <div class="f"><label for="exit">開門側</label><select id="exit"><option value="">不播報</option><option value="left">左側</option><option value="right">右側</option></select></div>
+ </div>
+ <div><h2>音樂與音效</h2>
+  <div class="f"><label for="mel">車內旋律</label><select id="mel"><option value="0">雪原（音樂盒）</option><option value="1">噴火灣（音樂盒）</option><option value="2">北極星（電子音）</option><option value="-1">無</option></select></div>
+  <div class="f"><label for="bell">發車旋律</label><select id="bell"><option value="0">啟程</option><option value="1">港都之晨</option><option value="2">電鈴</option><option value="-1">無</option></select></div>
+  <div class="pads" id="pads"></div>
+ </div>
+ <div><h2>廣播內容與音量</h2>
+  <div class="ck"><input type="checkbox" id="oList"><label for="oList">播報沿途停車站</label></div>
+  <div class="ck"><input type="checkbox" id="oNote"><label for="oNote">傾斜行駛與禁菸提醒</label></div>
+  <div class="ck"><input type="checkbox" id="oTr"><label for="oTr">轉乘資訊</label></div>
+  <div class="ck"><input type="checkbox" id="oEnv"><label for="oEnv">柴油引擎與行駛聲</label></div>
+  <div class="f"><label for="vV">人聲音量</label><input type="range" id="vV" min="0" max="100"></div>
+  <div class="f"><label for="vM">音樂音量</label><input type="range" id="vM" min="0" max="100"></div>
+  <div class="f"><label for="vE">環境音量</label><input type="range" id="vE" min="0" max="100"></div>
+ </div>
+</section>
+
+<section id="log"><div class="w"><h2 id="logH"></h2><ol id="txt"></ol></div></section>
+</main>
+<footer class="w">
+ <p>這是愛好者製作的模擬程式，與 JR 北海道無關。廣播詞為仿寫，旋律皆為原創合成，並非實際錄音；月台、車次與停車站可自由設定，不代表真實時刻表。</p>
+ <p>語音：HTS Voice “Mei”，© 名古屋工業大學（MMDAgent Project），CC BY 3.0，以 Open JTalk 合成。</p>
+</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const ST=[['函館','函館'],['五稜郭','五稜郭'],['新函館北斗','新函館北斗'],['大沼公園','大沼公園'],['森','森'],['八雲','八雲'],['長万部','長萬部'],['洞爺','洞爺'],['伊達紋別','伊達紋別'],['東室蘭','東室蘭'],['登別','登別'],['白老','白老'],['苫小牧','苫小牧'],['南千歳','南千歲'],['新札幌','新札幌'],['札幌','札幌']];
+const TR={1:'可轉乘道南漁火鐵道線。',2:'可轉乘北海道新幹線。',6:'可轉乘函館線往俱知安、小樽方向。',9:'可轉乘往室蘭方向的列車。',12:'可轉乘日高線。',13:'可轉乘往新千歲機場、石勝線方向的列車。'};
+const ZH={thanks:'感謝您今天搭乘 JR 北海道。',this:'本列車是',stops:'沿途停靠',tilt:'本列車過彎時車身會傾斜，站立的旅客請握好扶手。',smoke:'車廂內包含車門通道，全面禁菸。',left:'請由左側車門下車。',right:'請由右側車門下車。',forget:'請別忘了隨身物品。',bye:'感謝您今天搭乘 JR 北海道。',soon:'即將',term:'以本站為終點的列車即將進站。',noride:'本列車不開放乘車。',yellow:'為了您的安全，請退到黃線後方。',doors:'車門即將關閉，請小心。'};
+const D={place:'car',dir:'s',svc:'super',num:5,plat:4,exit:'',mel:0,bell:0,cur:7,pass:[],oList:true,oNote:true,oTr:true,oEnv:true,vV:90,vM:70,vE:45};
+let S={...D};
+try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('hokuto283',JSON.stringify(S))}catch(e){}};
+
+/* ---- 路線 ---- */
+const order=()=>S.dir==='s'?ST.map((_,i)=>i):ST.map((_,i)=>15-i);
+const last=()=>S.dir==='s'?15:0;
+const first=()=>15-last();
+const stopsAfter=i=>{const o=order();return o.slice(o.indexOf(i)+1).filter(k=>!S.pass.includes(k))};
+const dest=()=>ST[last()][1];
+const svcZ=()=>(S.svc==='super'?'超級北斗 ':'北斗 ')+S.num+' 號';
+
+/* ---- 廣播詞：每一行 = {c:[語音片段], z:中文} 或 {s:音效, l:說明} ---- */
+const sfx=(s,l)=>({s,l}),say=(z,...c)=>({z,c});
+const T=()=>`${S.svc}_${S.num}`;
+function nextLine(i){const n=stopsAfter(i)[0];return n===last()?say(`下一站是終點站 ${dest()}。`,`nextend_${S.dir}`):say(`下一站 ${ST[n][1]}。`,`next_${n}`)}
+function listLine(i){const a=stopsAfter(i);return a.length>1?say(`沿途停靠${a.slice(0,-1).map(k=>ST[k][1]).join('、')}，終點站 ${dest()}。`,'stops',...a.slice(0,-1).map(k=>`n_${k}`),`end_${S.dir}`):null}
+function script(kind,place,i){
+ const L=[],end=i===last(),mel=+S.mel>=0&&sfx(['mel',+S.mel],'車內旋律');
+ if(kind==='dep'){
+  if(place==='car'){
+   L.push(mel,i===first()&&say(ZH.thanks,'thanks'),say(`本列車是特急${svcZ()}，開往${dest()}。`,'this',T(),`for_${S.dir}`));
+   if(S.oList)L.push(listLine(i));
+   if(S.oNote)L.push(say(ZH.tilt,'tilt'),say(ZH.smoke,'smoke'));
+   L.push(nextLine(i));
+  }else{
+   L.push(sfx(['ding'],'月台提示音'),say(`${S.plat} 號月台，特急${svcZ()}，開往${dest()}，即將發車。`,`out_${S.plat}`,T(),`go_${S.dir}`));
+   if(S.oList)L.push(listLine(i));
+   L.push(nextLine(i),+S.bell>=0&&sfx(['bell',+S.bell],'發車旋律'),say(ZH.doors,'doors'),sfx(['door'],'關門提示音'),sfx(['horn'],'汽笛'),S.oEnv&&sfx(['leave'],'列車駛離'));
+  }
+ }else if(place==='car'){
+  L.push(mel,end?say(`即將抵達終點站 ${dest()}。`,`soonend_${S.dir}`):say(`即將抵達 ${ST[i][1]}。`,`arr_${i}`));
+  if(S.exit)L.push(say(ZH[S.exit],S.exit));
+  if(S.oTr&&TR[i])L.push(say(TR[i],`tr_${i}`));
+  L.push(say(ZH.forget,'forget'),end&&say(ZH.bye,'bye'));
+ }else{
+  L.push(sfx(['ding'],'月台提示音'));
+  if(end)L.push(say(`特急${svcZ()}即將進入 ${S.plat} 號月台，本列車以本站為終點。`,'soon',`in_${S.plat}`,T(),'term'),say(ZH.noride,'noride'));
+  else L.push(say(`特急${svcZ()}，開往${dest()}，即將進入 ${S.plat} 號月台。`,'soon',`in_${S.plat}`,T(),`come_${S.dir}`));
+  L.push(say(ZH.yellow,'yellow'),sfx(['horn'],'汽笛'),S.oEnv&&sfx(['enter'],'列車進站'),sfx(['door'],'開門提示音'));
+ }
+ return L.filter(Boolean);
+}
+const ja=l=>l.s?`♪ ${l.l}`:l.c.map(k=>window.VOICE?VOICE[k][0]:'').join('');
+
+/* ---- 聲音引擎 ---- */
+let ac,bus,noise,buf={},job=null,shown={kind:'dep',place:S.place};
+function audio(){
+ if(ac)return;
+ ac=new (window.AudioContext||window.webkitAudioContext)();
+ const lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;lim.connect(ac.destination);
+ bus={};for(const k of['vV','vM','vE']){bus[k]=ac.createGain();bus[k].connect(lim)}
+ vols();
+ noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+}
+function vols(){if(bus)for(const k in bus)bus[k].gain.value=(S[k]/100)**1.5}
+async function clip(k){
+ if(!buf[k]){const b=atob(VOICE[k][1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);buf[k]=await ac.decodeAudioData(u.buffer)}
+ return buf[k];
+}
+const hz=m=>440*2**((m-69)/12);
+function tone(o,b,t,f,d,v,type='sine',a=.004){
+ const x=ac.createOscillator(),g=ac.createGain();x.type=type;x.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+d);
+ x.connect(g).connect(b);x.start(t);x.stop(t+d+.05);o.push(x);
+}
+const box=(o,b,t,m,d,v)=>{tone(o,b,t,hz(m),d*1.6,v);tone(o,b,t,hz(m)*3,d*.5,v*.22);tone(o,b,t,hz(m)*5.4,.12,v*.1)};
+const syn=(o,b,t,m,d,v)=>{tone(o,b,t,hz(m),d,v*.55,'triangle',.02);tone(o,b,t,hz(m)*2,d*.8,v*.18,'sine',.02)};
+/* 旋律皆為原創：[音高,拍數]，0 為休止 */
+const MEL=[
+ {q:.27,p:box,n:[[79,1],[76,1],[72,1],[74,1],[76,2],[79,2],[81,1],[79,1],[76,1],[74,1],[72,4]],b:[[48,4],[53,4],[55,4],[48,4]]},
+ {q:.3,p:box,n:[[74,1],[78,1],[81,2],[83,1],[81,1],[78,2],[76,1],[78,1],[79,1],[76,1],[74,4]],b:[[50,4],[55,4],[57,4],[50,4]]},
+ {q:.24,p:syn,n:[[76,1],[80,1],[83,1],[88,2],[85,1],[83,2],[81,1],[80,1],[78,1],[76,4]],b:[[52,3],[57,5],[59,3],[52,4]]}];
+const BELL=[
+ {q:.2,p:syn,n:[[72,1],[76,1],[79,1],[84,1],[83,2],[79,2],[77,1],[81,1],[84,1],[89,1],[88,2],[84,2],[86,1],[84,1],[81,1],[79,1],[77,1],[79,1],[81,1],[83,1],[84,6]],b:[[48,8],[53,8],[55,8],[48,6]]},
+ {q:.24,p:box,n:[[77,2],[81,1],[84,2],[81,1],[82,2],[79,1],[77,3],[74,2],[77,1],[82,2],[81,1],[79,2],[76,1],[77,5]],b:[[53,6],[58,6],[58,6],[60,3],[53,5]]}];
+function music(o,b,t,m){let u=t;for(const[n,l]of m.n){if(n)m.p(o,b,u,n,l*m.q+.35,.3);u+=l*m.q}let w=t;for(const[n,l]of m.b){m.p(o,b,w,n,l*m.q+.3,.2);w+=l*m.q}return u-t}
+function diesel(o,b,t,d,shape){
+ const g=ac.createGain(),lp=ac.createBiquadFilter(),n=ac.createBufferSource();
+ n.buffer=noise;n.loop=true;lp.type='lowpass';n.connect(lp).connect(g).connect(b);
+ const [v0,v1,f0,f1]={leave:[.5,.02,55,150],enter:[.03,.45,140,50],run:[.3,.34,95,120]}[shape];
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v0,t+.8);if(shape==='leave')g.gain.linearRampToValueAtTime(.6,t+d*.45);
+ g.gain.linearRampToValueAtTime(v1,t+d-.8);g.gain.linearRampToValueAtTime(.0001,t+d);
+ lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(shape==='enter'?220:620,t+d);
+ for(const[r,v]of[[1,.32],[1.5,.16],[2.02,.12]]){const x=ac.createOscillator(),q=ac.createGain();x.type='sawtooth';x.frequency.setValueAtTime(f0*r,t);x.frequency.exponentialRampToValueAtTime(f1*r,t+d);q.gain.value=v;x.connect(q).connect(lp);x.start(t);x.stop(t+d);o.push(x)}
+ n.start(t);n.stop(t+d);o.push(n);
+ for(let u=t+1.2,gap=shape==='leave'?1.3:.75;u<t+d-1;u+=gap){for(const k of[0,.13])tick(o,g,u+k);if(shape==='leave')gap=Math.max(.5,gap*.86);if(shape==='enter')gap*=1.2}
+ return d;
+}
+function tick(o,b,t){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;f.type='bandpass';f.frequency.value=180;g.gain.setValueAtTime(1.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);n.connect(f).connect(g).connect(b);n.start(t);n.stop(t+.1);o.push(n)}
+const FX={
+ mel:(o,t,i)=>music(o,bus.vM,t,MEL[i])+.5,
+ bell:(o,t,i)=>{if(i<2)return music(o,bus.vM,t,BELL[i])+.5;for(let k=0;k<70;k++)tone(o,bus.vM,t+k*.05,k%2?1480:1250,.09,.22,'triangle');return 3.9},
+ ding:(o,t)=>{[76,72,79].forEach((m,k)=>box(o,bus.vM,t+k*.38,m,1,.34));return 1.7},
+ door:(o,t)=>{for(let k=0;k<4;k++)tone(o,bus.vM,t+k*.42,k%2?1047:1319,.4,.26);return 1.9},
+ horn:(o,t)=>{for(const[u,d]of[[0,.35],[.5,1.1]])for(const f of[311,370,466]){const x=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();x.type='sawtooth';x.frequency.setValueAtTime(f*.96,t+u);x.frequency.linearRampToValueAtTime(f,t+u+.07);l.type='lowpass';l.frequency.value=1700;g.gain.setValueAtTime(0,t+u);g.gain.linearRampToValueAtTime(.13,t+u+.05);g.gain.setValueAtTime(.13,t+u+d-.1);g.gain.linearRampToValueAtTime(0,t+u+d);x.connect(l).connect(g).connect(bus.vM);x.start(t+u);x.stop(t+u+d);o.push(x)}return 2},
+ leave:(o,t)=>diesel(o,bus.vE,t,9,'leave'),enter:(o,t)=>diesel(o,bus.vE,t,7,'enter'),run:(o,t)=>diesel(o,bus.vE,t,8,'run')};
+
+/* 播放一組廣播；回傳是否完整播完 */
+async function play(L,mode,run){
+ stop();const me=job={nodes:[],mode};
+ ac.resume();ui();
+ const all=[...new Set(L.flatMap(l=>l.c||[]))];
+ await Promise.all(all.map(clip));
+ if(job!==me)return false;
+ let t=ac.currentTime+.12;const t0=t,marks=[];
+ for(const l of L){
+  marks.push(t);
+  if(l.s)t+=FX[l.s[0]](me.nodes,t,l.s[1]);
+  else{for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t);me.nodes.push(n);t+=buf[k].duration+(k.startsWith('n_')?.06:0)}t+=.55}
+ }
+ if(run&&S.oEnv)diesel(me.nodes,bus.vE,t0,t-t0,'run');
+ document.body.classList.toggle('run',!!run);
+ return new Promise(ok=>{
+  me.done=ok;let at=-1;
+  me.iv=setInterval(()=>{
+   const now=ac.currentTime;let k=marks.length-1;while(k>0&&marks[k]>now)k--;
+   if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];if(s==='leave'||s==='enter')document.body.classList.add('run');else if(!run)document.body.classList.remove('run')}
+   if(now>=t){clearInterval(me.iv);job=null;document.body.classList.remove('run');mark(-1);ui();ok(true)}
+  },60);
+ });
+}
+function stop(){
+ if(!job)return;const j=job;job=null;clearInterval(j.iv);
+ for(const n of j.nodes)try{n.stop()}catch(e){}
+ if(ac.state==='suspended')ac.resume();
+ document.body.classList.remove('run');mark(-1);ui();j.done?.(false);
+}
+async function announce(kind){audio();shown={kind,place:S.place};draw();await play(script(kind,S.place,S.cur),kind,S.place==='car')}
+async function auto(){
+ audio();if(S.cur===last())S.cur=first();S.pass=S.pass.filter(k=>k!==S.cur);
+ for(;;){
+  shown={kind:'dep',place:'car'};draw();
+  if(!await play([...script('dep','car',S.cur),...S.oEnv?[sfx(['run'],'行駛中')]:[]],'auto',true))return;
+  S.cur=stopsAfter(S.cur)[0];shown={kind:'arr',place:'car'};draw();
+  if(!await play([...script('arr','car',S.cur),sfx(['door'],'開門提示音')],'auto',true)||S.cur===last())return;
+ }
+}
+
+/* ---- 畫面 ---- */
+function mark(k,l){
+ [...$('txt').children].forEach((e,i)=>e.classList.toggle('on',i===k));
+ if(k<0)return idle();
+ $('ledT').textContent=l?ja(l):'';$('ledZ').textContent=l.s?'':l.z;
+}
+function idle(){
+ $('ledS').textContent=`${S.svc==='super'?'スーパー北斗':'北斗'} ${S.num}号`;
+ $('ledT').textContent=`${ST[last()][0]} ゆき　ただいま ${ST[S.cur][0]}`;$('ledZ').textContent=`開往${dest()}，目前車站：${ST[S.cur][1]}`;
+}
+function ui(){
+ $('dep').classList.toggle('on',job?.mode==='dep');$('arr').classList.toggle('on',job?.mode==='arr');
+ $('auto').setAttribute('aria-pressed',job?.mode==='auto');
+ $('pause').disabled=$('stop').disabled=!job;$('pause').textContent=job&&ac.state==='suspended'?'繼續':'暫停';
+ const ok=!!window.VOICE,at=S.cur;
+ $('dep').disabled=!ok||at===last();$('arr').disabled=!ok||at===first();$('auto').disabled=!ok;
+ const p=S.place==='car'?'車內':'月台';
+ $('depS').textContent=!ok?'語音載入中…':at===last()?'終點站沒有發車廣播':`${p}，從${ST[at][1]}開出`;
+ $('arrS').textContent=!ok?'語音載入中…':at===first()?'起點站沒有進站廣播':`${p}，抵達${ST[at][1]}`;
+}
+function draw(){
+ save();
+ const nums=[];for(let i=S.dir==='s'?1:2;i<=24;i+=2)nums.push(i);
+ if(!nums.includes(+S.num))S.num=S.dir==='s'?+S.num-1||1:Math.min(24,+S.num+1);
+ $('num').innerHTML=nums.map(n=>`<option value="${n}">${n} 號</option>`).join('');
+ for(const k of['svc','num','plat','exit','mel','bell','vV','vM','vE'])$(k).value=S[k];
+ for(const k of['oList','oNote','oTr','oEnv'])$(k).checked=S[k];
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
+ $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
+ const c=$('line').querySelector('.cur'),l=$('line');l.scrollLeft=c.offsetLeft-l.offsetLeft-l.clientWidth/2+38;
+ const edge=S.cur===0||S.cur===15;
+ $('skip').disabled=edge;$('skip').textContent=edge?'起訖站必停':`${ST[S.cur][1]}改為${S.pass.includes(S.cur)?'停車':'通過'}`;
+ $('all').disabled=!S.pass.length;
+ $('sum').textContent=`特急${svcZ()}，${ST[first()][1]}開往${dest()}`;
+ document.body.classList.toggle('rev',S.dir==='h');$('scene').setAttribute('preserveAspectRatio',S.dir==='h'?'xMinYMax slice':'xMaxYMax slice');
+ let k=shown.kind;if(k==='dep'&&S.cur===last())k='arr';if(k==='arr'&&S.cur===first())k='dep';shown.kind=k;
+ $('logH').textContent=`${shown.place==='car'?'車內':'月台'}${k==='dep'?'發車':'進站'}廣播詞`;
+ $('txt').innerHTML=script(k,shown.place,S.cur).map(l=>`<li><span lang="${l.s?'zh-Hant':'ja'}" class="${l.s?'sfx':''}">${ja(l)}</span><span>${l.s?'':l.z}</span></li>`).join('');
+ if(!job)idle();ui();
+}
+/* 變更設定時停止目前播放，讓畫面與聲音一致 */
+function set(k,v){stop();S[k]=v;shown.place=S.place;draw()}
+
+$('plat').innerHTML=Array.from({length:11},(_,i)=>`<option value="${i+1}">${i+1} 號月台</option>`).join('');
+const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']]];
+$('pads').innerHTML=PAD.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
+$('pads').onclick=e=>{const p=PAD[e.target.dataset.p];if(p){audio();stop();const L=[sfx(p[1](),p[0])];$('txt').innerHTML='';play(L,'pad').then(ok=>ok&&draw());$('logH').textContent='試聽音效';$('txt').innerHTML=`<li><span class="sfx">♪ ${p[0]}</span></li>`}};
+$('dep').onclick=()=>announce('dep');$('arr').onclick=()=>announce('arr');$('auto').onclick=()=>job?.mode==='auto'?stop():auto();
+$('stop').onclick=()=>{stop();draw()};
+$('pause').onclick=async()=>{await(ac.state==='suspended'?ac.resume():ac.suspend());ui()};
+$('line').onclick=e=>{const b=e.target.closest('button');if(b)set('cur',+b.dataset.i)};
+$('skip').onclick=()=>set('pass',S.pass.includes(S.cur)?S.pass.filter(k=>k!==S.cur):[...S.pass,S.cur]);
+$('all').onclick=()=>set('pass',[]);
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S[k]===b.dataset.v)return;const f=S.cur===first();set(k,b.dataset.v);if(k==='dir'&&f)set('cur',first())});
+for(const k of['svc','num','plat','exit','mel','bell'])$(k).onchange=e=>set(k,k==='svc'||k==='exit'?e.target.value:+e.target.value);
+for(const k of['oList','oNote','oTr','oEnv'])$(k).onchange=e=>set(k,e.target.checked);
+for(const k of['vV','vM','vE'])$(k).oninput=e=>{S[k]=+e.target.value;vols();save()};
+
+/* ---- 插圖 ---- */
+const win=(x,n)=>Array.from({length:n},(_,i)=>`<rect x="${x+i*44}" y="176" width="37" height="25" rx="4" fill="#16202f"/><path d="M${x+i*44+5} 199l12-21h9l-12 21z" fill="#5d7590" opacity=".55"/>`).join('');
+const door=x=>`<rect x="${x-11}" y="156" width="52" height="86" fill="#1450b8"/><rect x="${x}" y="166" width="30" height="74" rx="3" fill="#0d3c93"/><rect x="${x+8}" y="175" width="14" height="28" rx="3" fill="#16202f"/>`;
+const bogie=x=>`<rect x="${x-6}" y="246" width="92" height="12" rx="4" fill="#2b323d"/>${[14,66].map(d=>`<circle cx="${x+d}" cy="260" r="13" fill="#39424f"/><circle cx="${x+d}" cy="260" r="6" fill="#8d98a8"/>`).join('')}`;
+const car=(x,w)=>`${bogie(x+30)}${bogie(x+w-110)}<rect x="${x+120}" y="244" width="${w-240}" height="17" fill="#3a4350"/><path d="M${x} 162q0-12 14-12H${x+w-14}q14 0 14 12v82H${x}z" fill="url(#ss)"/><path d="M${x} 162q0-12 14-12H${x+w-14}q14 0 14 12z" fill="#7d8896"/><rect x="${x}" y="171" width="${w}" height="35" fill="#26303f"/><path d="M${x} 212h${w}M${x} 220h${w}M${x} 228h${w}" stroke="#97a2b1" stroke-width="1"/>`;
+const pole=x=>`<path d="M${x} 262V120M${x-17} 130h34M${x-13} 142h26" stroke="#40506b" stroke-width="5" fill="none"/>`;
+$('scene').innerHTML=`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f3f9e"/><stop offset="1" stop-color="#a9d3f5"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f86cc"/><stop offset="1" stop-color="#1c559f"/></linearGradient>
+<linearGradient id="ss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef2f6"/><stop offset=".6" stop-color="#c6ced8"/><stop offset="1" stop-color="#98a3b1"/></linearGradient>
+<linearGradient id="nose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2468dc"/><stop offset="1" stop-color="#0b347f"/></linearGradient></defs>
+<g id="flip"><rect width="1200" height="240" fill="url(#sky)"/>
+<path d="M0 172Q160 140 300 150T620 158T960 140T1200 158V200H0z" fill="#8fb7de"/>
+<path d="M520 178Q640 130 706 72Q716 60 730 68L752 62Q764 52 776 66Q850 138 1010 178z" fill="#fff"/>
+<path d="M752 62Q764 52 776 66Q850 138 1010 178H800Q796 130 768 108Q776 84 752 62z" fill="#b9cfea"/>
+<path d="M600 178q50-22 72-48l10 24 18-22 8 30 24-18 10 34z" fill="#5f86b8"/>
+<rect y="177" width="1200" height="60" fill="url(#sea)"/>
+<path d="M620 190h160M680 199h190M560 208h90M840 188h70" stroke="#d6ebff" stroke-width="2" opacity=".7"/>
+<g id="near"><path d="M0 240${Array.from({length:6},(_,i)=>`q75-${26+i%2*0} 150-10t150 10`).join('')}V310H0z" fill="#f4f8ff"/></g>
+<rect y="262" width="1200" height="48" fill="#e3ebf7"/>
+<path d="M0 274h1200l0 14H0z" fill="#7b8596"/><path d="M0 273h1200" stroke="#3b4453" stroke-width="4"/>
+<g id="poles">${[0,1,2,3,4,5,6].map(i=>pole(i*240+60)).join('')}</g>
+<path d="M0 288h1200v8H0z" fill="#8fa3c4" opacity=".5"/>
+<g id="train">
+${car(-190,540)}${door(-150)}${win(-80,8)}${door(292)}
+<rect x="350" y="166" width="12" height="78" fill="#222b37"/>
+${car(362,640)}${door(390)}${win(456,9)}
+<path d="M862 244V152Q872 122 912 120H962Q990 121 1004 144L1034 192Q1052 204 1054 226V238Q1053 250 1040 252H862z" fill="url(#nose)"/>
+<path d="M846 244V150H862V244z" fill="#9bd13c"/>
+<path d="M912 120H962Q990 121 1004 144H872Q882 122 912 120z" fill="#4f8df0"/>
+<path d="M968 134H984Q992 137 998 148L1017 178H976Q966 176 966 166V136z" fill="#111a28"/><path d="M984 137l22 38h-11l-20-38z" fill="#7f9cc0" opacity=".7"/>
+<rect x="926" y="142" width="28" height="26" rx="4" fill="#111a28"/>
+<rect x="878" y="160" width="30" height="80" rx="3" fill="#0d3c93"/><rect x="886" y="172" width="14" height="28" rx="3" fill="#16202f"/>
+<path d="M862 226H1054V232H862z" fill="#9bd13c"/>
+<path d="M940 252H1046Q1040 268 1022 270H956z" fill="#3a4350"/>
+<path d="M1026 200q16 3 20 14h-14z" fill="#fffbe0"/><circle cx="978" cy="128" r="4" fill="#fffbe0"/>
+</g></g>`;
+draw();
+window.voiceReady=draw;
+}
+</script>
+<script src="voice.js" onload="voiceReady()" onerror="document.getElementById('depS').textContent=document.getElementById('arrS').textContent='語音檔 voice.js 載入失敗，請重新整理'"></script>
+</body>
+</html>

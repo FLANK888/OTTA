@@ -1,0 +1,88 @@
+"""產生 voice.js：用 Open JTalk 預先合成所有廣播語音片段。
+
+需求：pip install pyopenjtalk numpy，以及 ffmpeg
+用法：python make_voice.py   （輸出到上一層的 voice.js）
+"""
+import base64
+import json
+import pathlib
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+
+import numpy as np
+import pyopenjtalk
+
+ST = ["函館", "五稜郭", "新函館北斗", "大沼公園", "森", "八雲", "長万部", "洞爺",
+      "伊達紋別", "東室蘭", "登別", "白老", "苫小牧", "南千歳", "新札幌", "札幌"]
+TRANSFER = {
+    1: "道南いさりび鉄道線は、お乗り換えです。",
+    2: "北海道新幹線は、お乗り換えです。",
+    6: "函館線、倶知安、小樽方面は、お乗り換えです。",
+    9: "室蘭方面は、お乗り換えです。",
+    12: "日高線は、お乗り換えです。",
+    13: "新千歳空港方面、石勝線方面は、お乗り換えです。",
+}
+
+c = {
+    "thanks": "本日も、JR北海道をご利用いただきまして、ありがとうございます。",
+    "this": "この列車は、",
+    "stops": "途中の停車駅は、",
+    "tilt": "この列車は、カーブで車体を傾けて走ります。お立ちのお客様は、手すりなどにおつかまりください。",
+    "smoke": "車内は、デッキも含めまして、全席禁煙です。",
+    "left": "お出口は、左側です。",
+    "right": "お出口は、右側です。",
+    "forget": "お忘れ物のないよう、ご注意ください。",
+    "bye": "本日は、JR北海道をご利用いただきまして、ありがとうございました。",
+    "soon": "まもなく、",
+    "term": "当駅どまりの列車が、まいります。",
+    "noride": "この列車には、ご乗車になれません。",
+    "yellow": "危ないですから、黄色い線の内側まで、お下がりください。",
+    "doors": "ドアが閉まります。ご注意ください。",
+}
+for k, n in (("s", "札幌"), ("h", "函館")):
+    c[f"for_{k}"] = f"{n}ゆきです。"
+    c[f"come_{k}"] = f"{n}ゆきが、まいります。"
+    c[f"go_{k}"] = f"{n}ゆきが、発車いたします。"
+    c[f"end_{k}"] = f"終点、{n}です。"
+    c[f"nextend_{k}"] = f"次は、終点、{n}です。"
+    c[f"soonend_{k}"] = f"まもなく、終点、{n}です。"
+for i, n in enumerate(ST):
+    c[f"n_{i}"] = f"{n}、"
+    c[f"next_{i}"] = f"次は、{n}、{n}です。"
+    c[f"arr_{i}"] = f"まもなく、{n}、{n}です。"
+for i, t in TRANSFER.items():
+    c[f"tr_{i}"] = t
+for i in range(1, 12):
+    c[f"in_{i}"] = f"{i}番線に、"
+    c[f"out_{i}"] = f"{i}番線から、"
+for i in range(1, 25):
+    c[f"super_{i}"] = f"特急、スーパー北斗{i}号、"
+    c[f"hokuto_{i}"] = f"特急、北斗{i}号、"
+
+
+READING = {"苫小牧": "とまこまい"}  # 字典讀錯的站名，合成時改用假名
+
+
+def synth(text):
+    for a, b in READING.items():
+        text = text.replace(a, b)
+    x, sr = pyopenjtalk.tts(text, speed=0.93)
+    x = x / max(1, np.abs(x).max())
+    on = np.flatnonzero(np.abs(x) > 0.012)
+    x = x[max(0, on[0] - 1200): on[-1] + 2400] * 0.9
+    return subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-f", "f32le", "-ar", str(sr), "-ac", "1", "-i", "-",
+         "-ar", "24000", "-b:a", "40k", "-f", "mp3", "-"],
+        input=x.astype("<f4").tobytes(), stdout=subprocess.PIPE, check=True).stdout
+
+
+pyopenjtalk.tts("あ")  # 先載入字典與聲音模型
+with ThreadPoolExecutor(4) as pool:
+    audio = list(pool.map(synth, c.values()))
+rows = [f" {json.dumps(k)}:{json.dumps([t, base64.b64encode(a).decode()], ensure_ascii=False)}"
+        for (k, t), a in zip(c.items(), audio)]
+out = pathlib.Path(__file__).resolve().parent.parent / "voice.js"
+out.write_text("// 由 tools/make_voice.py 產生，請勿手動編輯。\n"
+               "// 語音：HTS Voice \"Mei\" © 2009-2018 Nagoya Institute of Technology (MMDAgent), CC BY 3.0\n"
+               "window.VOICE={\n" + ",\n".join(rows) + "\n};\n", encoding="utf-8")
+print(len(c), "clips", out.stat().st_size, "bytes")
