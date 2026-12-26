@@ -164,6 +164,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <div class="f"><label for="vV">人聲音量</label><input type="range" id="vV" min="0" max="100"></div>
   <div class="f"><label for="vM">音樂音量</label><input type="range" id="vM" min="0" max="100"></div>
   <div class="f"><label for="vE">環境音量</label><input type="range" id="vE" min="0" max="100"></div>
+  <div class="f"><label for="vR">月台回音</label><input type="range" id="vR" min="0" max="100"></div>
  </div>
 </section>
 
@@ -196,7 +197,7 @@ const RT={
  yakumo:{btn:['273 系 やくも','岡山 — 出雲市'],ttl:'特急八雲 273 廣播機',alt:'古銅色的 273 系やくも在夕陽下行駛於宍道湖與大山旁',cls:'yak',svc:['yakumo'],max:30,odd:'s',thanks:'thanks_w',bye:'bye_w',note:['reserved_w','tilt','smoke'],noteL:'對號座、傾斜行駛與禁菸提醒',envL:'馬達與行駛聲',
   tun:[33,34,35],st:[30,31,32,33,34,35,36,37,38,39,40,41,42],def:{dir:'s',svc:'yakumo',num:9,plat:2,exit:'',mel:4,bell:4,cur:37,pass:[32,35,36,40,41]}}};
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45,vR:60};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
@@ -303,10 +304,31 @@ function audio(){
  ac=new (window.AudioContext||window.webkitAudioContext)();
  const lim=ac.createDynamicsCompressor();lim.threshold.value=-8;lim.ratio.value=8;ana=ac.createAnalyser();lim.connect(ana);ana.connect(ac.destination);
  bus={};for(const k of['vV','vM','vE']){bus[k]=ac.createGain();bus[k].connect(lim)}
- vols();
+ pa=platform(lim);vols();
  noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
 }
-function vols(){if(bus)for(const k in bus)bus[k].gain.value=(S[k]/100)**1.5}
+/* 月台擴音：喇叭音色 → 沿月台多支喇叭的先後回音 → 屋頂下的殘響。vV、vM 為人聲與旋律的入口 */
+function platform(to){
+ const G=(v,...d)=>{const g=ac.createGain();g.gain.value=v;for(const x of d)g.connect(x);return g};
+ const F=(type,f,q,db,d)=>{const x=ac.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;x.gain.value=db;x.connect(d);return x};
+ const out=G(1,to),clean=G(1,out),horn=G(0,out),wet=G(0,out),room=ac.createConvolver();
+ const sr=ac.sampleRate,n=Math.floor(sr*1.7),ir=ac.createBuffer(2,n,sr);
+ for(let c=0;c<2;c++){const d=ir.getChannelData(c);let y=0;for(let i=0;i<n;i++){const u=i/sr;y+=(Math.random()*2-1-y)*(.55-.42*Math.min(1,u/1.2));d[i]=u<.025?0:y*Math.exp(-u*4.2)}} // 越後面高音越少
+ room.buffer=ir;room.connect(G(.5,wet));
+ const split=ac.createGain();split.connect(horn);split.connect(room);
+ for(const[t,v]of[[.095,.5],[.21,.34],[.34,.2]]){const dl=ac.createDelay(1),lp=F('lowpass',3200-t*4000,.7,0,wet);dl.delayTime.value=t;split.connect(dl);dl.connect(G(v,lp,room))}
+ const eq=F('highpass',320,.7,0,F('peaking',1700,.9,4,F('lowpass',4600,.7,0,split)));
+ const vV=G(1,clean,eq),vM=G(1,clean,eq);
+ return{vV,vM,out:out.gain,mix:r=>{clean.gain.value=1-r;horn.gain.value=r*.9;wet.gain.value=r}};
+}
+let pa;
+const via=k=>(shown.place==='plat'?pa:bus)[k]; // 月台廣播走擴音，車內廣播直接輸出
+function vols(){
+ if(!bus)return;
+ for(const k in bus)bus[k].gain.value=(S[k]/100)**1.5;
+ for(const k of['vV','vM'])pa[k].gain.value=bus[k].gain.value;
+ pa.mix(S.vR/100);
+}
 async function clip(k){
  if(!buf[k]){const b=atob((VOICE[k]||VOICE_EN[k])[1]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);buf[k]=await ac.decodeAudioData(u.buffer)}
  return buf[k];
@@ -438,8 +460,8 @@ function tunnelFx(o,b,t,base){
 function tick(o,b,t){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;f.type='bandpass';f.frequency.value=180;g.gain.setValueAtTime(1.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);n.connect(f).connect(g).connect(b);n.start(t);n.stop(t+.1);o.push(n)}
 const FX={
  mel:(o,t,i)=>music(o,bus.vM,t,MEL[i])+.5,
- bell:(o,t,i)=>{if(BELL[i])return music(o,bus.vM,t,BELL[i])+.5;for(let k=0;k<70;k++)tone(o,bus.vM,t+k*.05,k%2?1480:1250,.09,.22,'triangle');return 3.9},
- ding:(o,t)=>{[76,72,79].forEach((m,k)=>box(o,bus.vM,t+k*.38,m,1,.34));return 1.7},
+ bell:(o,t,i)=>{if(BELL[i])return music(o,via('vM'),t,BELL[i])+.5;for(let k=0;k<70;k++)tone(o,via('vM'),t+k*.05,k%2?1480:1250,.09,.22,'triangle');return 3.9},
+ ding:(o,t)=>{[76,72,79].forEach((m,k)=>box(o,via('vM'),t+k*.38,m,1,.34));return 1.7},
  door:(o,t)=>{for(let k=0;k<4;k++)tone(o,bus.vM,t+k*.42,k%2?1047:1319,.4,.26);return 1.9},
  horn:(o,t)=>{for(const[u,d]of[[0,.35],[.5,1.1]])for(const f of S.route==='hokuto'?[311,370,466]:[440,554,659]){const x=ac.createOscillator(),l=ac.createBiquadFilter(),g=ac.createGain();x.type='sawtooth';x.frequency.setValueAtTime(f*.96,t+u);x.frequency.linearRampToValueAtTime(f,t+u+.07);l.type='lowpass';l.frequency.value=1700;g.gain.setValueAtTime(0,t+u);g.gain.linearRampToValueAtTime(.13,t+u+.05);g.gain.setValueAtTime(.13,t+u+d-.1);g.gain.linearRampToValueAtTime(0,t+u+d);x.connect(l).connect(g).connect(bus.vM);x.start(t+u);x.stop(t+u+d);o.push(x)}return 2},
  leave:(o,t)=>diesel(o,bus.vE,t,9,'leave'),enter:(o,t)=>diesel(o,bus.vE,t,7,'enter'),run:(o,t)=>diesel(o,bus.vE,t,8,'run'),tunnel:(o,t,base)=>tunnelFx(o,bus.vE,t,base),
@@ -481,7 +503,7 @@ function quiet(){sess++;held=false;hush?.pause();awake(false)}
 /* 從 t 開始排定一行，回傳長度 */
 function put(l,o,t){
  if(l.s)return FX[l.s[0]](o,t,l.s[1]);
- let d=0;for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(bus.vV);n.start(t+d);o.push(n);d+=buf[k].duration+(/^(e_)?n_/.test(k)?.06:0)}
+ let d=0;for(const k of l.c){const n=ac.createBufferSource();n.buffer=buf[k];n.connect(via('vV'));n.start(t+d);o.push(n);d+=buf[k].duration+(/^(e_)?n_/.test(k)?.06:0)}
  return d+.55;
 }
 /* 一組廣播的總長度：排在很久以後量出長度，再全部取消 */
@@ -501,7 +523,7 @@ async function play(L,mode,run){
  if(ac.state!=='running'){stop();tell('瀏覽器沒有允許播放聲音。請再按一次；仍然沒有的話，改用 Safari 或 Chrome 開啟這個頁面。',true);return false}
  ui();
  if(!(+S.vV||+S.vM||+S.vE))tell('三個音量都是 0，請在下方調高。',true);else tell(HINT);
- let t=ac.currentTime+.12;const t0=t,marks=[];leg={from:t};
+ let t=ac.currentTime+.12;pa.out.cancelScheduledValues(0);pa.out.setValueAtTime(1,t-.05);const t0=t,marks=[];leg={from:t};
  for(const l of L){
   marks.push(t);t+=put(l,me.nodes,t);
  }
@@ -524,6 +546,7 @@ async function play(L,mode,run){
 }
 function stop(ok=false){
  if(!job)return;const j=job;job=null;clearInterval(j.iv);
+ if(pa){pa.out.cancelScheduledValues(0);pa.out.setValueAtTime(0,ac.currentTime)} // 停止時連殘響一起切掉
  for(const n of j.nodes)try{n.stop()}catch(e){}
  if(ac.state==='suspended')ac.resume();
  level();
@@ -743,7 +766,7 @@ function draw(){
  $('season').options[0].text=`自動（現在：${SEA[nowSea()]}）`;for(const k in SEA)document.body.classList.toggle('s-'+k,k===sea());
  for(const k of['nex','yak'])document.body.classList.toggle(k,rt.cls===k);scene();
  $('num').innerHTML=nums.map(n=>`<option value="${n}">${n} 號</option>`).join('');
- for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','season','vV','vM','vE'])$(k).value=S[k];
+ for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','season','vV','vM','vE','vR'])$(k).value=S[k];
  for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','loop','wake','kauto'])$(k).checked=S[k];
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
  $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
@@ -796,7 +819,7 @@ $('all').onclick=()=>set('pass',[]);
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S[k]===b.dataset.v)return;const f=S.cur===first();set(k,b.dataset.v);if(k==='dir'&&f)set('cur',first())});
 for(const k of['svc','num','plat','exit','mel','bell'])$(k).onchange=e=>set(k,k==='svc'||k==='exit'?e.target.value:+e.target.value);
 for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge'])$(k).onchange=e=>set(k,e.target.checked);
-for(const k of['vV','vM','vE'])$(k).oninput=e=>{S[k]=+e.target.value;vols();save()};
+for(const k of['vV','vM','vE','vR'])$(k).oninput=e=>{S[k]=+e.target.value;vols();save()};
 
 draw();
 window.voiceReady=f=>{lost=f?`${f} 載入失敗，請重新整理${f==='voice-en.js'?'，或改選日文':''}`:lost;draw()};
