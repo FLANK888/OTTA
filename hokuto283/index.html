@@ -27,6 +27,12 @@ header{background:var(--blue);color:#fff;padding-top:18px}
 header .w{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;padding-bottom:14px}
 header p{margin:0}
 #scene{display:block;width:100%;height:clamp(170px,26vw,310px)}
+#map{margin:0;padding:10px 12px 8px;background:rgb(0 0 0/.28);display:flex;flex-direction:column;align-items:center}
+#mapS{display:block;width:100%;height:270px}#mapT{font-size:14px;text-align:center}
+#mapS text{fill:#fff;font-size:14px}#mapS .sea{fill:#fff;opacity:.6;font-size:13px;letter-spacing:.2em}#mapS .off{opacity:.72;font-size:13px}#mapS .now{font-weight:900;fill:#ffd76a}
+#mapS path{fill:none;stroke:#fff;stroke-width:6;stroke-linejoin:round;stroke-linecap:round;opacity:.38}#mapS .done{opacity:1;stroke:#7fd0ff}.nex #mapS .done{stroke:#ff8d9b}.yak #mapS .done{stroke:#f2ab7c}
+#mapS circle{fill:#fff;stroke:#0b0d10;stroke-width:2}#mapS #tk circle{fill:#e0243f;stroke:#fff;stroke-width:3}
+@media(min-width:720px){#top{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,410px)}#scene{height:320px}#mapS{height:276px}}
 #tn{opacity:0;transition:opacity .3s}.tun #tn{opacity:1}.tun #lamps{animation:mv .35s linear infinite}
 #kp{display:none}.kato #kp{display:block}.kato .go,.kato .nk{display:none}
 #kb{width:100%;min-height:clamp(150px,26vh,220px);border:0;border-radius:14px;color:#fff;background:var(--blue);padding:18px;text-align:center}.nex #kb{background:light-dark(#23272f,#4a5261)}#kb.arr{background:#c01f3a}#kb.on{box-shadow:inset 0 0 0 5px #ffd76a}#kb b{display:block;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2}#kb span{font-size:16px}
@@ -100,7 +106,10 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 <body>
 <header>
  <div class="w"><h1 id="ttl">北斗特急 283 廣播機</h1><p id="sum"></p></div>
- <svg id="scene" viewBox="0 0 1200 310" preserveAspectRatio="xMaxYMax slice" role="img"></svg>
+ <div id="top">
+  <svg id="scene" viewBox="0 0 1200 310" preserveAspectRatio="xMaxYMax slice" role="img"></svg>
+  <figure id="map"><svg id="mapS" viewBox="0 0 380 300" role="img"></svg><figcaption id="mapT"></figcaption></figure>
+ </div>
 </header>
 <div id="led" aria-live="off"><div class="w"><div id="ledS" lang="ja"></div><div id="ledT" lang="ja"></div><div id="ledZ"></div></div></div>
 
@@ -540,6 +549,11 @@ async function play(L,mode,run){
    if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];document.body.classList.toggle('tun',s==='tunnel');if(s==='dwell')document.body.classList.remove('run');else if(['leave','enter','tunnel','demo'].includes(s)||s==='wait'&&L[k].s[1][0])document.body.classList.add('run');else if(!run)document.body.classList.remove('run')}
    const going=!!leg.start&&now>=leg.start;$('jump').disabled=!going;$('jump').textContent=shown.kind==='arr'?'立即發車':'直達下一站';
    if(going){const c=Math.max(0,Math.ceil(leg.to-now)),z=leg.pre+mmss(c)+leg.post;if($('ledZ').textContent!==z)$('ledZ').textContent=z;if(mode==='katowait')$('kb').children[1].textContent=z+'，按一下立即播放'}
+   if(mode==='katowait'&&L[0].s[1][0])spot(trail.at(-1).cur,S.cur,(now-leg.start)/(leg.to-leg.start));
+   else if(trip&&mode==='auto'){ // 行駛中走到九成，播進站廣播時滑進車站
+    if(shown.kind==='dep'&&going)spot(trip.a,trip.b,.9*(now-leg.start)/(leg.to-leg.start));
+    else if(shown.kind==='arr')spot(trip.a,trip.b,.9+.1*(now-t0)/(marks[L.findIndex(l=>l.s?.[0]==='door')]-t0));
+   }
    if(now>=t){clearInterval(me.iv);job=null;level();document.body.classList.remove('run','tun');mark(-1);ui();ok(true)}
   },60);
  });
@@ -559,17 +573,21 @@ const announce=kind=>session(async()=>{
 /* 站間：行駛聲，有隧道的路段在途中插入隧道 */
 const ways=()=>{const tun=env()&&S.oTun&&tunnel(S.cur,stopsAfter(S.cur)[0]),l='行駛中';return tun?[sfx(['ride',true],l),sfx(['tunnel'],'通過隧道'),sfx(['rest'],l)]:[sfx(['ride'],l)]};
 const auto=()=>session(async()=>{
+ const me={};trip=null;await line(me);
+ if(trip===me){trip=null;spot()}
+});
+async function line(me){
  if(S.cur===last())S.cur=first();S.pass=S.pass.filter(k=>k!==S.cur);
  for(;;){
   if(S.oUrge){shown={kind:'urge',place:'plat'};draw();if(!await play(script('urge'),'auto','stand'))return}
-  shown={kind:'dep',place:'car'};draw();
+  shown={kind:'dep',place:'car'};draw();Object.assign(trip=me,{a:S.cur,b:stopsAfter(S.cur)[0]});
   if(!await play([...script('dep','car',S.cur),...ways()],'auto',true))return;
   S.cur=stopsAfter(S.cur)[0];shown={kind:'arr',place:'car'};draw();
   const over=S.cur===last()&&!S.loop;
   if(!await play([...script('arr','car',S.cur),sfx(['door'],'開門提示音'),...over?[]:[sfx(['dwell',S.oUrge?script('urge'):[]],'停車中')]],'auto',true)||over)return;
   if(S.cur===last())S.dir=S.dir==='s'?'h':'s'; // 循環時折返
  }
-});
+}
 
 /* ---- 插圖 ---- */
 const win=(x,n)=>Array.from({length:n},(_,i)=>`<rect x="${x+i*44}" y="176" width="37" height="25" rx="4" fill="#16202f"/><path d="M${x+i*44+5} 199l12-21h9l-12 21z" fill="#5d7590" opacity=".55"/>`).join('');
@@ -730,6 +748,35 @@ function mark(k,l){
  if(k<0)return idle();
  $('ledT').lang=tongue(l);$('ledT').textContent=words(l);$('ledZ').textContent=l.s?'':l.z;
 }
+/* ---- 路線圖：依實際方位手繪的示意位置，上方為北，距離不成比例。[x, y, 站名方向] ---- */
+const XY=[[150,280,'r'],[162,258,'r'],[128,238,'l'],[146,214,'r'],[122,190,'l'],[84,156,'l'],[72,104,'l'],[124,78,'t'],[146,102,'r'],[172,134,'b'],[206,114,'b'],[240,94,'b'],[280,76,'r'],[288,50,'r'],[270,28,'r'],[240,16,'l'],
+ [352,110,'e'],[338,78,'u'],[300,70,'b'],[262,86,'t'],[238,112,'r'],[206,136,'b'],[130,92,'r'],[126,136,'r'],[94,116,'l'],[92,82,'l'],[100,166,'l'],[86,202,'r'],[62,232,'r'],[50,262,'r'],
+ [334,254,'b'],[286,272,'b'],[272,242,'l'],[242,208,'l'],[206,168,'l'],[172,130,'l'],[214,106,'r'],[200,64,'r'],[166,58,'t'],[122,46,'t'],[106,70,'b'],[70,76,'t'],[32,92,'b']];
+const SEAS={'':[[112,132,'內浦灣'],[290,206,'太平洋']],nex:[[186,196,'東京灣']],yak:[[290,24,'日本海'],[170,290,'瀨戶內海']]};
+const LAB={r:[13,5,'start'],l:[-13,5,'end'],t:[0,-13,'middle'],b:[0,24,'middle'],e:[18,24,'end'],u:[32,-14,'end']};
+let trip=null; // 全程自動播放中的區間 {a,b}
+/* a 站到 b 站之間走了 f（0–1）時的座標，沿途經過通過站 */
+function along(a,b,f){
+ const o=order(),p=o.slice(o.indexOf(a),o.indexOf(b)+1).map(i=>XY[i]),d=p.slice(1).map((q,i)=>Math.hypot(q[0]-p[i][0],q[1]-p[i][1]));
+ let r=Math.min(1,Math.max(0,f))*d.reduce((x,y)=>x+y,0),k=0;while(k<d.length-1&&r>d[k])r-=d[k++];
+ const u=d.length?r/d[k]:0,q=p[k+1]||p[k];return{k:o.indexOf(a)+k,x:p[k][0]+(q[0]-p[k][0])*u,y:p[k][1]+(q[1]-p[k][1])*u};
+}
+/* 移動列車標記，並把走過的路線塗色 */
+function spot(a=S.cur,b=a,f=0){
+ const{k,x,y}=along(a,b,f);$('tk').setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+ $('mapD').setAttribute('d','M'+[...order().slice(0,k+1).map(i=>XY[i].slice(0,2)),[x,y]].map(p=>p.join(' ')).join('L'));
+}
+function map(){
+ const o=order(),n=stopsAfter(S.cur)[0];
+ $('mapS').setAttribute('viewBox',S.route==='nexs'?'0 30 380 190':'0 0 380 300');
+ $('mapS').innerHTML=SEAS[R().cls].map(([x,y,t])=>`<text class="sea" x="${x}" y="${y}" text-anchor="middle">${t}</text>`).join('')
+  +`<path d="M${o.map(i=>XY[i].slice(0,2).join(' ')).join('L')}"/><path id="mapD" class="done"/>`
+  +o.map(i=>{const[x,y,s]=XY[i],[dx,dy,an]=LAB[s],off=S.pass.includes(i);return`<circle cx="${x}" cy="${y}" r="${off?3.5:6}"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}" class="${i===S.cur?'now':off?'off':''}">${ST[i][1]}</text>`}).join('')
+  +'<g id="tk"><circle r="9"/></g>';
+ $('mapT').textContent=`路線示意圖，${n===undefined?`終點站 ${dest()}`:`目前 ${ST[S.cur][1]}，下一站 ${ST[n][1]}`}`;
+ $('mapS').setAttribute('aria-label',`${ST[first()][1]}到${dest()}的路線圖，目前在${ST[S.cur][1]}`);
+ trip&&shown.kind==='arr'?spot(trip.a,trip.b,.9):spot();
+}
 function idle(){
  $('ledT').lang='ja';$('ledS').textContent=`${SVC[S.svc][0]} ${S.num}号`;
  $('ledT').textContent=`${ST[last()][0]} ゆき　ただいま ${ST[S.cur][0]}`;$('ledZ').textContent=`開往${dest()}，目前車站：${ST[S.cur][1]}`;
@@ -779,7 +826,7 @@ function draw(){
  let k=shown.kind;if(k==='dep'&&S.cur===last())k='arr';if(k==='arr'&&S.cur===first())k='dep';shown.kind=k;
  $('logH').textContent=`${shown.place==='car'?'車內':'月台'}${{dep:'發車',arr:'進站',urge:'催促'}[k]}廣播詞`;
  $('txt').innerHTML=script(k,shown.place,S.cur).map(l=>`<li><span lang="${tongue(l)}" class="${l.s?'sfx':''}">${words(l)}</span><span>${l.s?'':l.z}</span></li>`).join('');
- if(!job)idle();ui();
+ map();if(!job)idle();ui();
 }
 /* 變更設定時停止目前播放，讓畫面與聲音一致 */
 function set(k,v){stop();quiet();S[k]=v;shown.place=S.place;draw()}
