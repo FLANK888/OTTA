@@ -32,11 +32,11 @@ header p{margin:0}
 #mapS text{fill:#fff;font-size:14px}#mapS .sea{fill:#fff;opacity:.6;font-size:13px;letter-spacing:.2em}#mapS .off{opacity:.72;font-size:13px}#mapS .now{font-weight:900;fill:#ffd76a}
 #mapS path{fill:none;stroke:#fff;stroke-width:6;stroke-linejoin:round;stroke-linecap:round;opacity:.38}#mapS .done{opacity:1;stroke:#7fd0ff}.nex #mapS .done{stroke:#ff8d9b}.yak #mapS .done{stroke:#f2ab7c}
 #mapS circle{fill:#fff;stroke:#0b0d10;stroke-width:2}#mapS #tk circle{fill:#e0243f;stroke:#fff;stroke-width:3}
-#area{display:flex;align-items:center;gap:14px;margin:2px 0 6px;line-height:1.4}#jp{display:block;width:120px;flex:none}#area b,#area span{display:block}#area b{font-size:16px}#area span{font-size:14px}#area em{font-style:normal;font-weight:700;color:#ffd76a}
+#area{display:flex;align-items:center;gap:14px;margin:2px 0 6px;line-height:1.4}#jp{display:block;overflow:visible;width:72px;flex:none}#area b,#area span{display:block}#area b{font-size:16px}#area span{font-size:14px}#area em{font-style:normal;font-weight:700;color:#ffd76a}
 #jp{--c:#7fd0ff}.nex #jp{--c:#ff8d9b}.yak #jp{--c:#f2ab7c}.odo #jp{--c:#ff9d3d}.spx #jp{--c:#ff8a6b}.gin #jp{--c:#a9a2f8}
 #jp path{fill:#fff;fill-opacity:.42;stroke:#0b0d10;stroke-opacity:.4;stroke-width:.4}#jp .near{fill:var(--c);fill-opacity:.62}#jp .on{fill:var(--c);fill-opacity:1;stroke-opacity:.8;stroke-width:.8}#jp .now{fill:#ffe34d;fill-opacity:1;stroke-opacity:.8;stroke-width:.8}#jp .box{fill:none;stroke:#fff;stroke-opacity:.45;stroke-width:1}#jp .pin{fill:#e0243f;fill-opacity:1;stroke:#fff;stroke-opacity:1;stroke-width:1.6}#jp circle{fill:#fff}
-@media(min-width:720px){#top{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,410px)}#scene{height:100%;min-height:330px}#mapS{height:204px}}
-@media(min-width:1000px){#top{grid-template-columns:minmax(0,1fr) clamp(480px,44vw,570px)}#mapS{height:282px}#map{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:0 10px}#map figcaption{grid-column:1/-1}#area{flex-direction:column;text-align:center;gap:8px;margin:0}#jp{width:150px}}
+@media(min-width:720px){#top{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,34vw,410px)}#scene{height:100%;min-height:330px}#mapS{height:236px}}
+@media(min-width:1000px){#top{grid-template-columns:minmax(0,1fr) clamp(480px,44vw,570px)}#mapS{height:282px}#map{display:grid;grid-template-columns:minmax(0,1fr) 116px;gap:0 6px}#map figcaption{grid-column:1/-1}#area{flex-direction:column;text-align:center;gap:8px;margin:0}#jp{width:92px}#area b{font-size:15px}}
 #tn{opacity:0;transition:opacity .3s}.tun #tn{opacity:1}.tun #lamps{animation:mv .35s linear infinite}
 #kp{display:none}.kato #kp{display:block}.kato .go,.kato .nk{display:none}
 #kb{width:100%;min-height:clamp(150px,26vh,220px);border:0;border-radius:14px;color:#fff;background:var(--blue);padding:18px;text-align:center}.nex #kb{background:light-dark(#23272f,#4a5261)}#kb.arr{background:#c01f3a}#kb.on{box-shadow:inset 0 0 0 5px #ffd76a}#kb b{display:block;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2}#kb span{font-size:16px}
@@ -993,7 +993,7 @@ const VIA={spxn:['gunma'],spxk:['gunma'],gins:['okayama']}; // 只經過、沒�
 function japan(){
  const area=AREA[S.route],name=area.map(k=>REG[k][0]).join('・')+'地方',near=new Set(area.flatMap(k=>[k,...REG[k].slice(1)])),on=new Set([...R().st.map(prefOf),...VIA[S.route]||[]]),now=prefOf(S.cur);
  $('jp').innerHTML=Object.entries(JP).map(([k,d])=>`<path id="jp-${k}" d="${d}" class="${k===now?'now':on.has(k)?'on':near.has(k)?'near':''}"${k==='okinawa'?' transform="translate(68 -268)"':''}/>`).join('')+'<path class="box" d="M64 80V4H152V46L128 80z"/><path class="pin" d="M0 0C-3-9-10-13-10-21a10 10 0 0 1 20 0C10-13 3-9 0 0z"/><circle r="4"/>';
- const b=$('jp-'+now).getBBox(),at=`translate(${b.x+b.width/2} ${b.y+b.height/2})`;
+ const b=$('jp-'+now).getBBox(),at=`translate(${b.x+b.width/2} ${b.y+b.height/2}) scale(1.5)`;
  $('jp').querySelector('.pin').setAttribute('transform',at);$('jp').querySelector('circle').setAttribute('transform',at+' translate(0 -21)');
  $('areaT').textContent=name;$('areaP').innerHTML=`目前在<em>${PREF[now]}</em>`;
  $('jp').setAttribute('aria-label',`日本地圖，路線位於${name}，經過${[...on].map(k=>PREF[k]).join('、')}，目前在${PREF[now]}`);
