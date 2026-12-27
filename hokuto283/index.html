@@ -27,7 +27,7 @@ header{background:var(--blue);color:#fff;padding-top:18px}
 header .w{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;padding-bottom:14px}
 header p{margin:0}
 #scene{display:block;width:100%;height:clamp(170px,26vw,310px)}
-#map{margin:0;padding:10px 12px 8px;background:rgb(0 0 0/.28);display:flex;flex-direction:column;align-items:center}
+#map{margin:0;padding:6px 12px;background:rgb(0 0 0/.28);display:flex;flex-direction:column;align-items:center}
 #mapS{display:block;width:100%;height:auto}#mapT{font-size:14px;text-align:center}
 #mapS text{fill:#fff;font-size:14px}#mapS .sea{fill:#fff;opacity:.6;font-size:13px;letter-spacing:.2em}#mapS .off{opacity:.72;font-size:13px}#mapS .now{font-weight:900;fill:#ffd76a}
 #mapS path{fill:none;stroke:#fff;stroke-width:6;stroke-linejoin:round;stroke-linecap:round;opacity:.38}#mapS .done{opacity:1;stroke:#7fd0ff}.nex #mapS .done{stroke:#ff8d9b}.yak #mapS .done{stroke:#f2ab7c}
@@ -35,7 +35,7 @@ header p{margin:0}
 #jp text{text-anchor:middle}#jp .an{font-size:14px;font-weight:700}#jp .ap{font-size:13px}#jp tspan{font-weight:700;fill:#ffd76a}#jp path{opacity:1}
 #jp{--c:#7fd0ff}.nex #jp{--c:#ff8d9b}.yak #jp{--c:#f2ab7c}.odo #jp{--c:#ff9d3d}.spx #jp{--c:#ff8a6b}.gin #jp{--c:#a9a2f8}.sun #jp{--c:#f39a86}.sap #jp{--c:#6fd0f0}.yuf #jp{--c:#8fd08a}.noz #jp{--c:#7fbcff}
 #jp path{fill:#fff;fill-opacity:.42;stroke:#0b0d10;stroke-opacity:.4;stroke-width:.4}#jp .near{fill:var(--c);fill-opacity:.62}#jp .on{fill:var(--c);fill-opacity:1;stroke-opacity:.8;stroke-width:.8}#jp .now{fill:#ffe34d;fill-opacity:1;stroke-opacity:.8;stroke-width:.8}
-@media(min-width:720px){#top{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,37vw,450px)}#scene{height:100%;min-height:330px}#mapS{height:auto;flex:1;min-height:0;max-height:310px}}@media(min-width:720px) and (max-width:970px){.sign{transform:translateX(196px)}}
+@media(min-width:720px){#top{display:grid;grid-template-columns:minmax(0,1fr) max(340px,37vw);height:clamp(231px,13.9vw,340px)}#scene{height:100%;min-height:0}#map{min-height:0;justify-content:center}#mapS{flex:0 1 auto;min-height:0;max-height:260px}}@media(min-width:720px) and (max-width:800px){.sign{transform:translateX(75px)}}
 #more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;align-items:start}#more details{border:1px solid var(--line);border-radius:8px;padding:0 14px}#more details[open]{grid-column:1/-1;order:-1;padding-bottom:14px}#more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}#more summary::before{content:"＋";margin-right:8px}#more [open] summary::before{content:"－"}#more p{margin:4px 0 12px;font-size:14px;color:var(--sub);max-width:75ch}
 #more .pads{grid-template-columns:repeat(4,minmax(0,1fr));margin:0}#more input{min-height:44px;width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px}.ro{display:flex;gap:8px;max-width:640px}.ro input{flex:1}.ro button{flex:none}
 #setL{list-style:none;margin:10px 0 0;padding:0;max-width:640px}#setL li{display:flex;gap:8px;margin-bottom:8px}#setL button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}#offP{width:100%;height:14px;margin-top:10px}
@@ -137,7 +137,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 <header>
  <div class="w"><h1 id="ttl">北斗特急 283 廣播機</h1><p id="sum"></p></div>
  <div id="top">
-  <svg id="scene" viewBox="0 0 1200 310" preserveAspectRatio="xMaxYMax slice" role="img"></svg>
+  <svg id="scene" viewBox="0 0 1200 310" preserveAspectRatio="xMaxYMid slice" role="img"></svg>
   <figure id="map"><svg id="mapS" viewBox="0 0 380 300" role="img"></svg>
    <figcaption id="mapT"></figcaption></figure>
  </div>
@@ -288,31 +288,21 @@ const RT={
  yakumo:{btn:['273 系 やくも','岡山 — 出雲市'],ttl:'特急八雲 273 廣播機',alt:'古銅色的 273 系やくも在夕陽下行駛於宍道湖與大山旁',cls:'yak',svc:['yakumo'],max:30,odd:'s',thanks:'thanks_w',bye:'bye_w',note:['reserved_w','tilt','smoke'],noteL:'對號座、傾斜行駛與禁菸提醒',envL:'馬達與行駛聲',
   wild:true,tour:{32:'g_taka',36:'g_dai',40:'g_shin'},tun:[33,34,35],st:[30,31,32,33,34,35,36,37,38,39,40,41,42],def:{dir:'s',svc:'yakumo',num:9,plat:2,exit:'',mel:4,bell:4,cur:37,pass:[32,35,36,40,41]}},
  odoriko:{btn:['E257 系 踊り子','東京 — 伊豆急下田'],ttl:'特急踊子號 E257 廣播機',alt:'藍白車身的 E257 系踊り子行駛在伊豆海岸，遠方是伊豆大島',cls:'odo',svc:['odoriko'],max:20,odd:'s',thanks:'thanks_e',bye:'bye_e',note:['reserved','smoke'],mild:true,noteL:'對號座與禁菸提醒',envL:'馬達與行駛聲',
-  tour:{44:'g_saga',49:'g_oshima'},tun:[44,45,46,47,49,50,51,52],st:[22,23,43,27,29,44,45,46,47,48,49,50,51,52,53],def:{dir:'s',svc:'odoriko',num:5,plat:9,exit:'',mel:5,bell:5,cur:46,pass:[47]},
-  // 東京近郊的車站和成田特快共用，但路線圖範圍不同，另設位置
-  xy:{22:[330,26,'l'],23:[322,50,'r'],27:[288,98,'r'],29:[256,114,'b']}},
+  tour:{44:'g_saga',49:'g_oshima'},tun:[44,45,46,47,49,50,51,52],st:[22,23,43,27,29,44,45,46,47,48,49,50,51,52,53],def:{dir:'s',svc:'odoriko',num:5,plat:9,exit:'',mel:5,bell:5,cur:46,pass:[47]}},
  odos:{btn:['E257 系 踊り子','東京 — 修善寺'],ttl:'特急踊子號 E257 廣播機',alt:'藍白車身的 E257 系踊り子行駛在伊豆海岸，遠方是伊豆大島',cls:'odo',svc:['odoriko'],max:20,odd:'s',thanks:'thanks_e',bye:'bye_e',note:['reserved','smoke'],mild:true,noteL:'對號座與禁菸提醒',envL:'馬達與行駛聲',
-  tour:{44:'g_saga',89:'g_fuji'},tun:[44,45,46],st:[22,23,43,27,29,44,45,46,89,90,91,92,93,94],def:{dir:'s',svc:'odoriko',num:5,plat:9,exit:'',mel:5,bell:5,cur:89,pass:[]},
-  xy:{22:[340,24,'l'],23:[332,48,'r'],43:[318,72,'r'],27:[298,96,'r'],29:[266,112,'b'],44:[190,106,'t'],45:[158,118,'b'],46:[128,136,'t'],89:[88,150,'l'],90:[98,176,'r'],91:[104,200,'r'],92:[98,226,'l'],93:[108,250,'r'],94:[98,276,'l']}},
+  tour:{44:'g_saga',89:'g_fuji'},tun:[44,45,46],st:[22,23,43,27,29,44,45,46,89,90,91,92,93,94],def:{dir:'s',svc:'odoriko',num:5,plat:9,exit:'',mel:5,bell:5,cur:89,pass:[]}},
  saphir:{btn:['E261 系 サフィール踊り子','東京 — 伊豆急下田'],ttl:'SAPHIR 踊子 E261 廣播機',alt:'深藍與白色車身的 E261 系サフィール踊り子行駛在陽光下的伊豆海岸',cls:'sap',svc:['saphir'],max:6,odd:'s',thanks:'thanks_e',bye:'bye_e',note:['green','cafeteria','smoke'],mild:true,noteL:'綠色車廂、餐吧與禁菸提醒',envL:'馬達與行駛聲',
-  tour:{27:'g_saga',49:'g_oshima'},tun:[27,46,49,50,51,52],st:[22,23,27,46,48,49,50,51,52,53],def:{dir:'s',svc:'saphir',num:1,plat:9,exit:'',mel:9,bell:9,cur:46,pass:[]},xy:{22:[320,30,'l'],23:[312,58,'r'],27:[276,94,'r']}}, spxn:{...SPX,btn:['N100 系 SPACIA X','淺草 — 東武日光'],st:[54,55,56,57,58,59,60,61],def:{dir:'s',svc:'spacia',num:5,plat:5,exit:'',mel:6,bell:6,cur:57,pass:[]}},
+  tour:{27:'g_saga',49:'g_oshima'},tun:[27,46,49,50,51,52],st:[22,23,27,46,48,49,50,51,52,53],def:{dir:'s',svc:'saphir',num:1,plat:9,exit:'',mel:9,bell:9,cur:46,pass:[]}}, spxn:{...SPX,btn:['N100 系 SPACIA X','淺草 — 東武日光'],st:[54,55,56,57,58,59,60,61],def:{dir:'s',svc:'spacia',num:5,plat:5,exit:'',mel:6,bell:6,cur:57,pass:[]}},
  spxk:{...SPX,btn:['N100 系 SPACIA X','淺草 — 鬼怒川溫泉'],st:[54,55,56,57,58,59,60,62,63],def:{dir:'s',svc:'spacia',num:3,plat:5,exit:'',mel:6,bell:6,cur:57,pass:[]}},
- gins:{...GIN,wild:true,tour:{68:'g_akashi',35:'g_dai',41:'g_shin'},btn:['WEST EXPRESS 銀河','京都 — 出雲市'],alt:'瑠璃紺色的 117 系 WEST EXPRESS 銀河在星空下沿日本海行駛',tun:[69,35],st:[64,65,66,67,68,69,35,37,38,39,40,41,42],def:{dir:'s',svc:'ginga',num:1,plat:7,exit:'',mel:7,bell:7,cur:66,pass:[]},
-  xy:{64:[346,190,'t'],65:[316,218,'r'],66:[304,244,'b'],67:[266,250,'t'],68:[246,264,'b'],69:[206,246,'l'],35:[172,146,'r'],37:[200,88,'r'],38:[168,70,'t'],39:[126,56,'t'],40:[108,80,'b'],41:[70,86,'t'],42:[32,102,'b']}},
- ginw:{...GIN,wild:true,tour:{74:'g_kareki',75:'g_hashi'},mild:true,btn:['WEST EXPRESS 銀河','京都 — 新宮'],alt:'瑠璃紺色的 117 系 WEST EXPRESS 銀河在星空下沿紀伊半島海岸行駛',tun:[71,72,73,74,75,76,77,78],st:[64,65,70,71,72,73,74,75,76,77,78,79],def:{dir:'s',svc:'ginga',num:1,plat:7,exit:'',mel:7,bell:7,cur:70,pass:[]},
-  xy:{64:[286,20,'r'],65:[236,44,'l'],70:[242,74,'r'],71:[178,116,'l'],72:[166,190,'l'],73:[156,214,'l'],74:[184,240,'l'],75:[230,268,'b'],76:[250,250,'r'],77:[272,230,'r'],78:[280,206,'r'],79:[294,180,'r']}},
- ginz:{...GIN,mild:true,btn:['WEST EXPRESS 銀河','大阪 — 下關'],alt:'瑠璃紺色的 117 系 WEST EXPRESS 銀河在星空下沿瀨戶內海行駛',tour:{68:'g_akashi',81:'g_seto',83:'g_miya',84:'g_seto'},tun:[81,86],st:[66,67,68,69,30,80,81,82,83,84,85,86,87,88],def:{dir:'s',svc:'ginga',num:1,plat:7,exit:'',mel:7,bell:7,cur:82,pass:[]},
-  xy:{66:[352,72,'t'],67:[328,88,'b'],68:[300,80,'t'],69:[268,94,'b'],30:[236,100,'t'],80:[212,122,'r'],81:[186,126,'t'],82:[152,140,'t'],83:[136,164,'l'],84:[140,190,'r'],85:[126,214,'r'],86:[98,206,'t'],87:[68,218,'b'],88:[34,206,'t']}},
- sune:{...SUN,wild:true,btn:['285 系 サンライズ出雲','東京 — 出雲市'],alt:'米色與深紅色車身的 285 系寢台電車在清晨通過瀨戶大橋旁',svc:['sunizumo'],tour:{34:'g_dai',41:'g_shin'},tun:[46,33,34],st:[22,27,46,95,96,97,98,66,69,30,31,33,34,37,38,39,41,42],def:{dir:'s',svc:'sunizumo',num:1,plat:9,exit:'',mel:8,bell:8,cur:30,pass:[66]},
-  xy:{22:[350,112,'t'],27:[340,140,'l'],46:[318,164,'r'],95:[298,178,'b'],96:[282,160,'t'],97:[262,186,'b'],98:[232,196,'t'],66:[196,206,'b'],69:[164,194,'t'],30:[136,210,'b'],31:[106,218,'b'],33:[90,192,'l'],34:[96,164,'r'],37:[110,120,'r'],38:[90,96,'t'],39:[66,110,'b'],41:[46,92,'t'],42:[28,120,'b']}},
- sunk:{...SUN,mild:true,btn:['285 系 サンライズ瀬戸','東京 — 高松'],alt:'米色與深紅色車身的 285 系寢台電車在清晨通過瀨戶大橋旁',svc:['sunseto'],tour:{99:'g_ohashi'},tun:[46],st:[22,27,46,95,96,97,98,66,69,30,99,100,101],def:{dir:'s',svc:'sunseto',num:1,plat:9,exit:'',mel:8,bell:8,cur:99,pass:[66]},
-  xy:{22:[350,70,'t'],27:[340,98,'l'],46:[318,122,'r'],95:[298,136,'b'],96:[282,118,'t'],97:[262,144,'b'],98:[232,154,'t'],66:[186,160,'b'],69:[144,144,'t'],30:[96,152,'t'],99:[84,186,'l'],100:[92,226,'l'],101:[136,240,'r']}},
+ gins:{...GIN,wild:true,tour:{68:'g_akashi',35:'g_dai',41:'g_shin'},btn:['WEST EXPRESS 銀河','京都 — 出雲市'],alt:'瑠璃紺色的 117 系 WEST EXPRESS 銀河在星空下沿日本海行駛',tun:[69,35],st:[64,65,66,67,68,69,35,37,38,39,40,41,42],def:{dir:'s',svc:'ginga',num:1,plat:7,exit:'',mel:7,bell:7,cur:66,pass:[]}},
+ ginw:{...GIN,wild:true,tour:{74:'g_kareki',75:'g_hashi'},mild:true,btn:['WEST EXPRESS 銀河','京都 — 新宮'],alt:'瑠璃紺色的 117 系 WEST EXPRESS 銀河在星空下沿紀伊半島海岸行駛',tun:[71,72,73,74,75,76,77,78],st:[64,65,70,71,72,73,74,75,76,77,78,79],def:{dir:'s',svc:'ginga',num:1,plat:7,exit:'',mel:7,bell:7,cur:70,pass:[]}},
+ ginz:{...GIN,mild:true,btn:['WEST EXPRESS 銀河','大阪 — 下關'],alt:'瑠璃紺色的 117 系 WEST EXPRESS 銀河在星空下沿瀨戶內海行駛',tour:{68:'g_akashi',81:'g_seto',83:'g_miya',84:'g_seto'},tun:[81,86],st:[66,67,68,69,30,80,81,82,83,84,85,86,87,88],def:{dir:'s',svc:'ginga',num:1,plat:7,exit:'',mel:7,bell:7,cur:82,pass:[]}},
+ sune:{...SUN,wild:true,btn:['285 系 サンライズ出雲','東京 — 出雲市'],alt:'米色與深紅色車身的 285 系寢台電車在清晨通過瀨戶大橋旁',svc:['sunizumo'],tour:{34:'g_dai',41:'g_shin'},tun:[46,33,34],st:[22,27,46,95,96,97,98,66,69,30,31,33,34,37,38,39,41,42],def:{dir:'s',svc:'sunizumo',num:1,plat:9,exit:'',mel:8,bell:8,cur:30,pass:[66]}},
+ sunk:{...SUN,mild:true,btn:['285 系 サンライズ瀬戸','東京 — 高松'],alt:'米色與深紅色車身的 285 系寢台電車在清晨通過瀨戶大橋旁',svc:['sunseto'],tour:{99:'g_ohashi'},tun:[46],st:[22,27,46,95,96,97,98,66,69,30,99,100,101],def:{dir:'s',svc:'sunseto',num:1,plat:9,exit:'',mel:8,bell:8,cur:99,pass:[66]}},
  yufuin:{btn:['キハ72 系 ゆふいんの森','博多 — 別府'],ttl:'由布院之森 キハ72 廣播機',alt:'深綠色車身的キハ72 系ゆふいんの森行駛在由布岳與草原前',cls:'yuf',svc:['yufuin'],max:6,odd:'s',thanks:'thanks_k',bye:'bye_k',note:['allres','buffet','smoke'],noteL:'對號座、餐吧與禁菸提醒',envL:'柴油引擎與行駛聲',dies:true,wild:true,
-  tour:{105:'g_jion',106:'g_yufu',108:'g_beppu'},tun:[104,106],st:[110,102,103,104,105,106,107,108,109],def:{dir:'s',svc:'yufuin',num:3,plat:4,exit:'',mel:10,bell:10,cur:107,pass:[]},
-  xy:{110:[70,66,'t'],102:[84,122,'l'],103:[78,160,'b'],104:[152,150,'t'],105:[184,168,'b'],106:[218,156,'t'],107:[258,176,'b'],108:[326,168,'b'],109:[314,126,'t']}},
+  tour:{105:'g_jion',106:'g_yufu',108:'g_beppu'},tun:[104,106],st:[110,102,103,104,105,106,107,108,109],def:{dir:'s',svc:'yufuin',num:3,plat:4,exit:'',mel:10,bell:10,cur:107,pass:[]}},
  nozomi:{btn:['N700S のぞみ','東京 — 博多'],ttl:'新幹線 N700S 希望號廣播機',alt:'白色車身、藍色線條的 N700S 新幹線在富士山前高速行駛',cls:'noz',svc:['nozomi'],max:64,plats:19,odd:'s',thanks:'thanks_z',bye:'bye_z',note:['zfree','zlug','smoke'],mild:true,noteL:'自由座、特大行李與禁菸提醒',envL:'馬達與行駛聲',tz:TRZ,trk:'trz',
-  tour:{111:'g_zfuji',113:'g_himeji'},tun:[111,65,113,30,82,114],st:[22,23,111,112,64,65,113,30,82,114,110],def:{dir:'s',svc:'nozomi',num:7,plat:17,exit:'',mel:11,bell:11,cur:112,pass:[]},
-  xy:{22:[350,88,'t'],23:[344,116,'l'],111:[318,138,'b'],112:[254,146,'b'],64:[220,130,'t'],65:[196,150,'b'],113:[168,142,'t'],30:[134,156,'b'],82:[92,160,'t'],114:[50,180,'t'],110:[26,204,'b']}}};
+  tour:{111:'g_zfuji',113:'g_himeji'},tun:[111,65,113,30,82,114],st:[22,23,111,112,64,65,113,30,82,114,110],def:{dir:'s',svc:'nozomi',num:7,plat:17,exit:'',mel:11,bell:11,cur:112,pass:[]}}};
 /* 車種按鈕：[名稱, 路線…] */
 const CARS=[['283 系 北斗','hokuto'],['E259 系 成田特快','nexs','nexo'],['273 系 やくも','yakumo'],['E257 系 踊り子','odoriko','odos'],['E261 系 サフィール踊り子','saphir'],['N100 系 SPACIA X','spxn','spxk'],['WEST EXPRESS 銀河','gins','ginw','ginz'],['285 系 サンライズ','sune','sunk'],['キハ72 系 ゆふいんの森','yufuin'],['N700S のぞみ','nozomi']];
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲'],odoriko:['踊り子','特急踊子'],spacia:['スペーシア X','特急 SPACIA X'],ginga:['WEST EXPRESS 銀河','特急 WEST EXPRESS 銀河'],saphir:['サフィール踊り子','特急 SAPHIR 踊子'],sunizumo:['サンライズ出雲','寢台特急 SUNRISE 出雲'],sunseto:['サンライズ瀬戸','寢台特急 SUNRISE 瀨戶'],yufuin:['ゆふいんの森','特急由布院之森'],nozomi:['のぞみ','新幹線希望號']};
@@ -1236,14 +1226,26 @@ function mark(k,l){
  $('ledT').lang=tongue(l);$('ledT').textContent=words(l);$('ledZ').textContent=l.s?'':l.z;
 }
 /* ---- 路線圖：依實際方位手繪的示意位置，上方為北，距離不成比例。[x, y, 站名方向] ---- */
-const XY=[[150,280,'r'],[162,258,'r'],[128,238,'l'],[146,214,'r'],[122,190,'l'],[84,156,'l'],[72,104,'l'],[124,78,'t'],[146,102,'r'],[172,134,'b'],[206,114,'b'],[240,94,'b'],[280,76,'r'],[288,50,'r'],[270,28,'r'],[240,16,'l'],
- [352,110,'e'],[338,78,'u'],[300,70,'b'],[262,86,'t'],[238,112,'r'],[206,136,'b'],[130,92,'r'],[126,136,'r'],[94,116,'l'],[92,82,'l'],[100,166,'l'],[86,202,'r'],[62,232,'r'],[50,262,'r'],
- [334,254,'b'],[286,272,'b'],[272,242,'l'],[242,208,'l'],[206,168,'l'],[172,130,'l'],[214,106,'r'],[200,64,'r'],[166,58,'t'],[122,46,'t'],[106,70,'b'],[70,76,'t'],[32,92,'b'],
- [308,74,'r'],[170,110,'t'],[138,126,'l'],[122,146,'l'],[134,166,'r'],[128,188,'l'],[144,208,'r'],[128,228,'l'],[114,248,'r'],[92,262,'l'],[76,284,'r'],
- [262,284,'r'],[250,262,'r'],[234,238,'l'],[216,192,'r'],[188,144,'l'],[200,112,'r'],[178,82,'l'],[106,62,'l'],[196,50,'r'],[208,20,'r']];
-const pt=i=>R().xy?.[i]||XY[i];
-const SEAS={'':[[112,132,'內浦灣'],[304,118,'太平洋']],nex:[[186,196,'東京灣']],yak:[[290,24,'日本海'],[170,290,'瀨戶內海']],odo:[[318,138,'相模灣']],spx:[[80,34,'日光連山'],[310,170,'關東平原']],gins:[[290,40,'日本海'],[150,284,'瀨戶內海']],ginw:[[70,170,'紀伊水道'],[110,284,'太平洋']],ginz:[[80,130,'日本海'],[238,164,'瀨戶內海']],odos:[[334,150,'相模灣'],[34,192,'駿河灣']],sap:[[250,190,'相模灣']],sune:[[170,70,'日本海'],[270,240,'太平洋']],sunk:[[170,60,'日本海'],[270,220,'太平洋']],yuf:[[318,62,'周防灘'],[60,230,'有明海']],noz:[[150,80,'日本海'],[250,210,'太平洋']]};
-const LAB={r:[13,5,'start'],l:[-13,5,'end'],t:[0,-13,'middle'],b:[0,24,'middle'],e:[18,24,'end'],u:[32,-14,'end']};
+/* 路線示意圖。h 圖高（寬固定 380）、p 各站 [x, y, 站名方位]、sea 海名、jp 日本地圖 [寬, x, y, 說明文字放右側] */
+const MP={
+ hokuto:{h:204,jp:[90,280,68,0],sea:[],p:{0:[150,187,'l'],1:[164,172,'r'],2:[130,160,'l'],3:[148,145,'r'],4:[122,129,'t'],5:[84,107,'l'],6:[72,74,'l'],7:[124,58,'t'],8:[146,73,'c'],9:[172,93,'b'],10:[206,80,'t'],11:[240,67,'b'],12:[279,54,'r'],13:[290,36,'q'],14:[269,27,'t'],15:[237,19,'l']}},
+ nexs:{h:176,jp:[81,4,82,1],sea:[],p:{16:[349,47,'b'],17:[337,26,'t'],18:[299,28,'b'],19:[261,31,'t'],20:[236,47,'l'],21:[208,69,'r'],22:[130,35,'t'],23:[126,67,'r'],24:[92,53,'l'],25:[91,28,'l']}},
+ nexo:{h:178,jp:[85,177,80,1],sea:[],p:{16:[348,47,'b'],17:[337,27,'t'],18:[300,28,'b'],19:[262,32,'t'],20:[238,50,'d'],21:[205,65,'t'],22:[130,34,'l'],23:[127,67,'r'],26:[100,89,'r'],27:[86,116,'l'],28:[62,137,'l'],29:[49,160,'l']}},
+ yakumo:{h:204,jp:[100,273,4,0],sea:[],p:{30:[334,173,'r'],31:[287,187,'l'],32:[272,165,'r'],33:[240,139,'l'],34:[205,108,'r'],35:[173,81,'l'],36:[215,63,'r'],37:[201,32,'r'],38:[167,27,'b'],39:[125,18,'l'],40:[106,37,'b'],41:[68,40,'t'],42:[31,52,'b']}},
+ odoriko:{h:204,jp:[80,276,80,0],sea:[],p:{22:[332,17,'l'],23:[324,36,'r'],43:[308,55,'r'],27:[287,65,'a'],29:[255,74,'b'],44:[168,70,'b'],45:[135,80,'t'],46:[119,95,'l'],47:[137,108,'r'],48:[126,126,'l'],49:[145,137,'r'],50:[127,147,'l'],51:[113,166,'r'],52:[92,170,'l'],53:[75,189,'r']}},
+ odos:{h:204,jp:[100,171,89,1],sea:[],p:{22:[342,15,'l'],23:[332,34,'r'],43:[315,48,'a'],27:[296,66,'r'],29:[265,74,'t'],44:[189,72,'t'],45:[156,80,'a'],46:[126,93,'b'],89:[84,99,'l'],90:[95,118,'l'],91:[109,134,'r'],92:[98,152,'l'],93:[109,170,'r'],94:[98,189,'l']}},
+ saphir:{h:204,jp:[88,275,71,0],sea:[],p:{22:[318,19,'l'],23:[310,38,'r'],27:[275,56,'t'],46:[122,92,'l'],48:[128,121,'l'],49:[145,133,'r'],50:[128,146,'l'],51:[113,164,'r'],52:[93,170,'l'],53:[76,188,'r']}},
+ spxn:{h:204,jp:[100,12,34,0],sea:[[307,104,'關東平原']],p:{54:[264,188,'r'],55:[251,170,'r'],56:[234,151,'l'],57:[217,115,'l'],58:[188,79,'l'],59:[201,56,'l'],60:[178,34,'r'],61:[107,18,'l']}},
+ spxk:{h:204,jp:[100,9,38,0],sea:[],p:{54:[263,189,'l'],55:[251,171,'r'],56:[235,157,'l'],57:[217,127,'l'],58:[188,96,'l'],59:[200,76,'r'],60:[178,56,'l'],62:[196,37,'r'],63:[209,19,'r']}},
+ gins:{h:204,jp:[92,8,66,0],sea:[],p:{64:[344,125,'l'],65:[316,148,'r'],66:[305,168,'r'],67:[267,170,'t'],68:[246,188,'r'],69:[207,172,'l'],35:[172,90,'r'],37:[200,44,'r'],38:[169,30,'t'],39:[126,18,'l'],40:[107,37,'d'],41:[69,42,'t'],42:[32,52,'t']}},
+ ginw:{h:204,jp:[100,4,29,0],sea:[[110,199,'太平洋']],p:{64:[287,18,'r'],65:[237,34,'l'],70:[244,54,'r'],71:[180,83,'l'],72:[167,132,'r'],73:[154,149,'l'],74:[181,167,'b'],75:[227,185,'t'],76:[252,174,'b'],77:[272,162,'r'],78:[282,143,'r'],79:[294,125,'r']}},
+ ginz:{h:204,jp:[100,3,6,0],sea:[],p:{66:[357,19,'b'],67:[329,38,'b'],68:[300,28,'t'],69:[268,43,'t'],30:[236,50,'l'],80:[211,76,'r'],81:[186,80,'b'],82:[152,97,'l'],83:[136,124,'r'],84:[141,154,'r'],85:[126,181,'r'],86:[98,173,'b'],87:[65,188,'l'],88:[41,170,'r']}},
+ sune:{h:172,jp:[70,157,3,0],sea:[],p:{22:[350,38,'l'],27:[340,69,'l'],46:[316,93,'r'],95:[296,111,'r'],96:[280,92,'t'],97:[264,120,'b'],98:[233,132,'b'],66:[197,142,'b'],69:[165,130,'b'],30:[136,144,'t'],31:[105,153,'l'],33:[90,125,'l'],34:[95,96,'r'],37:[109,47,'r'],38:[89,22,'r'],39:[65,37,'b'],41:[45,18,'l'],42:[27,47,'b']}},
+ sunk:{h:172,jp:[58,63,3,1],sea:[],p:{22:[349,18,'l'],27:[340,41,'l'],46:[317,61,'r'],95:[297,71,'b'],96:[281,56,'l'],97:[260,77,'b'],98:[229,87,'b'],66:[185,92,'b'],69:[144,83,'b'],30:[97,85,'l'],99:[84,111,'r'],100:[93,143,'l'],101:[137,155,'r']}},
+ yufuin:{h:164,jp:[90,112,3,1],sea:[],p:{110:[70,18,'l'],102:[83,83,'l'],103:[79,129,'l'],104:[152,120,'b'],105:[183,138,'t'],106:[217,126,'b'],107:[258,143,'q'],108:[326,136,'r'],109:[315,87,'r']}},
+ nozomi:{h:160,jp:[57,3,4,1],sea:[],p:{22:[351,17,'l'],23:[345,48,'l'],111:[319,72,'r'],112:[257,80,'d'],64:[225,63,'l'],65:[205,84,'d'],113:[173,76,'b'],30:[135,90,'b'],82:[93,95,'b'],114:[50,117,'l'],110:[25,142,'r']}}};
+const pt=i=>MP[S.route].p[i];
+const LAB={r:[12,5,'start'],l:[-12,5,'end'],t:[0,-12,'middle'],b:[0,23,'middle'],q:[7,-10,'start'],a:[-7,-10,'end'],d:[7,20,'start'],c:[-7,20,'end']};
 let trip=null; // 全程自動播放中的區間 {a,b}
 /* a 站到 b 站之間走了 f（0–1）時的座標，沿途經過通過站 */
 function along(a,b,f){
@@ -1295,18 +1297,16 @@ const prefOf=i=>PF.findLast(p=>p[0]<=i)[1];
 const REG={hokkaido:['北海道'],kanto:['關東','chiba','tokyo','kanagawa','saitama','gunma','tochigi'],chubu:['中部','shizuoka','aichi','gifu'],kinki:['近畿','kyoto','osaka','hyogo','wakayama','shiga'],chugoku:['中國','okayama','tottori','shimane','hiroshima','yamaguchi'],shikoku:['四國','kagawa'],kyushu:['九州','fukuoka','saga','oita']};
 const AREA={hokuto:['hokkaido'],nexs:['kanto'],nexo:['kanto'],yakumo:['chugoku'],odoriko:['kanto','chubu'],spxn:['kanto'],spxk:['kanto'],gins:['kinki','chugoku'],ginw:['kinki'],ginz:['kinki','chugoku'],odos:['kanto','chubu'],saphir:['kanto','chubu'],sune:['kanto','chubu','kinki','chugoku'],sunk:['kanto','chubu','kinki','chugoku','shikoku'],yufuin:['kyushu'],nozomi:['kanto','chubu','kinki','chugoku','kyushu']};
 const TOK=['aichi','gifu','shiga','kyoto'],VIA={spxn:['gunma'],spxk:['gunma'],gins:['okayama'],saphir:['kanagawa'],sune:TOK,sunk:TOK,nozomi:[...TOK,'shizuoka','yamaguchi']}; // 只經過、沒有設車站的縣
-/* 嵌在路線圖空白處的位置：[寬, x, y] */
-const INS={hokuto:[98,256,150],nexs:[104,241,144],nexo:[104,238,144],yakumo:[104,4,136],odoriko:[98,226,151],odos:[98,195,151],saphir:[104,270,134],spxn:[104,4,110],spxk:[104,4,110],gins:[104,4,143],ginw:[102,2,2],ginz:[104,271,141],sune:[80,203,2],sunk:[74,2,2],yufuin:[78,176,2],nozomi:[80,2,2]};
 function japan(){
  const area=AREA[S.route],name=area.length>2?`${REG[area[0]][0]}—${REG[area.at(-1)][0]}`:area.map(k=>REG[k][0]).join('・')+'地方',near=new Set(area.flatMap(k=>[k,...REG[k].slice(1)])),on=new Set([...R().st.map(prefOf),...VIA[S.route]||[]]),now=prefOf(S.cur);
- const[w,x,y]=INS[S.route],W=Math.max(w,96),z=w/232;
- $('jp').innerHTML=`<g transform="translate(${x+(W-w)/2-62*z} ${y+4*z}) scale(${z})">`+Object.entries(JP).map(([k,d])=>`<path id="jp-${k}" d="${d}" class="${k===now?'now':on.has(k)?'on':near.has(k)?'near':''}"/>`).join('')+`</g><text class="an" x="${x+W/2}" y="${y+w*1.138+13}">${name}</text><text class="ap" x="${x+W/2}" y="${y+w*1.138+30}">目前在<tspan>${PREF[now]}</tspan></text>`;
+ const[w,x,y,side]=MP[S.route].jp,W=side?w:Math.max(w,92),z=w/232,tx=side?x+w+52:x+W/2,ty=y+(side?w*.57-3:w*1.138+13);
+ $('jp').innerHTML=`<g transform="translate(${x+(W-w)/2-62*z} ${y+4*z}) scale(${z})">`+Object.entries(JP).map(([k,d])=>`<path id="jp-${k}" d="${d}" class="${k===now?'now':on.has(k)?'on':near.has(k)?'near':''}"/>`).join('')+`</g><text class="an" x="${tx}" y="${ty}">${name}</text><text class="ap" x="${tx}" y="${ty+17}">目前在<tspan>${PREF[now]}</tspan></text>`;
  return`日本地圖標示路線位於${name}，經過${[...on].map(k=>PREF[k]).join('、')}，目前在${PREF[now]}`;
 }
 function map(){
  const o=order(),n=stopsAfter(S.cur)[0];
- $('mapS').setAttribute('viewBox',({nexs:'0 36 380 260',nexo:'0 36 380 260',sune:'0 0 380 250',sunk:'0 0 380 250',yufuin:'0 0 380 236',nozomi:'0 0 380 232'})[S.route]||'0 0 380 300');
- $('mapS').innerHTML=(SEAS[S.route]||SEAS[R().cls]).map(([x,y,t])=>`<text class="sea" x="${x}" y="${y}" text-anchor="middle">${t}</text>`).join('')
+ $('mapS').setAttribute('viewBox',`0 0 380 ${MP[S.route].h}`);
+ $('mapS').innerHTML=MP[S.route].sea.map(([x,y,t])=>`<text class="sea" x="${x}" y="${y}" text-anchor="middle">${t}</text>`).join('')
   +`<path d="M${o.map(i=>pt(i).slice(0,2).join(' ')).join('L')}"/><path id="mapD" class="done"/>`
   +o.map(i=>{const[x,y,s]=pt(i),[dx,dy,an]=LAB[s],off=S.pass.includes(i);return`<circle cx="${x}" cy="${y}" r="${off?3.5:6}"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}" class="${i===S.cur?'now':off?'off':''}">${ST[i][1]}</text>`}).join('')
   +'<g id="jp"></g><g id="tk"><circle r="9"/></g>';
@@ -1369,7 +1369,7 @@ function draw(){
  $('skip').disabled=edge;$('skip').textContent=edge?'起訖站必停':`${ST[S.cur][1]}改為${S.pass.includes(S.cur)?'停車':'通過'}`;
  $('all').disabled=!S.pass.length;
  $('sum').textContent=`${trainZ()}，${ST[first()][1]}開往${dest()}`;
- document.body.classList.toggle('rev',S.dir==='h');$('scene').setAttribute('preserveAspectRatio',S.dir==='h'?'xMinYMax slice':'xMaxYMax slice');
+ document.body.classList.toggle('rev',S.dir==='h');$('scene').setAttribute('preserveAspectRatio',S.dir==='h'?'xMinYMid slice':'xMaxYMid slice');
  let k=shown.kind;if(k==='dep'&&S.cur===last())k='arr';if(k==='arr'&&S.cur===first())k='dep';shown.kind=k;
  $('logH').textContent=`${shown.place==='car'?'車內':'月台'}${{dep:'發車',arr:'進站',urge:'催促'}[k]||EVT[k][0]}${EVT[k]?'':'廣播詞'}`;
  $('txt').innerHTML=script(k,shown.place,S.cur).map(l=>`<li><span lang="${tongue(l)}" class="${l.s?'sfx':''}">${words(l)}</span><span>${l.s?'':l.z}</span></li>`).join('');
