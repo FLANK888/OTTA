@@ -27,11 +27,11 @@
 | 檔案 | 用途 |
 |---|---|
 | `index.html` | 介面、廣播詞組合、旋律與音效（Web Audio 即時合成） |
-| `voice.js` | 預先合成的日文語音片段（自動產生） |
-| `voice-en.js` | 預先合成的英文語音片段（自動產生） |
-| `tools/make_voice_en.py` | 產生 `voice-en.js`；英文廣播詞與站名發音在這裡改 |
-| `tools/make_voice.py` | 產生 `voice.js`；要改日文廣播詞或站名時修改這裡再執行 |
+| `voice.js`、`voice-f.js` | 預先合成的日文語音片段，男聲與女聲（自動產生） |
+| `voice-en.js`、`voice-en-f.js` | 預先合成的英文語音片段，男聲與女聲（自動產生） |
+| `tools/make_voice_en.py` | 產生英文語音，參數 `m` 或 `f`；英文廣播詞與站名發音在這裡改 |
+| `tools/make_voice.py` | 產生日文語音，參數 `m` 或 `f`；要改日文廣播詞或站名時修改這裡，再把男女聲都重新產生 |
 
 旋律皆為原創，廣播詞為仿寫，並非實際錄音，與 JR 北海道、JR 東日本、JR 西日本無關。
-語音使用男聲 nitech_jp_atr503_m001（© 名古屋工業大學、東京工業大學，CC BY 3.0），並降低音高。
-英文語音使用男聲 cmu_us_rms（© Carnegie Mellon University），以 Flite 合成。
+語音使用男聲 nitech_jp_atr503_m001（© 名古屋工業大學、東京工業大學，CC BY 3.0），並降低音高；女聲為 Mei（© 名古屋工業大學、MMDAgent Project Team，CC BY 3.0）。頁面只載入選用的那一組。
+英文語音使用男聲 cmu_us_rms、女聲 cmu_us_slt（© Carnegie Mellon University），以 Flite 合成。

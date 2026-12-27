@@ -1,17 +1,20 @@
-"""產生 voice-en.js：用 Flite 的英文男聲 rms 預先合成英文廣播片段。
+"""產生 voice-en.js（男聲 rms）與 voice-en-f.js（女聲 slt）：用 Flite 預先合成英文廣播片段。
 
 需求：apt install flite，pip install numpy，以及 ffmpeg
-用法：python make_voice_en.py   （輸出到上一層的 voice-en.js）
+用法：python make_voice_en.py m|f   （輸出到上一層）
 """
 import base64
 import json
 import pathlib
 import re
 import subprocess
+import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
+
+VOICE, OUT, VAR = {"m": ("rms", "voice-en.js", "VOICE_EN"), "f": ("slt", "voice-en-f.js", "VOICE_EN_F")}[sys.argv[1]]
 
 # 站名與發音（CMU 音素）；順序要和 index.html 的 ST 一致
 ST = [
@@ -288,7 +291,7 @@ PATTERN = re.compile(r"\b(" + "|".join(sorted(map(re.escape, WORDS), key=len, re
 def synth(text, lex, tmp, k):
     wav = pathlib.Path(tmp, f"{k}.wav")
     spoken = PATTERN.sub(lambda m: ALIAS[m[1]], text).replace("JR", "J R")
-    said = subprocess.run(["flite", "-voice", "rms", "-add_lex", lex, "--setf", "duration_stretch=1.08", "-ps",
+    said = subprocess.run(["flite", "-voice", VOICE, "-add_lex", lex, "--setf", "duration_stretch=1.08", "-ps",
                            "-t", spoken + " ", "-o", str(wav)], check=True, capture_output=True, text=True).stdout
     said = " ".join(said.replace("pau", "").split())
     for w in PATTERN.findall(text):  # 確認站名、路線名真的照指定的音素發音
@@ -313,8 +316,8 @@ if __name__ == "__main__":
         audio = list(pool.map(lambda kv: synth(kv[1], str(lex), tmp, kv[0]), c.items()))
     rows = [f" {json.dumps('e_' + k)}:{json.dumps([t, base64.b64encode(a).decode()])}"
             for (k, t), a in zip(c.items(), audio)]
-    out = pathlib.Path(__file__).resolve().parent.parent / "voice-en.js"
+    out = pathlib.Path(__file__).resolve().parent.parent / OUT
     out.write_text("// 由 tools/make_voice_en.py 產生，請勿手動編輯。\n"
-                   "// 語音：Flite cmu_us_rms (c) Carnegie Mellon University\n"
-                   "window.VOICE_EN={\n" + ",\n".join(rows) + "\n};\n", encoding="utf-8")
+                   f"// 語音：Flite cmu_us_{VOICE} (c) Carnegie Mellon University\n"
+                   "window." + VAR + "={\n" + ",\n".join(rows) + "\n};\n", encoding="utf-8")
     print(len(c), "clips", out.stat().st_size, "bytes")

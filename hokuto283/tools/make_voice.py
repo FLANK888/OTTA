@@ -1,8 +1,8 @@
-"""產生 voice.js：用 Open JTalk 預先合成所有廣播語音片段。
+"""產生 voice.js（男聲）與 voice-f.js（女聲）：用 Open JTalk 預先合成所有廣播語音片段。
 
 需求：pip install pyopenjtalk numpy，以及 ffmpeg
-聲音：apt install hts-voice-nitech-jp-atr503-m001（成年男聲，CC BY 3.0）
-用法：python make_voice.py [聲音檔.htsvoice]   （輸出到上一層的 voice.js）
+聲音：apt install hts-voice-nitech-jp-atr503-m001（男聲，CC BY 3.0）；女聲 Mei 隨 pyopenjtalk 附帶
+用法：python make_voice.py m|f [聲音檔.htsvoice]   （輸出到上一層）
 """
 import base64
 import json
@@ -149,10 +149,19 @@ for i in range(1, 13):
     c[f"spacia_{i}"] = f"特急、スペーシアX{i}号、"
 
 
-VOICE = sys.argv[1] if len(sys.argv) > 1 else \
-    "/usr/share/hts-voice/nitech-jp-atr503-m001/nitech_jp_atr503_m001.htsvoice"
-HALF_TONE = -1.5  # 降低音高，讓聲音更像中年車掌
-SPEED = 0.95
+# 聲音檔、音高（半音）、語速、輸出檔、頁面變數、授權標示
+MEI = pathlib.Path(pyopenjtalk.__file__).parent / "htsvoice/mei_normal.htsvoice"
+VOICES = {
+    # 男聲降低音高，讓聲音更像中年車掌
+    "m": ("/usr/share/hts-voice/nitech-jp-atr503-m001/nitech_jp_atr503_m001.htsvoice", -1.5, 0.95, "voice.js", "VOICE",
+          "nitech_jp_atr503_m001 (c) 2003-2012 Nagoya Institute of Technology, 2003-2008 Tokyo Institute of Technology, CC BY 3.0"),
+    # 女聲原本偏高偏稚嫩，降低後較像車掌
+    "f": (str(MEI), -4.0, 0.95, "voice-f.js", "VOICE_F",
+          "Mei (c) 2009-2013 Nagoya Institute of Technology, MMDAgent Project Team, CC BY 3.0"),
+}
+VOICE, HALF_TONE, SPEED, OUT, VAR, CREDIT = VOICES[sys.argv[1]]
+if len(sys.argv) > 2:
+    VOICE = sys.argv[2]
 engine = pyopenjtalk.HTSEngine(VOICE.encode())
 engine.set_speed(SPEED)
 engine.add_half_tone(HALF_TONE)
@@ -185,8 +194,8 @@ with ThreadPoolExecutor(4) as pool:
     audio = list(pool.map(synth, c.values()))
 rows = [f" {json.dumps(k)}:{json.dumps([t, base64.b64encode(a).decode()], ensure_ascii=False)}"
         for (k, t), a in zip(c.items(), audio)]
-out = pathlib.Path(__file__).resolve().parent.parent / "voice.js"
+out = pathlib.Path(__file__).resolve().parent.parent / OUT
 out.write_text("// 由 tools/make_voice.py 產生，請勿手動編輯。\n"
-               "// 語音：nitech_jp_atr503_m001 (c) 2003-2012 Nagoya Institute of Technology, 2003-2008 Tokyo Institute of Technology, CC BY 3.0\n"
-               "window.VOICE={\n" + ",\n".join(rows) + "\n};\n", encoding="utf-8")
+               "// 語音：" + CREDIT + "\n"
+               "window." + VAR + "={\n" + ",\n".join(rows) + "\n};\n", encoding="utf-8")
 print(len(c), "clips", out.stat().st_size, "bytes")
