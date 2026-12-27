@@ -44,6 +44,9 @@ header p{margin:0}
 @media(max-width:800px){#more{grid-template-columns:repeat(2,minmax(0,1fr))}#more .pads{grid-template-columns:repeat(2,minmax(0,1fr))}.mg{grid-template-columns:auto minmax(0,1fr)}}@media(max-width:420px){.ro{flex-wrap:wrap}.ro input{flex:1 0 100%}#more details{padding-inline:10px}#more summary{font-size:15px}}
 #big{position:fixed;inset:0;z-index:9;background:#0b0d10;color:#fff;display:flex;flex-direction:column;gap:14px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}#big[hidden]{display:none}.bt{display:flex;gap:12px;align-items:center;justify-content:space-between}.bt span{color:#ffb43a;font-weight:700}#big button{background:#23272f;color:#fff;border-color:#4a5261;min-height:56px}.bt:last-child button{flex:1;font-size:20px}
 #big #bb{flex:1;border:0;border-radius:20px;background:light-dark(#0f3f9e,#0f3f9e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh}#big #bb.arr{background:#c01f3a}#big #bb.on{box-shadow:inset 0 0 0 10px #ffd76a}#bb b{font-size:clamp(44px,min(15vw,24vh),180px);line-height:1.1;font-weight:900;word-break:keep-all;overflow-wrap:anywhere}#bb strong{font-size:clamp(30px,min(9vw,13vh),96px);line-height:1.1}#bb span{font-size:clamp(16px,2.6vw,26px)}
+#sta{transform:translateX(1300px)}.sta #sta{transform:none;transition:transform 4.5s cubic-bezier(.12,.62,.3,1)}.left #sta{transform:translateX(-1300px);transition:transform 3.4s cubic-bezier(.55,0,.8,.55)}
+.sta #cons{transition:transform 5.5s cubic-bezier(.12,.62,.3,1)}.away #cons{transform:translateX(-1300px)}.snap #sta,.snap #cons{transition:none!important}
+.face{transform-box:fill-box;transform-origin:center}.rev .face{transform:scaleX(-1)}.t-night #sta,.gin:not(.t-day,.t-morning,.t-dusk) #sta{filter:brightness(.88)}.tun #sta{opacity:0}
 #cast{mix-blend-mode:multiply}.t-night:not(.gin) #train{filter:brightness(.78)}.t-night .sun,.t-morning .sun,.t-dusk .sun,.t-day .sun,.t-day .stars,.t-morning .stars,.t-dusk .stars{display:none}
 #rts{flex-wrap:wrap;margin-bottom:12px}#rts[hidden],#rts [hidden]{display:none}#rts button{flex:1 1 auto}
 .f.o{grid-template-columns:6.5em minmax(0,1fr) 6em}.f output{font-variant-numeric:tabular-nums;font-size:14px}
@@ -128,7 +131,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 .rev #flip{transform:translateX(1200px) scaleX(-1)}
 @keyframes mv{to{transform:translateX(-240px)}}@keyframes mv2{to{transform:translateX(-600px)}}
 @keyframes tilt{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-@media(prefers-reduced-motion:reduce){.run *,#fall1,#fall2{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#sta,#cons{transition:none!important}.run *,#fall1,#fall2{animation:none!important}}
 </style>
 </head>
 <body>
@@ -216,6 +219,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <div class="ck"><input type="checkbox" id="oLoc"><label for="oLoc" id="locL"></label></div>
   <div class="ck"><input type="checkbox" id="oTr"><label for="oTr">轉乘資訊</label></div>
   <div class="ck"><input type="checkbox" id="oTour"><label for="oTour">沿線風景導覽</label></div>
+  <div class="ck"><input type="checkbox" id="oSta"><label for="oSta">停靠時畫面顯示月台</label></div>
   <div class="ck"><input type="checkbox" id="oEvt"><label for="oEvt">全程播放時隨機出現突發狀況</label></div>
   <div class="ck"><input type="checkbox" id="oEnv"><label for="oEnv" id="envL"></label></div>
   <div class="ck"><input type="checkbox" id="oTun"><label for="oTun">全程播放時經過隧道</label></div>
@@ -314,7 +318,7 @@ const RT={
 /* 車種按鈕：[名稱, 路線…] */
 const CARS=[['283 系 北斗','hokuto'],['E259 系 成田特快','nexs','nexo'],['273 系 やくも','yakumo'],['E257 系 踊り子','odoriko','odos'],['E261 系 サフィール踊り子','saphir'],['N100 系 SPACIA X','spxn','spxk'],['WEST EXPRESS 銀河','gins','ginw','ginz'],['285 系 サンライズ','sune','sunk'],['キハ72 系 ゆふいんの森','yufuin'],['N700S のぞみ','nozomi']];
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲'],odoriko:['踊り子','特急踊子'],spacia:['スペーシア X','特急 SPACIA X'],ginga:['WEST EXPRESS 銀河','特急 WEST EXPRESS 銀河'],saphir:['サフィール踊り子','特急 SAPHIR 踊子'],sunizumo:['サンライズ出雲','寢台特急 SUNRISE 出雲'],sunseto:['サンライズ瀬戸','寢台特急 SUNRISE 瀨戶'],yufuin:['ゆふいんの森','特急由布院之森'],nozomi:['のぞみ','新幹線希望號']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',voice:'m',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,oLoc:true,oTour:true,oEvt:false,tod:'art',rate:100,pit:0,mdl:{len:300,lap:3,spd:80,sec:''},kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45,vR:60};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',voice:'m',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,oLoc:true,oTour:true,oSta:true,oEvt:false,tod:'art',rate:100,pit:0,mdl:{len:300,lap:3,spd:80,sec:''},kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45,vR:60};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
@@ -749,11 +753,11 @@ async function awake(on){
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!job||held)return;ac.resume().catch(()=>{});hush.play().catch(()=>{});awake(true)});
 /* 一次播放工作：從按下按鈕到全部播完，中途不放開 */
 async function session(f){
- audio();const id=++sess;held=false;awake(true);
+ audio();const id=++sess;held=false;live=true;awake(true);
  await f();
  if(id===sess)quiet();
 }
-function quiet(){sess++;held=false;hush?.pause();awake(false)}
+function quiet(){sess++;held=false;live=false;hush?.pause();awake(false);dockIdle()}
 
 /* 從 t 開始排定一行，回傳長度 */
 function put(l,o,t){
@@ -788,13 +792,15 @@ async function play(L,mode,run){
  if(run==='stand'){if(env())idling(me.nodes,bus.vE,t0,t-t0)}
  else if(run&&env())diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
  if(shown.place==='plat'&&['dep','arr','kato','auto'].includes(mode))backdrop(me.nodes,t0,t-t0,.5);
- document.body.classList.toggle('run',run===true);
+ const moving=run===true||mode==='kato'&&shown.place==='car';document.body.classList.toggle('run',moving);
+ const dk=docking(L,marks,t0,t,mode),view=shown.kind==='arr'&&shown.place==='plat';
  return new Promise(ok=>{
   me.done=ok;let at=-1;
   me.iv=setInterval(()=>{
    level();
-   const now=ac.currentTime;let k=marks.length-1;while(k>0&&marks[k]>now)k--;
-   if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];document.body.classList.toggle('tun',s==='tunnel');if(s==='dwell')document.body.classList.remove('run');else if(['leave','enter','tunnel','demo'].includes(s)||s==='wait'&&L[k].s[1][0])document.body.classList.add('run');else if(!run)document.body.classList.remove('run')}
+   const now=ac.currentTime;while(dk.length&&now>=dk[0][0])dock(...dk.shift().slice(1));
+   let k=marks.length-1;while(k>0&&marks[k]>now)k--;
+   if(k!==at){at=k;mark(k,L[k]);const s=L[k].s?.[0];document.body.classList.toggle('tun',s==='tunnel');if(s==='dwell'||s==='enter'&&(view||mode==='pad')||s==='door'&&shown.kind==='arr')document.body.classList.remove('run');else if(['leave','enter','tunnel','demo'].includes(s)||s==='wait'&&L[k].s[1][0])document.body.classList.add('run');else if(!moving)document.body.classList.remove('run')}
    const going=!!leg.start&&now>=leg.start;$('jump').disabled=!going;$('jump').textContent=shown.kind==='arr'?'立即發車':'直達下一站';
    if(going){const c=Math.max(0,Math.ceil(leg.to-now)),z=leg.pre+mmss(c)+leg.post;if($('ledZ').textContent!==z)$('ledZ').textContent=z;if(mode==='katowait')$('kb').children[1].textContent=$('bb').children[2].textContent=z+'，按一下立即播放'}
    if(mode==='katowait'&&L[0].s[1][0])spot(trail.at(-1).cur,S.cur,(now-leg.start)/(leg.to-leg.start));
@@ -1149,16 +1155,57 @@ function heaven(t){
  if(t==='night'&&R().cls!=='gin'){let z=5;const r=()=>(z=z*16807%2147483647)/2147483647;return`<g fill="#fff">${Array.from({length:80},()=>`<circle cx="${(r()*1200)|0}" cy="${(r()*130)|0}" r="${(.6+r()*1.2).toFixed(1)}"/>`).join('')}</g><path d="M1096 34a26 26 0 1 0 23 40a22 22 0 0 1-23-40z" fill="#ffe9a8"/>`}
  return t==='morning'||t==='dusk'?`<circle cx="1100" cy="${t==='dusk'?148:128}" r="32" fill="#fff3d0"/>`:t==='day'?'<circle cx="1112" cy="52" r="24" fill="#fff8dc"/>':'';
 }
+/* ---- 月台：停靠時出現在列車後方。city 都市、wood 地方小站、rail 新幹線（有月台柵欄） ---- */
+const CITY=new Set([0,13,14,15,16,17,21,22,23,24,25,26,27,28,29,30,43,54,55,56,64,65,66,67,68,69,70,71,82,97,98,101,108,110,111,112,113,114]);
+const man=(x,c,k=1,bag)=>`<g transform="translate(${x} 236) scale(${k})"><path d="M-9-34q0-13 9-13t9 13l2 18h-4l-1 16h-4l-2-16-2 16h-4l-1-16h-4z" fill="${c}"/><circle cy="-54" r="7.5" fill="#e8bd98"/><path d="M-8-55q0-9 8-9t8 9q-8-5-16 0z" fill="#3a2d2a"/>${bag?`<rect x="13" y="-16" width="13" height="16" rx="2" fill="${bag}"/><path d="M17-16v-9h5v9" stroke="#444" stroke-width="1.5" fill="none"/>`:''}</g>`;
+function staArt(){
+ const i=S.cur,kind=R().cls==='noz'?'rail':CITY.has(i)?'city':'wood',n=ST[i][0],wood=kind==='wood',all=n=>Array.from({length:n},(_,k)=>k);
+ const[roof,under,post,floor,face]={city:['#4d5866','#6d7988','#8d98a6','#c6cad1','#8f959e'],wood:['#6a4632','#8a6146','#7b543b','#bdb3a2','#8f8676'],rail:['#dfe5ec','#f3f6f9','#b7c1cd','#d3d8df','#9aa3ae']}[kind];
+ const size=Math.min(30,196/[...n].length);
+ return`<path d="M0 226H1200V240H0z" fill="${floor}"/><path d="M0 240H1200V262H0z" fill="${face}"/><path d="M0 234h1200" stroke="#f0c22e" stroke-width="4"/>
+${wood?`<path d="M0 196h1200M0 210h1200" stroke="#8a6a50" stroke-width="4"/>${all(41).map(k=>`<path d="M${k*30} 190v36" stroke="#8a6a50" stroke-width="3"/>`).join('')}`:`<path d="M0 150H1200V226H0z" fill="${kind==='rail'?'#e9eef4':'#a9b2bd'}" opacity=".55"/><path d="M0 150h1200" stroke="${post}" stroke-width="4"/>${all(9).map(k=>`<rect x="${k*150+20}" y="166" width="62" height="40" rx="3" fill="${['#3a78b5','#d98a3c','#4d9a6a','#b84a5c'][k%4]}" opacity=".75"/>`).join('')}`}
+${all(5).map(k=>`<path d="M${k*240+30} 40V228" stroke="${post}" stroke-width="${wood?11:13}"/>${wood?`<path d="M${k*240+30} 76l-34-34M${k*240+30} 76l34-34" stroke="${post}" stroke-width="6"/>`:''}`).join('')}
+<path d="M0 0H1200V30H0z" fill="${roof}"/><path d="M0 30H1200V42H0z" fill="${under}"/>${snowy()&&wood?`<path d="M0 0H1200V9${all(12).map(()=>'q-50 9-100 0').join('')}z" fill="#fff"/>`:''}
+${all(10).map(k=>`<rect class="tube" x="${k*120+26}" y="40" width="66" height="6" rx="3" fill="#fffbe6"/>`).join('')}
+<g><rect x="1064" y="164" width="34" height="62" rx="3" fill="${wood?'#c8453b':'#2f6fb3'}"/><rect x="1069" y="170" width="24" height="26" fill="#eaf4fb"/><path d="M1072 178h18M1072 188h18" stroke="#d9823a" stroke-width="5" stroke-dasharray="4 3"/><rect x="1070" y="207" width="22" height="9" fill="#1c232c"/></g>
+${man(1118,'#34506e',1,'#8c3b46')}${man(1150,'#b5606f',.94)}${man(1182,'#4a6a52',1.02)}${man(180,'#7a5a86',.96)}${man(330,'#3f5f7f',1.02,'#4a6a52')}${man(520,'#a86a3c',.98)}${man(690,'#4a5f8a',1)}${wood?'':man(730,'#8a4552',.95)+man(905,'#39424f',1.03,'#2f6fb3')+man(420,'#5a7a5a',.95)}
+<path d="M560 214h86M566 214v14M640 214v14M560 200h86" stroke="${wood?'#7b543b':'#4d5866'}" stroke-width="5"/>
+${kind==='rail'?`<path d="M0 200H1200" stroke="#8fa6c4" stroke-width="4"/>${all(20).map(k=>`<rect x="${k*60+3}" y="200" width="${k%4===3?26:54}" height="36" fill="#cfe0ee" opacity=".62"/>`).join('')}`:''}
+<g class="sign"><path d="M676 40v16M824 40v16" stroke="${post}" stroke-width="4"/><g class="face"><rect x="630" y="54" width="240" height="58" rx="4" fill="#fff" stroke="#59616e"/><rect x="630" y="98" width="240" height="8" fill="var(--blue)"/><rect x="736" y="98" width="28" height="8" fill="var(--green)"/><text x="750" y="${76+size*.36}" text-anchor="middle" font-size="${size.toFixed(1)}" font-weight="700" fill="#15181d" font-family="'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif">${n}</text></g></g>`;
+}
+/* 月台的位置：in 停靠中、out 已離開（或尚未到）、wait 月台上等車（列車還沒來）。snap 為 true 時不播動畫 */
+let at_='',live=false;
+function dock(to,snap){
+ if(!S.oSta)to='out',snap=true;
+ if(to===at_)return;
+ const c=document.body.classList,set=(...on)=>{for(const k of['sta','left','away'])c.toggle(k,on.includes(k))},jump=(...on)=>{c.add('snap');set(...on);void $('scene').getBoundingClientRect();getComputedStyle($('sta')).transform;c.remove('snap')};
+ if(to==='wait')jump('sta','away');
+ else if(to==='in'){if(snap)jump('sta');else{if(at_!=='wait')jump();set('sta')}}
+ else if(snap||at_==='wait')jump();else set('left');
+ at_=to;
+}
+const dockIdle=()=>dock(S.kato&&S.kp==='arr'?'out':'in',true); // KATO 模式準備播進站時，列車還在路上
+/* 播放一組廣播時，月台進出的時刻：[時間, 狀態, 是否略過動畫] */
+function docking(L,marks,t0,t,mode){
+ const at=n=>{const i=L.findIndex(l=>l.s?.[0]===n);return i<0?0:marks[i]},k=shown.kind,plat=shown.place==='plat',s=L[0].s?.[0];
+ if(mode==='pad')return s==='enter'?[[t0,'wait',true],[t0+1,'in']]:['leave','demo','tunnel'].includes(s)?[[t0,'out']]:[];
+ if(mode==='katowait')return[[t0,L[0].s[1][0]?'out':'in']];
+ if(EVT[k])return[[t0,'out']];
+ if(k==='dep')return plat?[[t0,'in',true],[at('leave')||t-2.6,'out']]:[[t0,'out']];
+ if(k==='arr'){const d=at('door')||t;return plat?[[t0,'wait',true],[at('enter')||Math.max(t0+.3,d-5),'in']]:[[t0,'out',at_==='in'],[Math.max(t0+.3,d-4.5),'in']]}
+ return[[t0,'in',true]];
+}
+function platformScene(){const e=$('sta'),k=[S.cur,S.route,snowy()].join();if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=staArt()}}
 function scene(){
  const t=tod(),key=R().cls+sea()+!!R().mild+t;if(art===key)return;art=key;const q=sea();
- let html=(ARTS[R().cls]||hokutoArt)().replace('<g id="train">',WALL+'<g id="train">').replace('<g id="poles">',trees(q)+'<g id="poles">'),over='';
+ let lamp='',html=(ARTS[R().cls]||hokutoArt)().replace('<g id="train">','<g id="sta"></g>'+WALL+'<g id="cons"><g id="train">').replace('<g id="poles">',trees(q)+'<g id="poles">'),over='';
  if(t){
   html=html.replace(/(<linearGradient id="sky"[^>]*>).*?(<\/linearGradient>)/,(_,a,z)=>a+SKY[t].map((c,i)=>`<stop offset="${i/2}" stop-color="${c}"/>`).join('')+z).replace(/(<g id="flip"><rect[^>]*\/>)/,(_,a)=>a+heaven(t));
   const cast=CAST[t]&&!(t==='night'&&R().cls==='gin')?`<rect id="cast" width="1200" height="310" fill="${CAST[t]}"/>`:'';
-  if(t==='night')html=html.replace('<g id="tn">',cast+'<g id="tn">').replace(/(rx="4" fill=")#(16202f|1c2738|4a5c50)"/g,'$1#ffe39a"').replace(/fill="#3f5563"/g,'fill="#ffe39a"'); // 夜晚：風景壓暗，車窗亮燈
-  over=(t==='night'?'':cast)+(t==='night'?'<path d="M1030 226l170-34v84z" fill="#fff3c4" opacity=".28"/>':'');
+  if(t==='night')html=html.replace('<g id="sta">',cast+'<g id="sta">').replace(/(rx="4" fill=")#(16202f|1c2738|4a5c50)"/g,'$1#ffe39a"').replace(/fill="#3f5563"/g,'fill="#ffe39a"'); // 夜晚：風景壓暗，車窗亮燈
+  over=t==='night'?'':cast;if(t==='night')lamp='<path d="M1030 226l170-34v84z" fill="#fff3c4" opacity=".28"/>';
  }
- $('scene').innerHTML=html.slice(0,html.lastIndexOf('</g>'))+over+falling(q)+'</g>';$('scene').setAttribute('aria-label',R().alt)}
+ $('scene').innerHTML=html.slice(0,html.lastIndexOf('</g>'))+lamp+'</g>'+over+falling(q)+'</g>';$('scene').setAttribute('aria-label',R().alt)}
 
 /* ---- KATO 模式：一顆按鈕輪流播發車、進站，播完自動前進；kp 是下一個要播的廣播 ---- */
 let trail=[];
@@ -1318,7 +1365,7 @@ function draw(){
  document.body.classList.toggle('mild',!!rt.mild);$('num').innerHTML=nums.map(n=>`<option value="${n}">${rt.nonum?'沒有車次':n+' 號'}</option>`).join('');$('num').disabled=!!rt.nonum;
  for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','season','tod','rate','pit','vV','vM','vE','vR'])$(k).value=S[k];$('rateT').textContent=`${S.rate}%`;$('pitT').textContent=+S.pit?`${S.pit>0?'高':'低'} ${Math.abs(S.pit)} 個半音`:'原音';
  $('tod').options[1].text=`自動（現在：${TOD[nowTod()]}）`;for(const k in TOD)document.body.classList.toggle('t-'+k,k===tod());
- for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc','oTour','oEvt','loop','wake','kauto'])$(k).checked=S[k];
+ for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc','oTour','oSta','oEvt','loop','wake','kauto'])$(k).checked=S[k];
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
  $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
  const c=$('line').querySelector('.cur'),l=$('line');l.scrollLeft=c.offsetLeft-l.offsetLeft-l.clientWidth/2+38;
@@ -1330,7 +1377,7 @@ function draw(){
  let k=shown.kind;if(k==='dep'&&S.cur===last())k='arr';if(k==='arr'&&S.cur===first())k='dep';shown.kind=k;
  $('logH').textContent=`${shown.place==='car'?'車內':'月台'}${{dep:'發車',arr:'進站',urge:'催促'}[k]||EVT[k][0]}${EVT[k]?'':'廣播詞'}`;
  $('txt').innerHTML=script(k,shown.place,S.cur).map(l=>`<li><span lang="${tongue(l)}" class="${l.s?'sfx':''}">${words(l)}</span><span>${l.s?'':l.z}</span></li>`).join('');
- map();if(!job)idle();ui();
+ platformScene();if(!live)dockIdle();map();if(!job)idle();ui();
 }
 /* 變更設定時停止目前播放，讓畫面與聲音一致 */
 function set(k,v){stop();quiet();S[k]=v;if(k==='voice'){buf={};fetchVoice()}shown.place=S.place;draw()}
@@ -1371,7 +1418,7 @@ $('skip').onclick=()=>set('pass',S.pass.includes(S.cur)?S.pass.filter(k=>k!==S.c
 $('all').onclick=()=>set('pass',[]);
 document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(S[k]===b.dataset.v)return;const f=S.cur===first();set(k,b.dataset.v);if(k==='dir'&&f)set('cur',first())});
 for(const k of['svc','num','plat','exit','mel','bell'])$(k).onchange=e=>set(k,k==='svc'||k==='exit'?e.target.value:+e.target.value);
-for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc','oTour','oEvt'])$(k).onchange=e=>set(k,e.target.checked);
+for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc','oTour','oSta','oEvt'])$(k).onchange=e=>set(k,e.target.checked);
 for(const k of['vV','vM','vE','vR'])$(k).oninput=e=>{S[k]=+e.target.value;vols();save()};
 
 /* ---- 臨時廣播 ---- */
