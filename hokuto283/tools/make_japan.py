@@ -2,7 +2,7 @@
 
 用法：npm pack @svg-maps/japan 後解開，python make_japan.py package/index.js
 輸出 JSON（印到標準輸出），貼到 index.html 的 JP。
-來源：MapSVG（mapsvg.com/maps/japan），CC BY 4.0；這裡把座標取整、去除小島。
+來源：MapSVG（mapsvg.com/maps/japan），CC BY 4.0；這裡把座標取整、去除小島，並省略沖繩。
 """
 import json
 import re
@@ -47,6 +47,8 @@ def simplify(ring):
 src = open(sys.argv[1], encoding="utf-8").read()
 res = {}
 for pid, path in re.findall(r'"id":"([^"]+)","path":"([^"]+)"', src):
+    if pid == "okinawa":
+        continue
     d = ""
     for r in filter(None, map(simplify, rings(path))):
         d += f"M{r[0][0]} {r[0][1]}l" + " ".join(f"{b[0]-a[0]} {b[1]-a[1]}" for a, b in zip(r, r[1:])).replace(" -", "-") + "z"
