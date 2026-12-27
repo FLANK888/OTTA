@@ -881,16 +881,44 @@ const G2=(id,...c)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${c.
 const rr=(x,y,w,h,r)=>`M${n1(x+r)} ${n1(y)}h${n1(w-2*r)}q${r} 0 ${r} ${r}v${n1(h-2*r)}q0 ${r}-${r} ${r}h-${n1(w-2*r)}q-${r} 0-${r}-${r}v-${n1(h-2*r)}q0-${r} ${r}-${r}z`;
 const fillBox=(x,y,w,h,c)=>`<path d="M${x} ${y}h${w}v${h}h-${w}z" fill="${c}"/>`;
 const winRow=(x,n,step,y,w,h)=>Array.from({length:n},(_,i)=>[x+i*step,y,w,h]);
-/* 車窗：窗框、玻璃、座椅、乘客與倒影；lit 決定第幾扇亮燈 */
-function panes(L,{r=4,fr='#0a0e15',lit=()=>false,seats=true,seed=9,path}={}){
- const d=path||(p=>rr(...p,r)),z=RND(seed),on=L.filter((_,i)=>lit(i)),off=L.filter((_,i)=>!lit(i));
- const seat=([x,y,w,h])=>[.1,.56].map(k=>`M${n1(x+w*k)} ${n1(y+h)}v-${n1(h*.42)}q0-3 3-3h${n1(w*.2)}q3 0 3 3v${n1(h*.42)}z`).join(''),cover=([x,y,w,h])=>[.1,.56].map(k=>`M${n1(x+w*k)} ${n1(y+h*.58)}q0-3 3-3h${n1(w*.2)}q3 0 3 3v2.500h-${n1(w*.2+6)}z`).join('');
- const who=l=>l.filter(()=>z()<.42).map(([x,y,w,h])=>{const a=x+w*(z()<.5?.26:.72);return dot(a,y+h*.42,h*.15)+`M${n1(a-h*.24)} ${n1(y+h)}q0-${n1(h*.42)} ${n1(h*.24)}-${n1(h*.42)}t${n1(h*.24)} ${n1(h*.42)}z`}).join('');
- const part=(l,g,s,c,p)=>l.length?`<path d="${l.map(d).join('')}" fill="url(#${g})"/>${seats?`<path d="${l.map(seat).join('')}" fill="${s}" opacity=".62"/><path d="${l.map(cover).join('')}" fill="${c}" opacity=".6"/><path d="${who(l)}" fill="${p}" opacity=".8"/>`:''}`:'';
- return`<path d="${L.map(([x,y,w,h])=>rr(x-1.800,y-1.800,w+3.600,h+3.600,Math.min(r+1.500,(h+3)/2))).join('')}" fill="${fr}"/>${part(off,'gl','#5b7391','#c9d6e4','#0d141d')}${part(on,'gw','#a8713a','#fff6da','#6a4526')}<path d="${L.map(([x,y,w,h])=>`M${n1(x+w*.12)} ${y+h}L${n1(x+w*.12+h*.42)} ${y}h${n1(w*.17)}L${n1(x+w*.29)} ${y+h}zM${n1(x+w*.37)} ${y+h}L${n1(x+w*.37+h*.42)} ${y}h${n1(w*.06)}L${n1(x+w*.43)} ${y+h}z`).join('')}" fill="#e6f2ff" opacity=".2"/><path d="${L.map(([x,y,w,h])=>`M${n1(x+r)} ${n1(y+h+1.200)}h${n1(w-2*r)}`).join('')}" stroke="#fff" stroke-width=".800" opacity=".35"/>`;
+/* 車內：燈光、行李架、座椅與乘客。乘客依顏色合併成少數幾條路徑，每次畫面相同 */
+const WEAR=['#c8503f','#3f6fa8','#e0a53a','#4f8a62','#7a5a9a','#e9e4da','#33415a','#c77f93'],HAIR=['#2a211e','#4a3226','#1c2230','#8a5b38','#b9b4ae'],SKIN=['#f3c9a5','#e9b88f','#d9a27a'];
+const GW=()=>tod()==='night'?G2('gw',[0,'#fffbea'],[.3,'#ffeab4'],[1,'#f9c168']):G2('gw',[0,'#fffdf4'],[.3,'#fbeccb'],[1,'#e2c08a']);
+const crowd=z=>{const B=[{},{},{}],put=(l,c,d)=>B[l][c]=(B[l][c]||'')+d,pick=a=>a[Math.floor(z()*a.length)];
+ return{add(a,y,b,k,o={}){ // a 頭的中心 x、y 頭的中心、b 窗底、k 頭的半徑
+  const wear=pick(WEAR),hair=pick(HAIR),skin=pick(SKIN),t=z(),w=o.w||k*1.500,s=y+k*1.150;
+  if(t<.34)put(0,hair,`M${n1(a-k*1.050)} ${n1(y-k*.2)}h${n1(k*1.300)}v${n1(k*2)}h-${n1(k*1.500)}z`); // 長髮
+  put(0,skin,`M${n1(a-k*.4)} ${n1(y+k*.6)}h${n1(k*.8)}v${n1(k)}h-${n1(k*.8)}z`);
+  put(1,wear,`M${n1(a-w)} ${n1(b)}V${n1(s+k*.900)}q0-${n1(k*.8)} ${n1(w*.6)}-${n1(k*.8)}h${n1(w*.8)}q${n1(w*.6)} 0 ${n1(w*.6)} ${n1(k*.8)}V${n1(b)}z`);
+  put(1,skin,dot(n1(a),n1(y),n1(k)));
+  put(2,hair,t>.34&&t<.46?`M${n1(a-k*1.150)} ${n1(y-k*.3)}q0-${n1(k)} ${n1(k*1.150)}-${n1(k)}t${n1(k*1.150)} ${n1(k)}h${n1(k*.5)}v${n1(k*.3)}h-${n1(k*2.800)}z`:`M${n1(a-k*1.050)} ${n1(y+k*.45)}Q${n1(a-k*1.250)} ${n1(y-k*1.200)} ${n1(a+k*.1)} ${n1(y-k*1.150)}Q${n1(a+k)} ${n1(y-k*1.050)} ${n1(a+k*.950)} ${n1(y-k*.25)}Q${n1(a)} ${n1(y-k*.2)} ${n1(a-k*.45)} ${n1(y+k*.45)}z`);
+  if(k>3)put(2,'#2a211e',dot(n1(a+k*.55),n1(y+k*.15),n1(k*.13)));
+  if(o.strap){const q=a+w*.950;put(1,mix(wear,'#000000',.16),`M${n1(q-k*.35)} ${n1(s+k)}L${n1(q-k*.15)} ${n1(o.strap+4)}h${n1(k*.55)}L${n1(q+k*.5)} ${n1(s+k)}z`);put(2,skin,dot(n1(q+k*.12),n1(o.strap+4),n1(k*.36)))}
+  else if(t>.6&&b-s>k*1.600){const h=n1(s+k*.7);put(2,t>.8?'#fffaf0':'#1c2430',t>.8?`M${n1(a+w*.45)} ${h}l${n1(k*.9)}-${n1(k*.3)}v${n1(k*1.100)}l-${n1(k*.9)} ${n1(k*.3)}z`:`M${n1(a+w*.6)} ${h}h${n1(k*.55)}v${n1(k)}h-${n1(k*.55)}z`);put(2,skin,dot(n1(a+w*.6),n1(+h+k),n1(k*.34)))} // 看書或滑手機
+ },out:()=>B.map(l=>Object.entries(l).map(([c,d])=>`<path d="${d}" fill="${c}"/>`).join('')).join('')}};
+/* 車窗：窗框、車內燈光、座椅、乘客與倒影；cur 決定第幾扇拉上窗簾，stand 為路面電車的吊環與站客 */
+function panes(L,{r=4,fr='#0a0e15',seats=true,stand,seed=9,path,cur=()=>false}={}){
+ const d=path||(p=>rr(...p,r)),z=RND(seed),night=tod()==='night',P=crowd(z),Q=crowd(z),A=L.filter((_,i)=>!cur(i)),C=L.filter((_,i)=>cur(i));
+ const J=(l,f)=>l.map(f).join(''),lamp=([x,y,w,h])=>path?`M${n1(x+w*.22)} ${n1(y+2)}h${n1(w*.56)}v1.800h-${n1(w*.56)}z`:`M${n1(x+3)} ${n1(y+1.600)}h${n1(w-6)}v${n1(Math.min(2.200,h*.12))}h-${n1(w-6)}z`;
+ const at=stand?w=>w>30?[.1,.56]:[.2]:()=>[.1,.56],bw=w=>w>30?.24:.4;
+ let seat='',cover='',ring='';
+ for(const[x,y,w,h]of A){
+  if(h<12)continue; // 高窗只有燈光
+  if(!seats){if(z()<.72)P.add(x+w*(.4+z()*.2),y+h*.44,y+h,h*(path?.17:.2));continue}
+  const up=stand&&w>30&&z()<.6;
+  for(const k of at(w)){const a=x+w*k,q=w*bw(w);seat+=`M${n1(a)} ${n1(y+h)}v-${n1(h*.5)}q0-2.500 2.500-2.500h${n1(q-5)}q2.500 0 2.500 2.500v${n1(h*.5)}z`;cover+=`M${n1(a)} ${n1(y+h*.6)}v-${n1(h*.1)}q0-2.500 2.500-2.500h${n1(q-5)}q2.500 0 2.500 2.500v${n1(h*.1)}z`;
+   if(!(up&&k>.5)&&z()<(stand?.7:.72))P.add(a+q*.72,y+h*.47,y+h,h*(stand?.13:.155))}
+  if(stand){const t=y+h*.13;ring+=`M${x+1} ${n1(t)}h${w-2}`+seq(Math.floor(w/11),i=>`M${n1(x+6+i*11)} ${n1(t)}v3l-1.800 3.400h3.600l-1.800-3.400`);if(up)Q.add(x+w*(.66+z()*.06),y+h*.34,y+h,h*.135,{strap:t+3})}
+ }
+ return(night?`<path d="${J(L,([x,y,w,h])=>rr(x-6,y-6,w+12,h+12,9))}" fill="#ffd48a" opacity=".13"/><path d="${J(L,([x,y,w,h])=>rr(x-3.800,y-3.800,w+7.600,h+7.600,7))}" fill="#ffd48a" opacity=".16"/>`:'')
+ +`<path d="${J(L,([x,y,w,h])=>rr(x-1.800,y-1.800,w+3.600,h+3.600,Math.min(r+1.500,(h+3)/2)))}" fill="${fr}"/><path d="${J(L,d)}" fill="url(#gw)"/>`
+ +`<path d="${J(A.filter(p=>p[3]>=17&&!path),([x,y,w,h])=>`M${x} ${n1(y+h*.26)}h${w}`)}" stroke="#a8713a" stroke-width="1" opacity=".45"/><path d="${seat}" fill="#48689a"/><path d="${cover}" fill="#f4f1e8"/>${P.out()}${Q.out()}${ring?`<path d="${ring}" fill="none" stroke="#6b5a48" stroke-width=".900"/>`:''}`
+ +(C.length?`<path d="${J(C,d)}" fill="#e6c892"/><path d="${J(C,([x,y,w,h])=>seq(Math.floor(w/4)-1,i=>`M${n1(x+4+i*4)} ${y+1}v${h-2}`))}" stroke="#b98d50" stroke-width="1" opacity=".6"/>`:'')
+ +`<path d="${J(L,lamp)}" fill="#fff"/>`
+ +`<path d="${J(L,([x,y,w,h])=>`M${n1(x+w*.12)} ${y+h}L${n1(x+w*.12+h*.42)} ${y}h${n1(w*.17)}L${n1(x+w*.29)} ${y+h}z`)}" fill="#fff" opacity="${night?.08:.2}"/><path d="${J(L,([x,y,w,h])=>`M${n1(x+r)} ${n1(y+h+1.200)}h${n1(w-2*r)}`)}" stroke="#fff" stroke-width=".800" opacity=".35"/>`;
 }
 /* 車門：門框、門板、窗、把手與踏板 */
-const gate=(x,c,{y=162,b=242,w=32,lit,edge}={})=>{if(tod()==='night'){c=mix(c,'#0b1236',.34);edge=edge&&mix(edge,'#0b1236',.34)}const k=mix(c,'#080b12',.42),hi=mix(c,'#ffffff',.32);return`<path d="${rr(x-2.200,y-2.200,w+4.400,b-y+3,4)}" fill="${edge||k}"/><path d="${rr(x,y,w,b-y,3)}" fill="${c}"/><path d="M${x+1} ${y+3}h1.600v${b-y-6}h-1.600z" fill="${hi}" opacity=".8"/><path d="M${x+w-3.500} ${y+2}h2.500v${b-y-4}h-2.500z" fill="${k}" opacity=".4"/><path d="${rr(x+w/2-8.500,y+10.500,17,33,4)}" fill="${k}"/><path d="${rr(x+w/2-7,y+12,14,30,3)}" fill="url(#${lit?'gw':'gl'})"/><path d="M${x+w/2-5} ${y+38}l7-24h4l-7 24z" fill="#fff" opacity=".25"/><path d="M${x+5} ${y+52}h3v9h-3z" fill="${k}"/><path d="M${x+5.500} ${y+53}h1v7h-1z" fill="#e8edf3"/><path d="M${x+2} ${b-9}h${w-4}v1.200h-${w-4}z" fill="${k}" opacity=".6"/><path d="M${x-1} ${b+.5}h${w+2}v2.600h-${w+2}z" fill="#c9ced6"/><path d="M${x-1} ${b+.5}h${w+2}v1h-${w+2}z" fill="#f2c230"/><path d="${dot(x+w/2,y-5.500,1.500)}" fill="#e2492f"/>`};
+const gate=(x,c,{y=162,b=242,w=32,edge}={})=>{const P=crowd(RND(Math.abs(Math.round(x))*7919+12345));if(Math.abs(Math.round(x))%3===1)P.add(x+w/2,y+24,y+42,4,{w:5.500});if(tod()==='night'){c=mix(c,'#0b1236',.34);edge=edge&&mix(edge,'#0b1236',.34)}const k=mix(c,'#080b12',.42),hi=mix(c,'#ffffff',.32);return`<path d="${rr(x-2.200,y-2.200,w+4.400,b-y+3,4)}" fill="${edge||k}"/><path d="${rr(x,y,w,b-y,3)}" fill="${c}"/><path d="M${x+1} ${y+3}h1.600v${b-y-6}h-1.600z" fill="${hi}" opacity=".8"/><path d="M${x+w-3.500} ${y+2}h2.500v${b-y-4}h-2.500z" fill="${k}" opacity=".4"/><path d="${rr(x+w/2-8.500,y+10.500,17,33,4)}" fill="${k}"/><path d="${rr(x+w/2-7,y+12,14,30,3)}" fill="url(#gw)"/>${P.out()}<path d="M${x+w/2-4} ${y+13.500}h8v1.600h-8z" fill="#fff"/><path d="M${x+w/2-5} ${y+38}l7-24h4l-7 24z" fill="#fff" opacity=".25"/><path d="M${x+5} ${y+52}h3v9h-3z" fill="${k}"/><path d="M${x+5.500} ${y+53}h1v7h-1z" fill="#e8edf3"/><path d="M${x+2} ${b-9}h${w-4}v1.200h-${w-4}z" fill="${k}" opacity=".6"/><path d="M${x-1} ${b+.5}h${w+2}v2.600h-${w+2}z" fill="#c9ced6"/><path d="M${x-1} ${b+.5}h${w+2}v1h-${w+2}z" fill="#f2c230"/><path d="${dot(x+w/2,y-5.500,1.500)}" fill="#e2492f"/>`};
 /* 轉向架 */
 const truck=x=>`<path d="M${x-8} 247h30q3 0 4 3h28q1-3 4-3h30v7h-20l-5 5H${x+17}l-5-5h-20z" fill="#2a313c"/><path d="M${x-8} 247h30q3 0 4 3h28q1-3 4-3h30v1.500h-30q-2 0-3 3H${x+25}q-1-3-3-3h-30z" fill="#6c7786"/>${[14,66].map(d=>{const c=x+d;return`<path d="${dot(c,260,13)}" fill="#1d232c"/><circle cx="${c}" cy="260" r="11.800" fill="none" stroke="#b9c3cf" stroke-width="1.700"/><path d="${dot(c,260,9.600)}" fill="#4b5563"/><path d="M${c-8.500} 256.500a9.200 9.200 0 0 1 14-5l-2.200 3a6 6 0 0 0-8.400 3.200z" fill="#8a95a4"/><path d="${dot(c,260,5)}" fill="#8d98a8"/><path d="${seq(6,i=>dot(c+Math.cos(i*1.047)*7.200,260+Math.sin(i*1.047)*7.200,.8))}" fill="#222933"/><path d="M${c-5.500} 249h11v7l-2.500 3h-6l-2.500-3z" fill="#3a4350"/><path d="M${c-5.500} 249h11v1.400h-11z" fill="#8d98a8"/><path d="${dot(c,259.500,2.300)}" fill="#e3e8ee"/>`}).join('')}<path d="M${x+33} 249l12 2-12 2.500 12 2.500-12 2.500 12 2" stroke="#c4ccd6" stroke-width="1.700" fill="none"/><path d="M${x+22} 262l8-9M${x+58} 262l-8-9" stroke="#7b8694" stroke-width="2"/>`;
 /* 車底設備箱 */
@@ -904,12 +932,12 @@ const screen=(d,shard,wipe='')=>`<path d="${d}" fill="url(#ws)" stroke="#06080c"
 const beam=(d,x,y,r=15)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#hl)"/><path d="${d}" fill="#fffdf0" stroke="#39424f" stroke-width="1.400" stroke-linejoin="round"/>`;
 /* 組合成兩節車廂 */
 function rake(o){
- const y=o.y||148,b=o.b||250,night=tod()==='night',dim=night?'<g style="filter:brightness(.6)">':'',lit=night?i=>i%5!==3:o.lit,seed=o.seed||7;
+ const y=o.y||148,b=o.b||250,night=tod()==='night',dim=night?'<g style="filter:brightness(.6)">':'',seed=o.seed||7;
  const B1=`M-190 ${y+14}q0-14 14-14H336q14 0 14 14V${b}H-190z`,B2=`M362 ${y+14}q0-14 14-14${o.nose}H362z`;
  const shade=(c,d,lead)=>`<g clip-path="url(#${c})"><path d="M-200 ${y}H1100V${y+26}H-200z" fill="url(#sh)"/><path d="M-200 206H1100V${b+4}H-200z" fill="url(#lo)"/>${lead?'<path d="M850 100H1090V262H850z" fill="url(#hs)"/>':''}<path d="${d}" fill="none" stroke="#fff" stroke-width="3.400" opacity=".42"/><path d="M-200 ${b-2.500}H1100V${b+4}H-200z" fill="#05070b" opacity=".38"/></g>${night?`<path d="${d}" fill="#0b1236" opacity=".34"/>`:''}`;
  const end=x=>`<path d="M${x} ${y+16}V${b-2}" stroke="#05070b" stroke-width="1" opacity=".4"/><path d="M${x+1.200} ${y+16}V${b-2}" stroke="#fff" stroke-width=".800" opacity=".4"/>`;
- const W=(L,k={})=>panes(L,{lit,seed,...o.win,...k});
- return`<defs>${o.defs||''}${G2('gl',[0,'#4d6a88'],[.4,'#22313f'],[1,'#31455a'])}${G2('gw',[0,'#fff3cc'],[1,'#ffcd78'])}${G2('ws',[0,'#7fa2c2'],[.34,'#2c3e50'],[1,'#0d131b'])}${G2('sh',[0,'#05070b',.2],[.3,'#ffffff',.34],[.52,'#ffffff',.05],[1,'#ffffff',0])}${G2('lo',[0,'#05070b',0],[1,'#05070b',.3])}<linearGradient id="hs"><stop offset=".45" stop-color="#05070b" stop-opacity="0"/><stop offset=".8" stop-color="#05070b" stop-opacity=".26"/></linearGradient><radialGradient id="hl"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#fff3b8" stop-opacity=".4"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient><clipPath id="c1"><path d="${B1}"/></clipPath><clipPath id="c2"><path d="${B2}"/></clipPath></defs>
+ const W=(L,k={})=>panes(L,{seed,...o.win,...k});
+ return`<defs>${o.defs||''}${GW()}${G2('ws',[0,'#7fa2c2'],[.34,'#2c3e50'],[1,'#0d131b'])}${G2('sh',[0,'#05070b',.2],[.3,'#ffffff',.34],[.52,'#ffffff',.05],[1,'#ffffff',0])}${G2('lo',[0,'#05070b',0],[1,'#05070b',.3])}<linearGradient id="hs"><stop offset=".45" stop-color="#05070b" stop-opacity="0"/><stop offset=".8" stop-color="#05070b" stop-opacity=".26"/></linearGradient><radialGradient id="hl"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#fff3b8" stop-opacity=".4"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient><clipPath id="c1"><path d="${B1}"/></clipPath><clipPath id="c2"><path d="${B2}"/></clipPath></defs>
 <g id="train">${dim}${o.roof||''}${o.b?'':gear(-70,236,o.gear||'#3a4350',seed)+gear(480,o.gx||790,o.gear||'#3a4350',seed+4)}${truck(-160)}${truck(240)}${truck(392)}${truck(o.tx||812)}
 <path d="M348 ${y+12}h16v${b-y-16}h-16z" fill="#12161d"/><path d="${seq(5,i=>`M${350.5+i*2.8} ${y+13}v${b-y-18}`)}" stroke="#4d5663" stroke-width="1"/><path d="M346 252h20v5h-20z" fill="#2a313c"/><path d="M346 247q10 9 20 0" stroke="#0d1117" stroke-width="2" fill="none"/>
 <path d="${o.plow||'M926 250H1012Q1006 268 992 271H944z'}" fill="#262d37"/><path d="${o.plow?'':'M936 254H1008M942 260H1003'}" stroke="#5c6675" stroke-width="1.200"/>${dim?'</g>':''}
@@ -927,8 +955,8 @@ const hokutoArt=()=>rake({y:150,seed:5,defs:G2('p1',[0,'#f3f6f9'],[.55,'#cbd3dc'
  roof:cooler(-120,150,96,'#8b95a3')+cooler(30,150,80,'#7f8997')+stack(150,150)+cooler(236,150,70,'#8b95a3')+cooler(420,150,96,'#8b95a3')+stack(560,150)+cooler(640,150,86,'#7f8997')+'<path d="M925 121v-7h3v7zM944 120q6-6 12 0z" fill="#39424f"/>',
  paint:(x,e)=>bands([140,130,'url(#p1)'],[140,21,'#7d8896'],[168,41,'#1c2532'])(x,e)+lines(x,e,[[212.5,1,'#7f8b9a',.8],[213.700,1,'#fff',.8],[218.500,1,'#7f8b9a',.8],[219.700,1,'#fff',.8],[224.500,1,'#7f8b9a',.8],[225.700,1,'#fff',.8],[230.500,1,'#7f8b9a',.8],[231.700,1,'#fff',.8]])+fillBox(x,238,e-x,14,'#5a6473')+[-161,281,379].map(d=>fillBox(d,152,54,100,'#1a55bd')+fillBox(d,152,2.500,100,'#9bd13c')).join(''),
  face:'<path d="M862 100H1090V260H862z" fill="url(#p2)"/><path d="M846 100h16v160h-16z" fill="#a5da45"/><path d="M905 116H966Q990 121 1004 144H872Q882 122 905 116z" fill="#5f9bf5" opacity=".75"/><path d="M862 226H1090v6.500H862z" fill="#a5da45"/><path d="M862 236H1090v20H862z" fill="#0a2a68"/><path d="M1008 168q22 20 32 58" stroke="#8db9ff" stroke-width="2" fill="none" opacity=".5"/>',
- back:(W,n)=>gate(-150,'#1450b0',{y:166,lit:n})+gate(292,'#1450b0',{y:166,lit:n})+W(winRow(-80,8,44,176,37,25))+sign(-112,180)+plateNo(230,234,'#dfe6ee'),
- front:(W,n)=>gate(390,'#1450b0',{y:166,lit:n})+W(winRow(456,9,44,176,37,25),{seed:31})+sign(424,180)+plateNo(700,234,'#dfe6ee')+gate(878,'#1548a4',{y:162,w:29,lit:n})
+ back:(W,n)=>gate(-150,'#1450b0',{y:166})+gate(292,'#1450b0',{y:166})+W(winRow(-80,8,44,176,37,25))+sign(-112,180)+plateNo(230,234,'#dfe6ee'),
+ front:(W,n)=>gate(390,'#1450b0',{y:166})+W(winRow(456,9,44,176,37,25),{seed:31})+sign(424,180)+plateNo(700,234,'#dfe6ee')+gate(878,'#1548a4',{y:162,w:29})
   +screen('M926 142h28v26h-28z','M930 166l11-22h7l-11 22z')+screen('M968 134H984Q992 137 998 148L1017 178H976Q966 176 966 166V136z','M984 137l22 38h-11l-20-38z','M1012 177L990 158')
   +'<path d="M1020 150v0M1012 166l18 28" stroke="#0a2a68" stroke-width="1.200"/><path d="M873 158v80M912 158v80" stroke="#8db9ff" stroke-width="1" opacity=".5"/>'+beam('M1026 199q17 3 21 15h-15z',1038,208)+beam(dot(978,127,3.600),978,127,10)+beam(dot(964,126,3.200),964,126,9)+'<path d="M1036 219h14v3h-13z" fill="#8a2c28"/>'});
 /* E259 系：白色車身、紅色車頂與車頭 */
@@ -937,8 +965,8 @@ const nexArt=()=>rake({seed:13,defs:G2('p1',[0,'#ffffff'],[.6,'#eef0f3'],[1,'#c3
  roof:cooler(-150,148,100,'#7a828e')+panto(120)+cooler(180,148,110,'#7a828e')+cooler(420,148,100,'#7a828e')+cooler(600,148,120,'#6d7581')+'<path d="M935 114v-6h3v6zM950 114q6-6 12 0z" fill="#39424f"/>',
  paint:(x,e)=>bands([140,130,'url(#p1)'],[140,20,'#a5122b'],[160,1.500,'#6d0a1a'],[169,39,'#171a20'],[232,30,'#565d68'],[232,1.500,'#c8102e'])(x,e),
  face:'<path d="M858 160H1090V232H846z" fill="url(#p1)"/><path d="M722 169L740 100H868Q884 116 924 110H980L1010 156H930Q900 158 884 188L856 250H790L826 169H722z" fill="url(#p2)"/><path d="M926 158Q903 160 888 190L862 250" stroke="#fff" stroke-width="1.500" fill="none" opacity=".6"/><path d="M905 124Q935 116 975 119" stroke="#ff9aa8" stroke-width="3" fill="none" opacity=".7"/>',
- back:(W,n)=>gate(-140,'#c8102e',{lit:n})+gate(296,'#c8102e',{lit:n})+W(winRow(-80,8,44,176,37,25))+sign(-20,215)+plateNo(200,226,'#7a828e'),
- front:(W,n)=>gate(384,'#c8102e',{lit:n})+W(winRow(436,8,44,176,37,25),{seed:41})+sign(500,215)+plateNo(640,226,'#7a828e')+gate(898,'#e4e7eb',{y:172,w:30,lit:n})
+ back:(W,n)=>gate(-140,'#c8102e',{})+gate(296,'#c8102e',{})+W(winRow(-80,8,44,176,37,25))+sign(-20,215)+plateNo(200,226,'#7a828e'),
+ front:(W,n)=>gate(384,'#c8102e',{})+W(winRow(436,8,44,176,37,25),{seed:41})+sign(500,215)+plateNo(640,226,'#7a828e')+gate(898,'#e4e7eb',{y:172,w:30})
   +screen('M916 134h32v23h-32z','M920 155l11-19h8l-11 19z')+screen('M962 124H980Q990 126 996 142L1016 194Q1019 204 1008 204H978Q962 204 962 190z','M976 128l26 66h-12l-24-62z','M1010 202L986 176')
   +'<path d="M1000 210l24 1" stroke="#9aa1ac" stroke-width="1.200"/>'+beam('M1003 211q18 1 24 12h-22z',1018,217)+'<path d="M1006 226h21v2.600h-20z" fill="#c8102e"/>'+beam(dot(972,119.500,2.600),972,119.500,8)});
 /* 273 系：古銅色金屬車身、深色窗帶 */
@@ -947,8 +975,8 @@ const yakArt=()=>rake({seed:21,gear:'#3b322e',defs:G2('p1',[0,'#e8b27c'],[.35,'#
  roof:cooler(-150,148,110,'#6d5548')+panto(120)+cooler(180,148,110,'#6d5548')+cooler(420,148,110,'#6d5548')+cooler(600,148,130,'#604a3f'),
  paint:(x,e)=>bands([140,130,'url(#p1)'],[140,19,'#56301f'],[159,1.300,'#f0c593'],[169,39,'#1c1411'],[234,24,'#56301f'])(x,e)+lines(x,e,[[213.500,3,'#f8dcb4'],[218,1,'#f8dcb4',.6]])+`<path d="${seq(Math.ceil((e-x)/14),i=>`M${x+i*14} 234l8-14h2l-8 14z`)}" fill="#f8dcb4" opacity=".16"/>`,
  face:'<path d="M860 140H935Q965 146 990 169H860z" fill="#56301f"/><path d="M936 169H1090v40H956z" fill="url(#p1)"/><path d="M984 168L1030 212" stroke="#ffe3bd" stroke-width="3" opacity=".6"/>',
- back:(W,n)=>gate(-140,'#8f4c2b',{lit:n})+gate(296,'#8f4c2b',{lit:n})+W(winRow(-80,8,44,176,37,25))+sign(-20,222)+plateNo(200,227,'#f8dcb4'),
- front:(W,n)=>gate(384,'#8f4c2b',{lit:n})+W(winRow(436,9,44,176,37,25),{seed:51})+sign(500,222)+plateNo(660,227,'#f8dcb4')+gate(876,'#a3613a',{y:164,w:29,lit:n})
+ back:(W,n)=>gate(-140,'#8f4c2b',{})+gate(296,'#8f4c2b',{})+W(winRow(-80,8,44,176,37,25))+sign(-20,222)+plateNo(200,227,'#f8dcb4'),
+ front:(W,n)=>gate(384,'#8f4c2b',{})+W(winRow(436,9,44,176,37,25),{seed:51})+sign(500,222)+plateNo(660,227,'#f8dcb4')+gate(876,'#a3613a',{y:164,w:29})
   +screen('M914 173h15v31h-7q-3 0-4-4z','M916 200l7-24h4l-7 24z')+screen('M940 156H956Q970 158 982 168L1012 197Q1016 203 1008 203H958Q940 203 940 190z','M962 160l38 38h-14l-36-38z','M1006 202L980 184')+beam('M1002 217h30q5 5 5 11h-28z',1022,222)+'<path d="M1010 231h28v2.600h-27z" fill="#8a2c28"/>'});
 /* E257 系 2000 番台：白色車身、藍色車頭與斜紋 */
 const odoArt=()=>rake({seed:17,defs:G2('p1',[0,'#ffffff'],[1,'#dbe2ea'])+G2('p2',[0,'#5b9ae8'],[.45,'#2a68c2'],[1,'#123a7a']),
@@ -956,8 +984,8 @@ const odoArt=()=>rake({seed:17,defs:G2('p1',[0,'#ffffff'],[1,'#dbe2ea'])+G2('p2'
  roof:cooler(-150,148,110,'#8b95a3')+panto(120)+cooler(180,148,110,'#8b95a3')+cooler(420,148,110,'#8b95a3')+cooler(600,148,130,'#7f8997')+'<path d="M940 120v-7h3v7zM956 119q6-6 12 0z" fill="#39424f"/>',
  paint:(x,e)=>bands([140,130,'url(#p1)'],[140,20,'#bcc7d3'],[169,39,'#141c29'],[214,40,'#2460b4'],[240,14,'#123a7a'])(x,e)+seq(Math.ceil((e-x)/90),i=>`<path d="M${x+i*90+14} 240l21-26h22l-21 26z" fill="${i%2?'#5fb6e6':'#a4dcf2'}"/><path d="M${x+i*90+42} 240l21-26h5l-21 26z" fill="#fff" opacity=".6"/>`),
  face:'<path d="M812 140V100H1090V262H776L812 148z" fill="url(#p2)"/><path d="M846 140H866L812 260H790zM878 140H888L834 260H824z" fill="#a4dcf2"/><path d="M898 140H902L848 260H844z" fill="#fff" opacity=".7"/><path d="M776 243H1090v14H776z" fill="#0f3066"/><path d="M925 128Q950 122 978 124" stroke="#bcdcff" stroke-width="3" fill="none" opacity=".7"/>',
- back:(W,n)=>gate(-140,'#1d4f9c',{lit:n})+gate(296,'#1d4f9c',{lit:n})+W(winRow(-80,8,44,176,37,25))+plateNo(200,211,'#5a6473'),
- front:(W,n)=>gate(384,'#1d4f9c',{lit:n})+W(winRow(436,8,44,176,37,25),{seed:61})+plateNo(640,211,'#5a6473')+gate(907,'#2f6cc0',{y:166,w:30,lit:n})+screen('M914 136h28v22h-28z','M918 156l10-18h7l-10 18z')
+ back:(W,n)=>gate(-140,'#1d4f9c',{})+gate(296,'#1d4f9c',{})+W(winRow(-80,8,44,176,37,25))+plateNo(200,211,'#5a6473'),
+ front:(W,n)=>gate(384,'#1d4f9c',{})+W(winRow(436,8,44,176,37,25),{seed:61})+plateNo(640,211,'#5a6473')+gate(907,'#2f6cc0',{y:166,w:30})+screen('M914 136h28v22h-28z','M918 156l10-18h7l-10 18z')
   +screen('M960 130H978Q990 131 995 144L1010 192Q1012 202 1002 202H966Q954 202 954 190V136Q954 130 960 130z','M972 134l22 60h-12l-20-56z','M1005 200L980 176')+beam('M1000 211q17 2 23 12h-22z',1014,217)+'<path d="M1003 226h21v2.600h-20z" fill="#8a2c28"/>'});
 /* N100 系 SPACIA X：胡粉白車身、六角格紋車窗 */
 const hex=([x,y,w,h])=>`M${x} ${y+h/2}l${w*.25} -${h/2}h${w*.5}l${w*.25} ${h/2} -${w*.25} ${h/2}h-${w*.5}z`;
@@ -967,24 +995,24 @@ const spxArt=()=>rake({seed:23,win:{r:3,path:hex,fr:'none',seats:false},gear:'#3
  roof:cooler(-150,148,110,'#a5a297')+panto(120)+cooler(180,148,110,'#a5a297')+cooler(420,148,110,'#a5a297')+cooler(600,148,130,'#98958a'),
  paint:(x,e)=>bands([140,130,'url(#p1)'],[140,20,'#c4c0b2'],[160,1.200,'#fff'],[167,42,'#12171a'],[236,24,'#575c60'])(x,e)+lines(x,e,[[221,2.400,'#b79b5b'],[225,.900,'#b79b5b',.7]]),
  face:'<path d="M900 140H930Q950 148 970 170H900z" fill="#c4c0b2"/><path d="M362 167H948Q962 170 972 180L1000 206Q1004 212 996 212H930L916 209H362z" fill="#12171a"/><path d="M960 160L1034 228" stroke="#fff" stroke-width="3" opacity=".7"/>',
- back:(W,n)=>gate(-140,'#e6e3d9',{lit:n,edge:'#8f8b7d'})+gate(296,'#e6e3d9',{lit:n,edge:'#8f8b7d'})+W(winRow(-84,8,44,173,39,30))+kumi(-84,8)+plateNo(200,231,'#8f8b7d'),
- front:(W,n)=>gate(384,'#e6e3d9',{lit:n,edge:'#8f8b7d'})+W(winRow(440,10,44,173,39,30),{seed:71})+kumi(440,10)+plateNo(660,231,'#8f8b7d')
+ back:(W,n)=>gate(-140,'#e6e3d9',{edge:'#8f8b7d'})+gate(296,'#e6e3d9',{edge:'#8f8b7d'})+W(winRow(-84,8,44,173,39,30))+kumi(-84,8)+plateNo(200,231,'#8f8b7d'),
+ front:(W,n)=>gate(384,'#e6e3d9',{edge:'#8f8b7d'})+W(winRow(440,10,44,173,39,30),{seed:71})+kumi(440,10)+plateNo(660,231,'#8f8b7d')
   +'<path d="M888 209l13-42M901 209l13-42" stroke="#f1efe7" stroke-width="4"/>'+screen('M932 171h16Q962 173 972 183L994 204Q998 209 990 209H940L926 205z','M944 173l36 34h-13l-34-34z','M988 208L964 192')+beam('M998 221h28l9 10h-30z',1016,226)+'<path d="M1006 233h32v2.500h-31z" fill="#8a2c28"/>'});
 /* 117 系 WEST EXPRESS 銀河：瑠璃紺色車身、銀色飾線、方正車頭 */
-const ginArt=()=>rake({seed:29,lit:i=>i%3!==1,gear:'#2b323d',defs:G2('p1',[0,'#5681dd'],[.4,'#2a53b4'],[1,'#122a6c']),
+const ginArt=()=>rake({seed:29,win:{cur:i=>i%6===4},gear:'#2b323d',defs:G2('p1',[0,'#5681dd'],[.4,'#2a53b4'],[1,'#122a6c']),
  nose:'H966Q982 148 988 160L1014 208Q1022 222 1022 234V240Q1021 250 1008 250',
  roof:cooler(-150,148,90,'#7f8aa0')+cooler(-40,148,90,'#7f8aa0')+panto(120)+cooler(190,148,100,'#7f8aa0')+cooler(420,148,90,'#7f8aa0')+cooler(540,148,90,'#7f8aa0')+cooler(660,148,90,'#7f8aa0')+'<path d="M900 148v-6h3v6zM930 148q6-6 12 0z" fill="#39424f"/>',
  paint:(x,e)=>bands([140,130,'url(#p1)'],[140,20,'#94a1b9'],[160,1.300,'#dfe6f2'],[243,14,'#0d1f50'])(x,e)+lines(x,e,[[212,2.600,'#e8eef8'],[219,2.600,'#e8eef8'],[215.500,.800,'#f2c75c',.8]])+`<path d="${(z=>seq(Math.floor((e-x)/7),()=>dot(x+z()*(e-x),224+z()*16,.4+z()*.7)))(RND(x+300))}" fill="#fff" opacity=".7"/>`,
- back:(W,n)=>gate(-140,'#16306f',{lit:1})+gate(296,'#16306f',{lit:1})+W(winRow(-84,8,44,176,36,26))+plateNo(200,206,'#e8eef8'),
- front:(W,n)=>gate(384,'#16306f',{lit:1})+W(winRow(436,10,44,176,36,26),{seed:81})+plateNo(660,206,'#e8eef8')+gate(896,'#16306f',{y:164,w:30,lit:1})
+ back:(W,n)=>gate(-140,'#16306f',{})+gate(296,'#16306f',{})+W(winRow(-84,8,44,176,36,26))+plateNo(200,206,'#e8eef8'),
+ front:(W,n)=>gate(384,'#16306f',{})+W(winRow(436,10,44,176,36,26),{seed:81})+plateNo(660,206,'#e8eef8')+gate(896,'#16306f',{y:164,w:30})
   +screen('M944 164H980Q986 165 990 172L1006 202Q1008 206 1002 206H948Q940 206 940 198V168Q940 164 944 164z','M962 167l22 36h-12l-20-36z','M1002 204L978 184')+'<path d="M948 152h30v7h-30z" fill="#0a0d12"/><path d="M951 155.500h24" stroke="#ffa22e" stroke-width="3" stroke-dasharray="1.400 .600"/>'+(n?'':'<path d="M1022 230l178-26v60z" fill="#fff3c4" opacity=".16"/>')+beam(dot(1009,229,5.500),1009,229,20)+'<path d="M1003 237h16v3h-16z" fill="#8a2c28"/>'});
 /* 285 系：雙層窗、上紅下米、金色飾線 */
-const sunArt=()=>rake({y:146,seed:37,lit:i=>i%4===1,defs:G2('p1',[0,'#fdf6e6'],[1,'#d9c7a5'])+G2('p2',[0,'#c9455a'],[1,'#8a2032']),gear:'#8f8068',
+const sunArt=()=>rake({y:146,seed:37,win:{cur:i=>i%4===2},defs:G2('p1',[0,'#fdf6e6'],[1,'#d9c7a5'])+G2('p2',[0,'#c9455a'],[1,'#8a2032']),gear:'#8f8068',
  nose:'H962Q982 148 990 162L1018 206Q1026 220 1026 234V240Q1025 250 1012 250',
  roof:cooler(-150,146,100,'#8d8286')+panto(120,146)+cooler(190,146,100,'#8d8286')+cooler(420,146,100,'#8d8286')+cooler(600,146,120,'#8d8286')+'<path d="M900 146v-6h3v6zM930 146q6-6 12 0z" fill="#39424f"/>',
  paint:(x,e)=>bands([138,130,'url(#p1)'],[138,50,'url(#p2)'],[138,16,'#701a2a'],[154,1,'#e59aa6'],[241,14,'#8a2032'])(x,e)+lines(x,e,[[190.500,3,'#dfae4c'],[194,.900,'#dfae4c',.8],[236,1.200,'#dfae4c',.8]]),
- back:(W,n)=>gate(-150,'#eadfc8',{y:160,lit:n})+gate(300,'#eadfc8',{y:160,lit:n})+W(winRow(-104,9,44,160,32,17),{seats:false})+W(winRow(-104,9,44,207,32,17),{seats:false,lit:n?i=>i%4!==2:i=>i%5===2})+plateNo(240,231,'#8f7a5a'),
- front:(W,n)=>gate(376,'#eadfc8',{y:160,lit:n})+W(winRow(424,10,44,160,32,17),{seats:false})+W(winRow(424,10,44,207,32,17),{seats:false,lit:n?i=>i%4!==1:i=>i%5===1})+plateNo(700,231,'#8f7a5a')+gate(890,'#eadfc8',{y:160,lit:n})
+ back:(W,n)=>gate(-150,'#eadfc8',{y:160})+gate(300,'#eadfc8',{y:160})+W(winRow(-104,9,44,160,32,17),{seats:false})+W(winRow(-104,9,44,207,32,17),{seats:false,seed:77,cur:i=>i%5===1})+plateNo(240,231,'#8f7a5a'),
+ front:(W,n)=>gate(376,'#eadfc8',{y:160})+W(winRow(424,10,44,160,32,17),{seats:false})+W(winRow(424,10,44,207,32,17),{seats:false,seed:78,cur:i=>i%5===3})+plateNo(700,231,'#8f7a5a')+gate(890,'#eadfc8',{y:160})
   +screen('M946 160H980Q986 161 990 168L1009 200Q1011 206 1004 206H952Q942 206 942 196V164Q942 160 946 160z','M962 163l24 39h-12l-22-39z','M1004 204L980 184')+beam('M999 215h21q5 6 6 12h-23z',1013,221)+'<path d="M1003 230h23v2.600h-23z" fill="#8a2c28"/>'});
 /* E261 系：深藍色上半部、白色車身、天窗 */
 const sapArt=()=>rake({y:146,seed:43,gear:'#2e3846',defs:G2('p1',[0,'#ffffff'],[1,'#d6e0ec'])+G2('p2',[0,'#3f86e6'],[.5,'#1c5cc0'],[1,'#0b2c6b']),
@@ -992,8 +1020,8 @@ const sapArt=()=>rake({y:146,seed:43,gear:'#2e3846',defs:G2('p1',[0,'#ffffff'],[
  roof:cooler(-160,146,70,'#4f6a94')+panto(120,146)+cooler(230,146,90,'#4f6a94')+cooler(790,146,70,'#4f6a94'),
  paint:(x,e)=>bands([138,130,'url(#p1)'],[138,30,'url(#p2)'],[167,42,'#0a1322'],[240,14,'#0b2c6b'])(x,e)+lines(x,e,[[215.500,5,'#1c5fc4'],[223,2.200,'#8ed2f0'],[227,.900,'#8ed2f0',.7]]),
  face:'<path d="M880 130H920Q950 146 972 172L1002 200H932L904 168H880z" fill="url(#p2)"/><path d="M910 167L934 200 940 213H1090V240H906z" fill="url(#p1)"/><path d="M906 213H1090v5H906z" fill="#1c5fc4"/><path d="M906 222H1090v2.200H906z" fill="#8ed2f0"/><path d="M930 150Q960 160 985 184" stroke="#a8d0ff" stroke-width="3" fill="none" opacity=".7"/>',
- back:(W,n)=>gate(-140,'#eef3f9',{lit:n,edge:'#8fa3bf'})+gate(296,'#eef3f9',{lit:n,edge:'#8fa3bf'})+W(winRow(-80,8,44,176,37,25))+W(winRow(-84,6,56,151,42,8),{r:3,seats:false,seed:3})+plateNo(200,234,'#6c7f9c'),
- front:(W,n)=>gate(384,'#eef3f9',{lit:n,edge:'#8fa3bf'})+W(winRow(436,10,44,176,37,25),{seed:91})+W(winRow(436,6,56,151,42,8),{r:3,seats:false,seed:4})+plateNo(660,234,'#6c7f9c')
+ back:(W,n)=>gate(-140,'#eef3f9',{edge:'#8fa3bf'})+gate(296,'#eef3f9',{edge:'#8fa3bf'})+W(winRow(-80,8,44,176,37,25))+W(winRow(-84,6,56,151,42,8),{r:3,seats:false,seed:3})+plateNo(200,234,'#6c7f9c'),
+ front:(W,n)=>gate(384,'#eef3f9',{edge:'#8fa3bf'})+W(winRow(436,10,44,176,37,25),{seed:91})+W(winRow(436,6,56,151,42,8),{r:3,seats:false,seed:4})+plateNo(660,234,'#6c7f9c')
   +screen('M920 160Q946 160 964 176L1000 206Q1006 213 996 213H944Q926 213 920 198L908 172Q906 160 920 160z','M940 165l46 44h-15l-44-44z','M992 211L964 194')+beam('M990 221h34l8 10h-34z',1012,226)+'<path d="M1000 233h34v2.500h-33z" fill="#8a2c28"/>'});
 /* キハ72 系：深綠金屬車身、金色飾線、圓弧車頭 */
 const yufArt=()=>rake({y:140,seed:47,gear:'#26302a',defs:G2('p1',[0,'#3a9468'],[.35,'#1b6344'],[1,'#0b3222']),
@@ -1001,8 +1029,8 @@ const yufArt=()=>rake({y:140,seed:47,gear:'#26302a',defs:G2('p1',[0,'#3a9468'],[
  roof:cooler(-150,140,110,'#3f574a')+stack(0,140)+cooler(60,140,100,'#3f574a')+stack(200,140)+cooler(250,140,70,'#3f574a')+cooler(420,140,110,'#3f574a')+stack(560,140)+cooler(620,140,120,'#3f574a'),
  paint:(x,e)=>bands([130,140,'url(#p1)'],[130,24,'#0c3122'],[154,1.200,'#d9b75c'],[160,42,'#08140f'],[242,14,'#08241a'])(x,e)+lines(x,e,[[208,2.600,'#e0bd62'],[211.500,.800,'#e0bd62',.7],[234,2.200,'#e0bd62'],[237,.700,'#e0bd62',.7]]),
  face:'<path d="M860 128H940Q968 142 990 169H914L906 154H860z" fill="#0c3122"/><path d="M908 154L926 200 938 215H1090V250H908z" fill="url(#p1)"/><path d="M908 206.700H926v2.600H908zM908 233H1090v2.200H908z" fill="#e0bd62"/><path d="M945 146Q968 152 986 176" stroke="#8fd8b0" stroke-width="3" fill="none" opacity=".5"/>',
- back:(W,n)=>gate(-140,'#114430',{y:160,lit:1,edge:'#c9a24a'})+gate(300,'#114430',{y:160,lit:1,edge:'#c9a24a'})+W(winRow(-96,7,55,166,47,30))+plateNo(200,224,'#e0bd62')+'<circle cx="60" cy="221" r="6" fill="none" stroke="#e0bd62" stroke-width="1.500"/><path d="M57 224l3-7 3 7z" fill="#e0bd62"/>',
- front:(W,n)=>gate(384,'#114430',{y:160,lit:1,edge:'#c9a24a'})+W(winRow(430,8,59,166,50,30),{seed:19})+plateNo(660,224,'#e0bd62')+'<circle cx="600" cy="221" r="6" fill="none" stroke="#e0bd62" stroke-width="1.500"/><path d="M597 224l3-7 3 7z" fill="#e0bd62"/>'
+ back:(W,n)=>gate(-140,'#114430',{y:160,edge:'#c9a24a'})+gate(300,'#114430',{y:160,edge:'#c9a24a'})+W(winRow(-96,7,55,166,47,30))+plateNo(200,224,'#e0bd62')+'<circle cx="60" cy="221" r="6" fill="none" stroke="#e0bd62" stroke-width="1.500"/><path d="M57 224l3-7 3 7z" fill="#e0bd62"/>',
+ front:(W,n)=>gate(384,'#114430',{y:160,edge:'#c9a24a'})+W(winRow(430,8,59,166,50,30),{seed:19})+plateNo(660,224,'#e0bd62')+'<circle cx="600" cy="221" r="6" fill="none" stroke="#e0bd62" stroke-width="1.500"/><path d="M597 224l3-7 3 7z" fill="#e0bd62"/>'
   +screen('M930 152Q960 153 975 170L1000 202Q1004 209 994 209H944Q930 209 926 196L916 164Q914 152 930 152z','M950 158l36 48h-14l-34-48z','M992 207L966 188')+beam(dot(1003,221,6.200),1003,221,18)+beam(dot(1017,228,3.800),1017,228,10)});
 /* N700S：白色車身、兩條藍線、長鼻車頭 */
 const nozArt=()=>rake({b:257,seed:53,win:{r:4},tx:790,defs:G2('p1',[0,'#ffffff'],[.62,'#f4f6f9'],[1,'#c6d0dc']),
@@ -1010,8 +1038,8 @@ const nozArt=()=>rake({b:257,seed:53,win:{r:4},tx:790,defs:G2('p1',[0,'#ffffff']
  roof:'<path d="M-180 149h110l8-5h60l8 5h90l10-7h90l10 7h90z" fill="#dfe5ec"/><path d="M40 149l12-14h20l6 14zM166 149l6-14h20l12 14z" fill="#e9edf2"/><path d="M52 135h20l1 3H49z" fill="#fff"/>'+panto(120)+'<path d="M420 149h330l-14-5H434z" fill="#dfe5ec"/>',
  paint:(x,e)=>bands([140,130,'url(#p1)'],[246,14,'#aeb9c6'])(x,e)+(x<0?lines(x,e,[[210,9,'#1450b8'],[221,3,'#1450b8']]):'')+`<path d="${seq(Math.ceil((e-x)/60),i=>`M${x+i*60+20} 246v12`)}" stroke="#7f8b9a" stroke-width="1"/><path d="${seq(Math.ceil((e-x)/60),i=>`M${x+i*60+28} 250h22M${x+i*60+28} 253h22`)}" stroke="#8793a2" stroke-width=".900"/>`,
  face:'<path d="M362 210H860Q960 212 1052 232" stroke="#1450b8" stroke-width="9" fill="none"/><path d="M362 221H856Q940 222 1010 236" stroke="#1450b8" stroke-width="3" fill="none"/><path d="M850 151Q885 153 912 172Q936 188 975 196Q1030 206 1058 224" stroke="#fff" stroke-width="5" fill="none"/><path d="M940 190Q1010 200 1050 222Q1010 214 950 206z" fill="#9fb0c4" opacity=".28"/>',
- back:(W,n)=>gate(-150,'#eef1f5',{y:164,w:28,lit:n,edge:'#9aa6b5'})+gate(306,'#eef1f5',{y:164,w:28,lit:n,edge:'#9aa6b5'})+W(winRow(-104,12,32,180,20,19),{seats:false})+sign(-150,150.500)+plateNo(230,239,'#7f8b9a'),
- front:(W,n)=>gate(382,'#eef1f5',{y:164,w:28,lit:n,edge:'#9aa6b5'})+W([...winRow(424,11,32,180,20,19),[820,180,20,19]],{seats:false,seed:63})+plateNo(700,239,'#7f8b9a')+gate(780,'#eef1f5',{y:164,w:28,lit:n,edge:'#9aa6b5'})
+ back:(W,n)=>gate(-150,'#eef1f5',{y:164,w:28,edge:'#9aa6b5'})+gate(306,'#eef1f5',{y:164,w:28,edge:'#9aa6b5'})+W(winRow(-104,12,32,180,20,19),{seats:false})+sign(-150,150.500)+plateNo(230,239,'#7f8b9a'),
+ front:(W,n)=>gate(382,'#eef1f5',{y:164,w:28,edge:'#9aa6b5'})+W([...winRow(424,11,32,180,20,19),[820,180,20,19]],{seats:false,seed:63})+plateNo(700,239,'#7f8b9a')+gate(780,'#eef1f5',{y:164,w:28,edge:'#9aa6b5'})
   +screen('M866 154Q888 156 904 168Q918 180 932 186Q922 190 900 188Q874 186 866 174z','M880 159l26 25h-10l-24-25z','M926 187L904 178')+'<path d="M862 152v36M1000 214q24 8 34 34" stroke="#9aa6b5" stroke-width="1" fill="none"/>'+beam('M976 196q34 5 52 16q-30 0-50-8z',1004,204,18)+'<path d="M984 206q22 6 40 7l-3 2q-22-2-37-7z" fill="#8a2c28"/>'});
 let art;
 /* 時段：天空漸層與整張畫面的疊色 */
@@ -1091,15 +1119,15 @@ const tower=(x,h,w,y,c,r)=>{const t=y-h,a=c.b[(r()*3)|0];return`<path d="M${x} $
 /* ---- 熊本市電：COCORO 風格的兩節低底盤電車。整列比特急短，車尾也在畫面內 ---- */
 const kumArt=()=>{
  const night=tod()==='night',x0=728,B='M728 166q0-14 14-14H968Q1002 153 1020 178L1042 216Q1048 227 1048 238V252q0 11-11 11H728z',gold='#d9b45c',wood='#a8744a',a=R().line;
- const lit=night?i=>i%5!==3:i=>i%3===1,W=(L,k={})=>panes(L,{lit,seed:71,r:4,...k});
- const dr=x=>`<path d="${rr(x-3,164,60,97,4)}" fill="#1a100d"/><path d="${rr(x-3,164,60,97,4)}" fill="none" stroke="${gold}" stroke-width="1.300"/>${gate(x,'#4d362c',{y:167,b:258,w:26,lit:night,edge:'#6e5040'})}${gate(x+28,'#4d362c',{y:167,b:258,w:26,lit:night,edge:'#6e5040'})}<path d="M${x-3} 258h60v3h-60z" fill="${gold}"/>`;
+ const W=(L,k={})=>panes(L,{stand:true,seed:71,r:4,...k});
+ const dr=x=>`<path d="${rr(x-3,164,60,97,4)}" fill="#1a100d"/><path d="${rr(x-3,164,60,97,4)}" fill="none" stroke="${gold}" stroke-width="1.300"/>${gate(x,'#4d362c',{y:167,b:258,w:26,edge:'#6e5040'})}${gate(x+28,'#4d362c',{y:167,b:258,w:26,edge:'#6e5040'})}<path d="M${x-3} 258h60v3h-60z" fill="${gold}"/>`;
  const wheel=x=>[0,46].map(d=>`<path d="${dot(x+d,260,11)}" fill="#1d232c"/><circle cx="${x+d}" cy="260" r="9.800" fill="none" stroke="#b9c3cf" stroke-width="1.600"/><path d="${dot(x+d,260,7.500)}" fill="#4b5563"/><path d="${dot(x+d,260,2.600)}" fill="#dfe5ec"/>`).join('')+`<path d="M${x-15} 246h76v9h-76z" fill="#1a1310"/><path d="M${x-15} 254h76" stroke="#5a4438" stroke-width="1"/>`;
  const half=(front)=>`${wheel(772)}${wheel(946)}<path d="M836 250h96v18h-90z" fill="#14100e"/><path d="M1000 256h42q-3 12-14 13h-24z" fill="#14100e"/>
 <g clip-path="url(#kc)"><path d="M720 140H1060V270H720z" fill="url(#p1)"/><path d="M720 150H1060v9H720z" fill="#2a1b16"/><path d="M720 159H1060v1.400H720z" fill="${gold}"/><path d="M720 168H1000v47H720z" fill="#120c0b"/><path d="M720 220.500H1060v1.800H720z" fill="${gold}"/><path d="M720 224.300H1060v.800H720z" fill="${gold}" opacity=".6"/><path d="M720 247H1060v16H720z" fill="#1c1310"/><path d="M720 246.200H1060v1H720z" fill="${gold}" opacity=".7"/><path d="M720 152H1060V176H720z" fill="url(#sh)"/><path d="M720 214H1060V264H720z" fill="url(#lo)"/><path d="M980 140H1060V264H980z" fill="url(#hs)"/><path d="${B}" fill="none" stroke="#fff" stroke-width="3" opacity=".3"/><path d="M760 238h60M906 238h70" stroke="#7a5a48" stroke-width=".900" opacity=".8"/><path d="${seq(6,i=>`M${912+i*6} 228v12`)}" stroke="#140d0b" stroke-width="2" opacity=".6"/></g>${night?`<path d="${B}" fill="#0b1236" opacity=".28"/>`:''}
 ${W([[740,172,46,38],[790,172,42,38],[908,172,46,38],[958,172,20,38]],{seed:front?71:23})}<path d="M740 210h92M908 210h70" stroke="${wood}" stroke-width="1.600"/>${dr(842)}
 ${screen('M984 166H1000Q1009 170 1016 182L1036 216Q1038 222 1030 222H994Q984 222 984 212z','M1000 170l28 48h-14l-26-46z','M1030 219L1008 198')}<path d="M1002 160h14l9 11h-20z" fill="#0a0d12"/><path d="M1005 163.500h10M1008 167h12" stroke="#ffa22e" stroke-width="2" stroke-dasharray="1.300 .500"/>${front?beam('M1026 232q14 1 18 9l-16 1z',1036,237,15):`<path d="M1026 232q14 1 18 9l-16 1z" fill="#c4322c" stroke="#39424f" stroke-width="1.200"/>`}<path d="M1028 246h18v2.400h-18z" fill="${gold}"/><path d="M1021 186l13-3v14l-9 1z" fill="#1d1512" stroke="#6e5040" stroke-width=".800"/>`;
  const heart=(x,y,c)=>`<path d="M${x} ${y+4.500}l-4-4q-1.800-2.500.500-4 2-1 3.500 1.200 1.500-2.200 3.500-1.200 2.300 1.500.500 4z" fill="${c}"/>`;
- return`<defs>${G2('p1',[0,'#6d5145'],[.35,'#4a342b'],[.75,'#33231d'],[1,'#1f1511'])}${G2('gl',[0,'#6f8496'],[.4,'#34424c'],[1,'#6a5240'])}${G2('gw',[0,'#fff3cc'],[1,'#ffcd78'])}${G2('ws',[0,'#7fa2c2'],[.34,'#2c3e50'],[1,'#0d131b'])}${G2('sh',[0,'#05070b',.15],[.3,'#ffffff',.3],[.52,'#ffffff',.05],[1,'#ffffff',0])}${G2('lo',[0,'#05070b',0],[1,'#05070b',.32])}<linearGradient id="hs"><stop offset="0" stop-color="#05070b" stop-opacity="0"/><stop offset="1" stop-color="#05070b" stop-opacity=".3"/></linearGradient><radialGradient id="hl"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#fff3b8" stop-opacity=".4"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient><clipPath id="kc"><path d="${B}"/></clipPath></defs>
+ return`<defs>${G2('p1',[0,'#6d5145'],[.35,'#4a342b'],[.75,'#33231d'],[1,'#1f1511'])}${GW()}${G2('ws',[0,'#7fa2c2'],[.34,'#2c3e50'],[1,'#0d131b'])}${G2('sh',[0,'#05070b',.15],[.3,'#ffffff',.3],[.52,'#ffffff',.05],[1,'#ffffff',0])}${G2('lo',[0,'#05070b',0],[1,'#05070b',.32])}<linearGradient id="hs"><stop offset="0" stop-color="#05070b" stop-opacity="0"/><stop offset="1" stop-color="#05070b" stop-opacity=".3"/></linearGradient><radialGradient id="hl"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#fff3b8" stop-opacity=".4"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient><clipPath id="kc"><path d="${B}"/></clipPath></defs>
 <g id="train">${panto(690,152)}<path d="M430 152v-7q0-3 3-3h208q3 0 3 3v7zM770 152v-7q0-3 3-3h178q3 0 3 3v7z" fill="#3a2a23"/><path d="M432 144h210M772 144h180" stroke="#8a6a58" stroke-width="1.300"/><path d="${seq(17,i=>`M${444+i*6} 146v5M${786+i*6} 146v5`)}" stroke="#140d0b" stroke-width="1.500"/><path d="M660 152v-4h58v4z" fill="#2a1d18"/>
 <path d="M714 164h16v96h-16z" fill="#12161d"/><path d="${seq(4,i=>`M${717+i*3.400} 165v94`)}" stroke="#4d5663" stroke-width="1"/><g transform="translate(1444) scale(-1 1)">${half(0)}</g>${half(1)}
 <g class="face">${lbl(780,236,11,'COCORO',gold)}</g><g class="face">${lbl(642,237,8,'熊本市交通局',gold)}</g>${heart(816,231,'#6fb7e6')}${heart(826,231,'#7fce86')}${heart(821,238.500,'#f0697a')}
@@ -1143,12 +1171,12 @@ ${nameBoard(i,near,0,dk)}`;
 const hirArt=()=>{
  const night=tod()==='night',a=R().line,gr='#7ec53f',ink='#20262b',X=538;
  const E='M868 152H978Q1006 153 1024 178L1042 210Q1049 223 1049 236V250q0 12-12 12H868z',D='M648 152H860V262H648z',C='M432 152H644V262H432z';
- const lit=night?i=>i%5!==3:i=>i%3===1,W=(L,k={})=>panes(L,{lit,seed:71,r:3,...k});
- const dr=x=>`<path d="${rr(x-3,162,62,98,3)}" fill="#0e1114"/>${gate(x,'#dfe4e6',{y:165,b:257,w:27,lit:night,edge:'#8e999e'})}${gate(x+29,'#dfe4e6',{y:165,b:257,w:27,lit:night,edge:'#8e999e'})}<path d="M${x-3} 162h62v2.400h-62zM${x-3} 257h62v3h-62z" fill="${gr}"/>`;
+ const W=(L,k={})=>panes(L,{stand:true,seed:71,r:3,...k});
+ const dr=x=>`<path d="${rr(x-3,162,62,98,3)}" fill="#0e1114"/>${gate(x,'#dfe4e6',{y:165,b:257,w:27,edge:'#8e999e'})}${gate(x+29,'#dfe4e6',{y:165,b:257,w:27,edge:'#8e999e'})}<path d="M${x-3} 162h62v2.400h-62zM${x-3} 257h62v3h-62z" fill="${gr}"/>`;
  const wheel=x=>[0,50].map(d=>`<path d="${dot(x+d,260,11)}" fill="#1d232c"/><circle cx="${x+d}" cy="260" r="9.800" fill="none" stroke="#b9c3cf" stroke-width="1.600"/><path d="${dot(x+d,260,7.500)}" fill="#4b5563"/><path d="${dot(x+d,260,2.600)}" fill="#dfe5ec"/>`).join('');
  /* 車身底色、窗帶、斜切的亮綠色塊與光影 */
  const skin=(id,p,x,w)=>`<clipPath id="${id}"><path d="${p}"/></clipPath><g clip-path="url(#${id})"><path d="M${x} 148h${w}v118h-${w}z" fill="url(#p1)"/><path d="M${x} 151h${w}v10h-${w}z" fill="#59636a"/><path d="M${x} 161h${w}v53h-${w}z" fill="${ink}"/><path d="M${x} 214h${w}v2.600h-${w}z" fill="${gr}"/><path d="M${x} 246h${w}v18h-${w}z" fill="#4a545b"/><path d="M${x} 245h${w}v1.200h-${w}z" fill="#aab4b9"/>`;
- const fin=`<path d="M0 148H1060V172H0z" fill="url(#sh)"/><path d="M0 214H1060V264H0z" fill="url(#lo)"/></g>`;
+ const fin=`<path d="M0 148H1060V172H0z" fill="url(#sh)"/><path d="M0 214H1060V264H0z" fill="url(#lo)"/>${night?'<path d="M0 140H1060V270H0z" fill="#0b1236" opacity=".28"/>':''}</g>`;
  const slash=(x,w=20,g=gr)=>`<path d="M${x} 246l24-29.400h${w}l-24 29.400z" fill="${g}"/>`;
  const bell=x=>`<path d="M${x} 158h12v100h-12z" fill="#12161a"/><path d="M${x+2.500} 159v98M${x+6} 159v98M${x+9.500} 159v98" stroke="#4d575e" stroke-width="1"/>`;
  const half=f=>`${wheel(896)}<path d="M880 248h84v12h-84z" fill="#14181c"/><path d="M990 256h50q-3 12-14 13h-32z" fill="#14181c"/>
@@ -1158,10 +1186,9 @@ ${screen('M972 163H1000Q1010 168 1018 182L1036 214Q1038 221 1030 221H986Q972 219
 ${f?beam('M1022 229q18 2 24 11l-20-3z',1036,235,15):`<path d="M1022 229q18 2 24 11l-20-3z" fill="#c4322c" stroke="#39424f" stroke-width="1.200"/>`}<path d="M1016 191l12-3v13l-8 1z" fill="#14181c" stroke="#6b767c" stroke-width=".800"/>
 ${skin('hd'+f,D,640,228)}${slash(716,18)}${slash(742,6,'#4a545b')}${fin}${dr(656)}${dr(796)}${W([[722,170,32,40],[757,170,32,40]],{seed:f?37:52})}
 ${bell(856)}`;
- return`<defs>${G2('p1',[0,'#ffffff'],[.4,'#f3f5f6'],[.8,'#d5dadd'],[1,'#b4bcc1'])}${G2('gl',[0,'#7e98a4'],[.4,'#38484f'],[1,'#5f7178'])}${G2('gw',[0,'#fff3cc'],[1,'#ffcd78'])}${G2('ws',[0,'#7fa2c2'],[.34,'#2c3e50'],[1,'#0d131b'])}${G2('sh',[0,'#05070b',.12],[.35,'#ffffff',.3],[.55,'#ffffff',.05],[1,'#ffffff',0])}${G2('lo',[0,'#05070b',0],[1,'#05070b',.28])}<radialGradient id="hl"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#fff3b8" stop-opacity=".4"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient></defs>
+ return`<defs>${G2('p1',[0,'#ffffff'],[.4,'#f3f5f6'],[.8,'#d5dadd'],[1,'#b4bcc1'])}${GW()}${G2('ws',[0,'#7fa2c2'],[.34,'#2c3e50'],[1,'#0d131b'])}${G2('sh',[0,'#05070b',.12],[.35,'#ffffff',.3],[.55,'#ffffff',.05],[1,'#ffffff',0])}${G2('lo',[0,'#05070b',0],[1,'#05070b',.28])}<radialGradient id="hl"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#fff3b8" stop-opacity=".4"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient></defs>
 <g id="train">${panto(560,152)}<path d="M112 152v-7q0-3 3-3h74q3 0 3 3v7zM226 152v-8q0-3 3-3h176q3 0 3 3v8zM444 152v-6h70v6zM668 152v-8q0-3 3-3h176q3 0 3 3v8zM884 152v-7q0-3 3-3h74q3 0 3 3v7z" fill="#6d787e"/><path d="M114 143.500h76M228 142.500h178M670 142.500h178M886 143.500h76" stroke="#b7c0c5" stroke-width="1.300"/><path d="${seq(18,i=>`M${244+i*8} 145v5M${686+i*8} 145v5`)}" stroke="#39434a" stroke-width="1.500"/>
 <g transform="translate(${X*2}) scale(-1 1)">${half(0)}</g>${half(1)}${wheel(513)}<path d="M480 248h116v12H480z" fill="#14181c"/>${skin('hc',C,424,228)}${slash(436,14)}${slash(596,14)}${fin}${W([[440,170,46,40],[491,170,46,40],[542,170,46,40],[593,170,44,40]],{seed:44})}${bell(640)}${bell(424)}
-${night?`<path d="${E}${D}${C}" fill="#0b1236" opacity=".28"/><path transform="translate(${X*2}) scale(-1 1)" d="${E}${D}" fill="#0b1236" opacity=".28"/>`:''}
 <g class="face">${lbl(538,232,8.500,'GREEN MOVER',ink,'middle',900)}</g><g class="face">${lbl(538,242,8.500,'APEX','#4f9420','middle',900)}</g><g class="face">${lbl(944,240,7.500,'5201',ink)}</g>
 ${[[774,231],[302,231]].map(([x,y])=>`<path d="${dot(x,y,8)}" fill="#fff"/><path d="${dot(x,y,6.800)}" fill="${a}"/><g class="face">${lbl(x,y+3.800,10.500,R().mark,'#fff','middle',900)}</g>`).join('')}`;
 };
@@ -1174,21 +1201,20 @@ const otorii=(x,y,s,C)=>{const r=C('#e0532f'),d=C('#a83420'),k=C('#3b4148');retu
 const nagArt=()=>{
  const night=tod()==='night',a=R().line,red='#d0342c',X=755;
  const E='M833 152H1012Q1030 153 1036 172L1045 214Q1049 226 1049 238V250q0 12-12 12H833z',M='M683 152H827V262H683z';
- const lit=night?i=>i%5!==3:i=>i%3===1,W=(L,k={})=>panes(L,{lit,seed:71,r:4,...k});
- const dr=(x,n=2)=>`<path d="${rr(x-3,162,n*29+4,98,3)}" fill="#22262c"/>${seq(n,i=>gate(x+i*29,'#f4f4f1',{y:165,b:257,w:27,lit:night,edge:'#9aa1a8'}))}<path d="M${x-3} 257h${n*29+4}v3h-${n*29+4}z" fill="#f2c230"/>`;
+ const W=(L,k={})=>panes(L,{stand:true,seed:71,r:4,...k});
+ const dr=(x,n=2)=>`<path d="${rr(x-3,162,n*29+4,98,3)}" fill="#22262c"/>${seq(n,i=>gate(x+i*29,'#f4f4f1',{y:165,b:257,w:27,edge:'#9aa1a8'}))}<path d="M${x-3} 257h${n*29+4}v3h-${n*29+4}z" fill="#f2c230"/>`;
  const wheel=x=>[0,50].map(d=>`<path d="${dot(x+d,260,11)}" fill="#1d232c"/><circle cx="${x+d}" cy="260" r="9.800" fill="none" stroke="#b9c3cf" stroke-width="1.600"/><path d="${dot(x+d,260,7.500)}" fill="#4b5563"/><path d="${dot(x+d,260,2.600)}" fill="#dfe5ec"/>`).join('');
  const skin=(id,p,x,w)=>`<clipPath id="${id}"><path d="${p}"/></clipPath><g clip-path="url(#${id})"><path d="M${x} 148h${w}v118h-${w}z" fill="url(#p1)"/><path d="M${x} 151h${w}v8h-${w}z" fill="${red}"/><path d="M${x} 160.500h${w}v1.500h-${w}z" fill="${red}"/><path d="M${x} 218h${w}v13h-${w}z" fill="${red}"/><path d="M${x} 233.500h${w}v2.200h-${w}z" fill="${red}"/><path d="M${x} 250h${w}v14h-${w}z" fill="#6a727a"/><path d="M${x} 249h${w}v1.200h-${w}z" fill="#c3c9ce"/>`;
- const fin=`<path d="M400 148H1060V172H400z" fill="url(#sh)"/><path d="M400 214H1060V264H400z" fill="url(#lo)"/></g>`;
+ const fin=`<path d="M400 148H1060V172H400z" fill="url(#sh)"/><path d="M400 214H1060V264H400z" fill="url(#lo)"/>${night?'<path d="M0 140H1060V270H0z" fill="#0b1236" opacity=".28"/>':''}</g>`;
  const half=f=>`${wheel(920)}<path d="M900 248h90v12h-90z" fill="#14181c"/><path d="M1002 256h40q-3 12-14 13h-24z" fill="#2a3036"/>
 ${skin('ne'+f,E,828,224)}<path d="M1004 160H1060V264H1000Q1010 232 1000 214z" fill="${red}"/><path d="M1006 224q24 0 44 6v12q-22-6-45-5z" fill="#fff"/>${fin}<path d="${E}" fill="none" stroke="#fff" stroke-width="1.200" opacity=".35"/>
 ${dr(842)}${W([[912,170,40,42],[957,170,38,42]],{seed:f?71:23})}
 ${screen('M1002 163H1014Q1024 165 1028 178L1036 212Q1037 219 1029 219H1010Q1002 219 1002 211z','M1008 168l14 48h-9l-7-28z','M1030 216L1014 194')}<path d="M1003 163h18l5 11h-23z" fill="#0a0d12"/><path d="M1005 167h14M1005 170.500h16" stroke="#ffa22e" stroke-width="2" stroke-dasharray="1.300 .500"/>
 ${f?beam('M1030 238q12 1 17 5v6l-17-2z',1039,243,14):`<path d="M1030 238q12 1 17 5v6l-17-2z" fill="#7c1512" stroke="#39424f" stroke-width="1.200"/>`}<path d="M1026 186l11-3v14l-8 1z" fill="#1b2026" stroke="#77818a" stroke-width=".800"/>
 <path d="M826 158h10v100h-10z" fill="#12161a"/><path d="M828.500 159v98M831.500 159v98M834 159v98" stroke="#4d575e" stroke-width="1"/>`;
- return`<defs>${G2('p1',[0,'#ffffff'],[.45,'#fbfaf6'],[.8,'#e6e4de'],[1,'#c9c6be'])}${G2('gl',[0,'#7e98a8'],[.4,'#3c4a55'],[1,'#7d7468'])}${G2('gw',[0,'#fff3cc'],[1,'#ffcd78'])}${G2('ws',[0,'#7fa2c2'],[.34,'#2c3e50'],[1,'#0d131b'])}${G2('sh',[0,'#05070b',.12],[.35,'#ffffff',.3],[.55,'#ffffff',.05],[1,'#ffffff',0])}${G2('lo',[0,'#05070b',0],[1,'#05070b',.25])}<radialGradient id="hl"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#fff3b8" stop-opacity=".4"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient></defs>
+ return`<defs>${G2('p1',[0,'#ffffff'],[.45,'#fbfaf6'],[.8,'#e6e4de'],[1,'#c9c6be'])}${GW()}${G2('ws',[0,'#7fa2c2'],[.34,'#2c3e50'],[1,'#0d131b'])}${G2('sh',[0,'#05070b',.12],[.35,'#ffffff',.3],[.55,'#ffffff',.05],[1,'#ffffff',0])}${G2('lo',[0,'#05070b',0],[1,'#05070b',.25])}<radialGradient id="hl"><stop offset="0" stop-color="#fffbe0" stop-opacity=".95"/><stop offset=".4" stop-color="#fff3b8" stop-opacity=".4"/><stop offset="1" stop-color="#fff3b8" stop-opacity="0"/></radialGradient></defs>
 <g id="train">${panto(755,152)}<path d="M500 152v-8q0-3 3-3h144q3 0 3 3v8zM860 152v-8q0-3 3-3h134q3 0 3 3v8z" fill="#8b949b"/><path d="M502 142.500h146M862 142.500h136" stroke="#d5dade" stroke-width="1.300"/><path d="${seq(15,i=>`M${512+i*9} 145v5${i<14?`M${872+i*9} 145v5`:''}`)}" stroke="#4d565d" stroke-width="1.500"/><path d="M690 152v-4h40v4zM782 152v-4h40v4z" fill="#8b949b"/>
 <g transform="translate(${X*2}) scale(-1 1)">${half(0)}</g><path d="M692 254h126v9H692z" fill="#14181c"/>${skin('nm',M,680,150)}${fin}${dr(727)}${W([[690,170,31,42],[790,170,31,42]],{seed:44})}${half(1)}
-${night?`<path d="${E}${M}" fill="#0b1236" opacity=".28"/><path transform="translate(${X*2}) scale(-1 1)" d="${E}" fill="#0b1236" opacity=".28"/>`:''}
 <g class="face">${lbl(955,244.500,8,'5001',red,'middle',900)}</g><g class="face">${lbl(555,244.500,7.500,'長崎電気軌道','#4a4f55')}</g>
 ${[[955,224.500],[555,224.500]].map(([x,y])=>`<path d="${dot(x,y,8.500)}" fill="#fff"/><path d="${dot(x,y,7)}" fill="${a}"/><g class="face">${lbl(x,y+3.800,10.500,R().mark,'#fff','middle',900)}</g>`).join('')}`;
 };
