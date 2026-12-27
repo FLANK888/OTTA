@@ -51,8 +51,8 @@ header p{margin:0}
 #big #bb{flex:1;border:0;border-radius:20px;background:light-dark(#0f3f9e,#0f3f9e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh}#big #bb.arr{background:#c01f3a}#big #bb.on{box-shadow:inset 0 0 0 10px #ffd76a}#bb b{font-size:clamp(44px,min(15vw,24vh),180px);line-height:1.1;font-weight:900;word-break:keep-all;overflow-wrap:anywhere}#bb strong{font-size:clamp(30px,min(9vw,13vh),96px);line-height:1.1}#bb span{font-size:clamp(16px,2.6vw,26px)}
 #sta{transform:translateX(1300px)}.sta #sta{transform:none;transition:transform 4.5s cubic-bezier(.12,.62,.3,1)}.left #sta{transform:translateX(-1300px);transition:transform 3.4s cubic-bezier(.55,0,.8,.55)}
 .sta #cons{transition:transform 5.5s cubic-bezier(.12,.62,.3,1)}.away #cons{transform:translateX(-1300px)}.snap #sta,.snap #cons{transition:none!important}
-.face{transform-box:fill-box;transform-origin:center}.rev .face{transform:scaleX(-1)}.t-night #sta,.gin:not(.t-day,.t-morning,.t-dusk) #sta{filter:brightness(.88)}.tun #sta{opacity:0}
-#cast{mix-blend-mode:multiply}
+.face{transform-box:fill-box;transform-origin:center}.rev .face{transform:scaleX(-1)}.t-night #sta,.gin:not(.t-day,.t-morning,.t-dusk) #sta{filter:brightness(.88)}
+#fall{transition:opacity .8s .5s}#cast{mix-blend-mode:multiply}
 #rts{flex-wrap:wrap;margin-bottom:12px}#rts[hidden],#rts [hidden]{display:none}#rts button{flex:1 1 auto}
 .f.o{grid-template-columns:6.5em minmax(0,1fr) 6em}.f output{font-variant-numeric:tabular-nums;font-size:14px}
 body.sun{--blue:#7a1f2e;--act:light-dark(#8f2436,#f0a0a8);--onact:light-dark(#fff,#2e060d);--soft:light-dark(#faf3e8,#2a1a1a);--line:light-dark(#e2cfc0,#573a38);--sub:light-dark(#6d5049,#d3b7ae);--bg:light-dark(#fff,#1b1010);--ink:light-dark(#2b1113,#f9eeea);--green:#e8b04a}
@@ -60,7 +60,8 @@ body.sap{--blue:#0b2c6b;--act:light-dark(#0b3a8c,#8fc0ff);--onact:light-dark(#ff
 body.yuf{--blue:#164a33;--act:light-dark(#17573b,#94d6b0);--onact:light-dark(#fff,#06261a);--soft:light-dark(#f2f5e9,#1b2a1e);--line:light-dark(#cbd8bd,#3b5540);--sub:light-dark(#50624f,#b3cbb3);--bg:light-dark(#fff,#101c14);--ink:light-dark(#10261a,#f0f7ee);--green:#d9b04a}
 body.noz{--blue:#123f94;--act:light-dark(#1450b8,#8fb8ff);--onact:light-dark(#fff,#06183d);--soft:light-dark(#eef3fa,#14233f);--line:light-dark(#c8d4e6,#2f4570);--sub:light-dark(#4b5b75,#acbdd9);--bg:light-dark(#fff,#0a1428);--ink:light-dark(#0c1a33,#eef4ff);--green:#5aa7ee}
 
-#tn{opacity:0;transition:opacity .3s}.tun #tn{opacity:1}.tun #lamps{animation:mv .35s linear infinite}
+#tn,#tl{visibility:hidden;opacity:0;transition:opacity .4s,visibility 0s .4s}.run :is(#tn,#tl){opacity:1;transform:translateX(-1560px);transition:transform 1.9s linear,visibility 0s 1.9s}.tun :is(#tn,#tl){visibility:visible;opacity:1;transform:none;transition:none}.tun.run :is(#tn,#tl){animation:tin 1.9s linear}.tun.run #tw{will-change:transform;animation:mv4 1.75s 1.9s linear infinite}.tun.run #tq{animation:mv .35s 1.9s linear infinite}
+#tb2{opacity:0;transition:opacity .5s .6s}.tun #tb2{opacity:1}@keyframes tin{from{transform:translateX(1560px)}}
 #kp{display:none}.kato #kp{display:block}.kato .go,.kato .nk{display:none}
 #kb{width:100%;min-height:clamp(150px,26vh,220px);border:0;border-radius:14px;color:#fff;background:var(--blue);padding:18px;text-align:center}.nex #kb{background:light-dark(#23272f,#4a5261)}#kb.arr{background:#c01f3a}#kb.on{box-shadow:inset 0 0 0 5px #ffd76a}#kb b{display:block;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2}#kb span{font-size:16px}
 #kp p{margin:10px 0 0;font-size:14px;color:var(--sub);max-width:75ch}
@@ -124,7 +125,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 .rev #flip{transform:translateX(1200px) scaleX(-1)}
 @keyframes mv{to{transform:translateX(-240px)}}@keyframes mv2{to{transform:translateX(-600px)}}@keyframes mv4{to{transform:translateX(-1200px)}}
 @keyframes tilt{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
-@media(prefers-reduced-motion:reduce){#sta,#cons{transition:none!important}#scene *{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#sta,#cons,#tn,#tl{transition:none!important}#scene *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -979,8 +980,6 @@ const nozArt=()=>rake({b:257,seed:53,win:{r:4},tx:790,defs:G2('p1',[0,'#ffffff']
  back:(W,n)=>gate(-150,'#eef1f5',{y:164,w:28,lit:n,edge:'#9aa6b5'})+gate(306,'#eef1f5',{y:164,w:28,lit:n,edge:'#9aa6b5'})+W(winRow(-104,12,32,180,20,19),{seats:false})+sign(-150,150.500)+plateNo(230,239,'#7f8b9a'),
  front:(W,n)=>gate(382,'#eef1f5',{y:164,w:28,lit:n,edge:'#9aa6b5'})+W([...winRow(424,11,32,180,20,19),[820,180,20,19]],{seats:false,seed:63})+plateNo(700,239,'#7f8b9a')+gate(780,'#eef1f5',{y:164,w:28,lit:n,edge:'#9aa6b5'})
   +screen('M866 154Q888 156 904 168Q918 180 932 186Q922 190 900 188Q874 186 866 174z','M880 159l26 25h-10l-24-25z','M926 187L904 178')+'<path d="M862 152v36M1000 214q24 8 34 34" stroke="#9aa6b5" stroke-width="1" fill="none"/>'+beam('M976 196q34 5 52 16q-30 0-50-8z',1004,204,18)+'<path d="M984 206q22 6 40 7l-3 2q-22-2-37-7z" fill="#8a2c28"/>'});
-/* 隧道牆面與燈：插在風景和列車之間，平時透明 */
-const WALL=`<g id="tn"><path d="M0 0H1200V310H0z" fill="#14161b"/><path d="M0 60H1200V262H0z" fill="#23262d"/><path d="M0 60h1200M0 214h1200" stroke="#3a3f49" stroke-width="3"/><path d="M0 262H1200V310H0z" fill="#1a1c21"/><path d="M0 274h1200v14H0z" fill="#33363d"/><path d="M0 273h1200" stroke="#6b7079" stroke-width="4"/><g id="lamps">${[0,1,2,3,4,5,6].map(i=>`<path d="M${i*240-20} 92h110l46 90h-202z" fill="#ffe9b0" opacity=".09"/><rect x="${i*240}" y="84" width="70" height="9" rx="2" fill="#ffe9b0"/>`).join('')}</g></g>`;
 let art;
 /* 時段：天空漸層與整張畫面的疊色 */
 const SKY={morning:['#6f8fc4','#f0b7a4','#ffe9c9'],day:['#2f7fcf','#8fc7ef','#e2f3fb'],dusk:['#4b2b52','#d8743f','#ffd08a'],night:['#0b1030','#1f2756','#454680']};
@@ -1334,11 +1333,42 @@ function docking(L,marks,t0,t,mode){
  return[[t0,'in',true]];
 }
 function platformScene(){const e=$('sta'),k=[S.cur,S.route,sea(),S.plat,S.dir,S.svc,S.num,S.pass].join();if(e.dataset.k!==k){e.dataset.k=k;e.innerHTML=staArt();clockNow()}}
+/* 隧道剖面：依路線分成磚造、混凝土、都市地下、新幹線四種；進出時整座隧道連同洞口從旁邊掠過 */
+const TKIND={noz:'rail',nex:'metro',yuf:'brick',yak:'brick',sun:'brick',gin:'brick'};
+function tunnelArt(){
+ const c=R().cls,kind=TKIND[c]||'conc',brick=kind==='brick',metro=kind==='metro',rail=kind==='rail',wire=c!==''&&c!=='yuf',q=sea(),snow=snowy();let r;
+ const[wall,lo,line,led,rock]={brick:['#6a4437','#4c332c','#38241f','#ffd98a','#4a3f38'],conc:['#565c66','#3f444d','#2e323a','#ffe3a0','#4b4a48'],metro:['#6b7480','#4a525e','#363d48','#f1f7ff','#3b3f47'],rail:['#7a838f','#59616d','#434a55','#eef6ff','#4d4f55']}[kind];
+ const hi=mix(wall,'#ffffff',.22),dk=mix(line,'#05070b',.45),[g1,g2]=snow?['#f4f8fc','#cfdcea']:{spring:['#7db35a','#4f8644'],summer:['#4f9a48','#2f7038'],autumn:['#d08a3a','#a2582c'],winter:['#a39a72','#7d7452']}[q],stone=brick?'#a8947c':rail?'#c3cad2':metro?'#9aa3ae':'#a9aeb5',sd=mix(stone,'#1a1f28',.4),sl=mix(stone,'#ffffff',.4);
+ /* 每 240 一段，五段各不相同，接起來循環 */
+ const seg=k=>{const x=k*240,j=k%5,lx=x+66;r=RND(431+j);return`<path d="M${x} 40h7v222h-7z" fill="${brick?mix(wall,'#120a08',.35):lo}"/><path d="M${x+7} 40h1.500v222h-1.500z" fill="${hi}" opacity=".45"/>${metro?`<path d="M${x+120} 40h1.500v222h-1.500z" fill="${line}"/><path d="${seq(8,i=>dot(x+(i%4<2?14:114)+(i>3?14:0),i%2?112:58,1.700))}" fill="${line}"/>`:''}${rail?`<path d="M${x+120} 40h1.200v222h-1.200z" fill="${line}" opacity=".7"/>`:''}
+${kind==='conc'||brick?`<path d="M${x+150+j*14} 42q5 ${26+j*6} 1 ${58+j*9}q-3 14 2 30h7q-4-18-1-40q3-26-2-${48+j*9}z" fill="#10151a" opacity=".22"/>`:''}${kind==='conc'&&j===2?`<path d="M${x+178} 44l5 14-4 9 6 16-3 12" stroke="${dk}" stroke-width="1.100" fill="none"/>`:''}
+<ellipse cx="${lx+30}" cy="112" rx="92" ry="66" fill="url(#tg)"/><path d="M${lx+4} 78h3v-6h-3zM${lx+53} 78h3v-6h-3z" fill="${dk}"/><path d="M${lx-3} 77h66l-4 5h-58z" fill="${dk}"/><path d="${rr(lx,81,60,brick?8:6,2.500)}" fill="${led}"/><path d="M${lx+3} 82.500h54" stroke="#fff" stroke-width="1.500"/>${brick?`<path d="${seq(6,i=>`M${lx+6+i*9.600} 80v9.500`)}" stroke="${dk}" stroke-width="1"/>`:''}
+${j===1||j===3?`<path d="${metro||rail?`M${x+160} 262V${184}h44v78z`:`M${x+160} 262V200q0-22 22-22t22 22v62z`}" fill="${brick?'#a08a70':hi}"/><path d="${metro||rail?`M${x+165} 262V189h34v73z`:`M${x+165} 262V201q0-18 17-18t17 18v61z`}" fill="#12151b"/>${j===3?`<path d="M${x+169} 196h26v66h-26z" fill="#47705a"/><path d="M${x+169} 196h26v2h-26z" fill="#7fa890"/><path d="M${x+189} 228h3v7h-3z" fill="#e0e6ea"/>`:`<path d="M${x+172} 262v-22h20v22z" fill="#3a4250"/><path d="M${x+174} 243h16M${x+174} 247h16" stroke="#6c7686" stroke-width="1.200"/><path d="${dot(x+188,254,1.500)}" fill="#4de08a"/>`}`:''}
+${j===3?`<path d="${rr(x+148,150,68,20,2)}" fill="#0d7a4a"/><path d="${rr(x+149.500,151.500,65,17,1.200)}" fill="none" stroke="#dff5e8" stroke-width=".900"/><g class="face">${lbl(x+190,164,10,'非常口','#fff')}</g><path d="${dot(x+159,155.500,1.900)}M${x+157} 158l4 0 3 3-1 1-2.500-2-.5 3 2 4h-2l-1.500-3-3 2-1-1 3-3z" fill="#fff"/>`:''}
+${j===0||j===2?`<path d="M${x+176} 166h30v26h-30z" fill="${dk}"/><path d="M${x+178} 168h26v22h-26z" fill="#f4f1e6"/><g class="face">${lbl(x+191,184.500,14,j?'8':'7','#1b1f27')}</g>`:''}${j===4?`<path d="${rr(x+176,176,22,34,2)}" fill="#8a949f"/><path d="M${x+178} 179h18v12h-18z" fill="#c9343a"/><path d="${dot(x+187,185,3.500)}" fill="#fff"/><path d="M${x+180} 196h14M${x+180} 200h14" stroke="#4a525e" stroke-width="1.400"/>`:''}
+<path d="${seq(3,i=>`M${x+30+i*80} 118h3v22h-3z`)}" fill="${dk}"/><path d="${seq(2,i=>`M${x+20+i*120} 210h3v26h-3z`)}" fill="${mix(lo,'#ffffff',.35)}"/>
+${wire?`<path d="M${x+218} 40h5v11h-5zM${x+200} 49h38v4h-38z" fill="${mix(dk,'#ffffff',.3)}"/><path d="M${x+218} 53h5v3h-5zM${x+217} 57h7v2h-7zM${x+218} 60h5v5h-5z" fill="#d9c9a4"/>`:''}
+<path d="${seq(rail?4:8,i=>rail?`M${x+i*60+8} 272h34v7h-34z`:`M${x+i*30+5} 275h18v5h-18z`)}" fill="${rail?'#8b939d':brick?'#5a4434':'#7d8288'}"/>${rail||metro?'':`<path d="${seq(16,i=>dot(x+i*15+r()*8,286+r()*5,1.500+r()*1.800))}" fill="#6a6560"/><path d="${seq(12,i=>dot(x+i*20+r()*9,285+r()*7,1.300+r()*1.500))}" fill="#38353a"/>`}`};
+ r=RND(77);const mouth=`<path d="M-46 262V20L-120 58-250 170-330 262z" fill="${g2}"/><path d="M-46 8Q-96 20-140 62T-262 172L-330 246-330 262-250 196-128 84-46 40z" fill="${g1}"/><path d="${seq(16,i=>{const y=46+i*13;return dot(-70-i*14+r()*22,y+r()*16,5+r()*6)})}" fill="${mix(g2,'#12301c',snow?.06:.3)}"/>
+<path d="M-50 14H4V262H-50z" fill="${stone}"/>${metro?`<path d="M-50 24H4v12H-50z" fill="#f2c230"/><path d="${seq(5,i=>`M${-48+i*11} 36l8-12h5l-8 12z`)}" fill="#22262e"/>`:`<path d="${seq(kind==='brick'?14:7,i=>brick?`M-50 ${36+i*16}H4M${i%2?-32:-14} ${20+i*16}v16`:`M-50 ${44+i*32}H4`)}" stroke="${sd}" stroke-width="1.300" fill="none"/>`}<path d="M-6 14H4V262H-6z" fill="${sd}"/><path d="M-50 14h3v248h-3z" fill="${sl}"/><path d="M-57 6H8v10H-57z" fill="${sl}"/><path d="M-57 13H8v3H-57z" fill="${sd}"/><path d="${rr(-41,72,30,40,2)}" fill="${mix(sd,'#0b0e14',.3)}"/><path d="${rr(-39,74,26,36,1)}" fill="${sl}"/><path d="M-26 79l8 16h-16z" fill="#f2c230"/><path d="M-26.800 84h1.600v6h-1.600zM-26.800 91h1.600v1.600h-1.600z" fill="#22262e"/><path d="M-35 100h18M-35 104h12" stroke="${sd}" stroke-width="1.500"/>
+${snow?`<path d="M-59 8q6-9 20-8t24-1 25 4v5z" fill="#fff"/><path d="${seq(7,i=>`M${-54+i*9} 16h5l-2.500 ${8+i%3*5}z`)}" fill="#e6f3ff"/>`:brick||kind==='conc'?`<path d="M-50 16q4 14 1 26t4 24q3-12 1-24t5-26z" fill="${g2}"/><path d="${seq(7,i=>dot(-47+r()*7,20+i*7,3))}" fill="${g1}"/>`:''}`;
+ r=RND(99);
+ return`<g id="tn"><defs><clipPath id="tc"><path d="M0 0H1200V310H0z"/></clipPath><pattern id="tb" width="24" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h24v12H0z" fill="${wall}"/><path d="M1 1h10v4H1zM7 7h10v4H7z" fill="${mix(wall,'#c98a68',.22)}"/><path d="M13 1h10v4H13z" fill="${mix(wall,'#1a0f0c',.2)}"/><path d="M0 .5h24M0 6.500h24M.5 0v6M12.500 0v6M6.500 6v6M18.500 6v6" stroke="${line}" stroke-width=".900"/></pattern>${G2('ts',[0,'#05070b',.62],[.22,'#05070b',.1],[.6,'#05070b',.12],[1,'#05070b',.6])}<radialGradient id="tg"><stop offset="0" stop-color="${led}" stop-opacity=".5"/><stop offset=".5" stop-color="${led}" stop-opacity=".17"/><stop offset="1" stop-color="${led}" stop-opacity="0"/></radialGradient></defs>
+${mouth}<g transform="translate(1200) scale(-1 1)">${mouth.replace(/M-26.800 84.*?fill="#22262e"\/>/,'')}</g>
+<path d="M0 0H1200V310H0z" fill="${rock}"/><path d="M0 7q150 7 300 0t300 0 300 0 300 0M0 18q120-6 240 0t240 0 240 0 240 0 240 0" stroke="${mix(rock,'#0b0d12',.35)}" stroke-width="3" fill="none"/><path d="${seq(46,i=>{const X=8+i*26+r()*12,Y=4+r()*17,w=5+r()*8;return`M${n1(X)} ${n1(Y)}l${n1(w*.6)}-3 ${n1(w*.6)} 2 1 4-${n1(w)} 1z`})}" fill="${mix(rock,'#ffffff',.2)}"/>
+<path d="M0 27H1200V40H0z" fill="${brick?'#8f7862':mix(wall,'#ffffff',.38)}"/><path d="${seq(brick?80:20,i=>`M${i*(brick?15:60)} 27v13`)}" stroke="${line}" stroke-width="1"/><path d="M0 40H1200V262H0z" fill="${brick?'url(#tb)':wall}"/>${brick?'<path d="M0 204H1200V262H0z" fill="#7d6b5a"/><path d="M0 204H1200v4H0z" fill="#a08a70"/>':metro?`<path d="M0 190H1200V262H0z" fill="${mix(wall,'#ffffff',.18)}"/><path d="M0 190H1200v5H0z" fill="#c33a4a"/>`:rail?`<path d="M0 206H1200v3H0z" fill="${hi}"/>`:`<path d="M0 98h1200M0 156h1200" stroke="${line}" stroke-width="1" opacity=".7"/>`}<path d="M0 40H1200V262H0z" fill="url(#ts)"/>
+<path d="M0 262H1200V310H0z" fill="${rail?'#5d656f':metro?'#4f5660':'#4b484a'}"/><path d="M0 236H1200v26H0z" fill="${mix(lo,'#0b0e14',.25)}"/><path d="M0 235H1200v4H0z" fill="${mix(lo,'#ffffff',.35)}"/><path d="M0 298H1200v12H0z" fill="${dk}"/><path d="M0 297H1200v2H0z" fill="${mix(lo,'#ffffff',.25)}"/>
+<g clip-path="url(#tc)"><g id="tw">${seq(11,seg)}</g></g>
+<path d="M0 121h1200M0 126h1200M0 131h1200" stroke="${dk}" stroke-width="2.600"/><path d="M0 120.300h1200M0 125.300h1200" stroke="${hi}" stroke-width=".700" opacity=".7"/><path d="M0 136h1200" stroke="${rail?'#c9d1da':'#a8482e'}" stroke-width="2"/><path d="M0 211h1200M0 222h1200" stroke="${mix(lo,'#ffffff',.42)}" stroke-width="2"/>${wire?`<path d="M0 65.500h1200" stroke="#d29a62" stroke-width="2.200"/><path d="M0 63.500h1200" stroke="${mix(dk,'#ffffff',.35)}" stroke-width="2.200"/>`:''}
+<path d="M0 270h1200v3H0z" fill="#aab3bd"/><path d="M0 273h1200v2.500H0z" fill="#4b525c"/><path d="M0 280h1200v2.500H0z" fill="#c3cbd4"/><path d="M0 282.500h1200v3H0z" fill="#4b525c"/></g>`;
+}
+/* 隧道裡打在列車上的燈光與車頭燈 */
+const tunnelLight=t=>{const x={yuf:1006,gin:1010,sun:1018,nex:1020}[R().cls]||1036;return`<g id="tl"><defs>${G2('td',[0,'#060a16',.34],[.6,'#060a16',.14],[1,'#060a16',.36])}<linearGradient id="tp"><stop offset="0" stop-color="#fff0c4" stop-opacity="0"/><stop offset=".5" stop-color="#fff0c4" stop-opacity=".2"/><stop offset="1" stop-color="#fff0c4" stop-opacity="0"/></linearGradient><linearGradient id="th"><stop offset="0" stop-color="#fff4cc" stop-opacity=".5"/><stop offset="1" stop-color="#fff4cc" stop-opacity="0"/></linearGradient></defs><path d="M0 40H1200V285H0z" fill="url(#td)"/><g clip-path="url(#tc)"><g id="tq">${seq(7,k=>`<path d="M${k*240+66} 88h60l50 180h-160z" fill="url(#tp)"/>`)}</g></g></g>${t==='night'?'':`<path id="tb2" d="M${x} 222L1210 178v106L${x} 230z" fill="url(#th)"/>`}`};
 function scene(){
  const t=tod(),q=sea(),key=R().cls+q+!!R().mild+t;if(art===key)return;art=key;
  const[defs,car]=(ARTS[R().cls]||hokutoArt)().split('<g id="train">');
  const lamp=t==='night'?'<path d="M1030 226l170-34v84z" fill="#fff3c4" opacity=".28"/>':'',cast=CAST[t]?`<rect id="cast" width="1200" height="310" fill="${CAST[t]}"/>`:'';
- $('scene').innerHTML=defs+land()+'<g id="sta"></g>'+WALL+'<g id="cons"><g id="train"><path d="M-200 268H1034l-14 9H-200z" fill="#0b0f18" opacity=".42"/>'+car+lamp+'</g>'+cast+falling(q)+'</g>';$('scene').setAttribute('aria-label',R().alt)}
+ $('scene').innerHTML=defs+land()+'<g id="sta"></g>'+tunnelArt()+'<g id="cons"><g id="train"><path d="M-200 268H1034l-14 9H-200z" fill="#0b0f18" opacity=".42"/>'+car+lamp+'</g>'+cast+falling(q)+'</g>'+tunnelLight(t);$('scene').setAttribute('aria-label',R().alt)}
 
 /* ---- KATO 模式：一顆按鈕輪流播發車、進站，播完自動前進；kp 是下一個要播的廣播 ---- */
 let trail=[];
