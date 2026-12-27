@@ -1,10 +1,8 @@
-"""產生 voice-en.js（男聲 rms）與 voice-en-f.js（女聲 slt）：用 Flite 預先合成英文廣播片段。
+"""產生 voice/m-en-*.js（男聲 rms）與 voice/f-en-*.js（女聲 slt）：用 Flite 預先合成英文廣播片段。
 
 需求：apt install flite，pip install numpy，以及 ffmpeg
-用法：python make_voice_en.py m|f   （輸出到上一層）
+用法：python make_voice_en.py m|f   （分包見 packs.py）
 """
-import base64
-import json
 import pathlib
 import re
 import subprocess
@@ -14,7 +12,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-VOICE, OUT, VAR = {"m": ("rms", "voice-en.js", "VOICE_EN"), "f": ("slt", "voice-en-f.js", "VOICE_EN_F")}[sys.argv[1]]
+import packs
+
+VOICE = {"m": "rms", "f": "slt"}[sys.argv[1]]
 
 # 站名與發音（CMU 音素）；順序要和 index.html 的 ST 一致
 ST = [
@@ -98,8 +98,43 @@ ST = [
     ("Taiji", "t ay1 jh iy0"),
     ("Kii-Katsuura", "k iy1 k aa0 t s uw1 r aa0"),
     ("Shingu", "sh ih1 n g uw0"),
+    ("Fukuyama", "f uw0 k uw0 y aa1 m aa0"),
+    ("Onomichi", "ow0 n ow1 m iy0 ch iy0"),
+    ("Hiroshima", "hh iy0 r ow1 sh iy0 m aa0"),
+    ("Miyajimaguchi", "m iy0 y aa1 jh iy0 m aa0 g uw1 ch iy0"),
+    ("Iwakuni", "iy0 w aa1 k uw0 n iy0"),
+    ("Yanai", "y aa1 n ay0"),
+    ("Tokuyama", "t ow0 k uw0 y aa1 m aa0"),
+    ("Shin-Yamaguchi", "sh ih1 n y aa0 m aa0 g uw1 ch iy0"),
+    ("Shimonoseki", "sh iy0 m ow0 n ow0 s eh1 k iy0"),
+    ("Mishima", "m iy1 sh iy0 m aa0"),
+    ("Mishima-Tamachi", "m iy1 sh iy0 m aa0 t aa1 m aa0 ch iy0"),
+    ("Daiba", "d ay1 b aa0"),
+    ("Izu-Nagaoka", "iy1 z uw0 n aa0 g aa1 ow0 k aa0"),
+    ("Ohito", "ow1 hh iy0 t ow0"),
+    ("Shuzenji", "sh uw0 z eh1 n jh iy0"),
+    ("Numazu", "n uw1 m aa0 z uw0"),
+    ("Fuji", "f uw1 jh iy0"),
+    ("Shizuoka", "sh iy0 z uw0 ow1 k aa0"),
+    ("Hamamatsu", "hh aa0 m aa0 m aa1 t s uw0"),
+    ("Kojima", "k ow1 jh iy0 m aa0"),
+    ("Sakaide", "s aa0 k aa1 iy0 d ey0"),
+    ("Takamatsu", "t aa0 k aa1 m aa0 t s uw0"),
+    ("Tosu", "t ow1 s uw0"),
+    ("Kurume", "k uw1 r uw0 m ey0"),
+    ("Hita", "hh iy1 t aa0"),
+    ("Amagase", "aa0 m aa0 g aa1 s ey0"),
+    ("Bungo-Mori", "b uh1 n g ow0 m ao1 r iy0"),
+    ("Yufuin", "y uw1 f uw0 iy0 n"),
+    ("Oita", "ow1 iy0 t aa0"),
+    ("Beppu", "b eh1 p uw0"),
+    ("Hakata", "hh aa0 k aa1 t aa0"),
+    ("Shin-Yokohama", "sh ih1 n y ow0 k ow0 hh aa1 m aa0"),
+    ("Nagoya", "n aa1 g ow0 y aa0"),
+    ("Shin-Kobe", "sh ih1 n k ow1 b ey0"),
+    ("Kokura", "k ow0 k uw1 r aa0"),
 ]
-TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63, 64, 79)
+TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63, 64, 79, 66, 88, 94, 101, 109, 110)
 WORDS = {n: p for n, p in ST if p}
 WORDS.update({
     "Hokuto": "hh ow1 k uw0 t ow0",
@@ -148,7 +183,6 @@ WORDS.update({
     "Hakone": "hh aa0 k ow1 n eh0",
     "Tozan": "t ow1 z aa0 n",
     "Daiyuzan": "d ay1 y uw0 z aa0 n",
-    "Numazu": "n uw1 m aa0 z uw0",
     "Izukyu": "iy1 z uw0 k y uw0",
     "Spacia": "s p ey1 sh iy0 aa0",
     "Skytree": "s k ay1 t r iy0",
@@ -177,6 +211,60 @@ WORDS.update({
     "Kisei": "k iy1 s ey0",
     "Kumanoshi": "k uw0 m aa0 n ow1 sh iy0",
     "Yusei": "y uw1 s ey0",
+    "Fukuen": "f uw0 k uw1 eh0 n",
+    "Kure": "k uw1 r ey0",
+    "Kabe": "k aa1 b ey0",
+    "Miyajima": "m iy0 y aa1 jh iy0 m aa0",
+    "Gantoku": "g aa1 n t ow0 k uw0",
+    "Nishikigawa": "n iy0 sh iy0 k iy0 g aa1 w aa0",
+    "Seiryu": "s ey1 r y uw0",
+    "Yamaguchi": "y aa0 m aa0 g uw1 ch iy0",
+    "Ube": "uw1 b ey0",
+    "Moji": "m ow1 jh iy0",
+    "Amagi": "aa1 m aa0 g iy0",
+    "Yugashima": "y uw0 g aa1 sh iy0 m aa0",
+    "Gotemba": "g ow0 t eh1 m b aa0",
+    "Minobu": "m iy0 n ow1 b uw0",
+    "Shizutetsu": "sh iy0 z uw0 t eh1 t s uw0",
+    "Enshu": "eh1 n sh uw0",
+    "Yosan": "y ow1 s aa0 n",
+    "Matsuyama": "m aa0 t s uw0 y aa1 m aa0",
+    "Kotoku": "k ow1 t ow0 k uw0",
+    "Kotoden": "k ow0 t ow0 d eh1 n",
+    "Kyushu": "k y uw1 sh uw0",
+    "Nagasaki": "n aa0 g aa0 s aa1 k iy0",
+    "Kagoshima": "k aa0 g ow1 sh iy0 m aa0",
+    "Hitahikosan": "hh iy1 t aa0 hh iy0 k ow1 s aa0 n",
+    "Nippo": "n iy1 p ow0",
+    "Hohi": "hh ow1 hh iy0",
+    "Nakatsu": "n aa1 k aa0 t s uw0",
+    "Joetsu": "jh ow1 eh0 t s uw0",
+    "Hokuriku": "hh ow0 k uw1 r iy0 k uw0",
+    "Tohoku": "t ow1 hh ow0 k uw0",
+    "Kansai": "k aa1 n s ay0",
+    "Meitetsu": "m ey1 t eh0 t s uw0",
+    "Hakubi": "hh aa1 k uw0 b iy0",
+    "Hiroden": "hh iy1 r ow0 d eh0 n",
+    "Seto": "s eh1 t ow0",
+    "Izumo": "iy1 z uw0 m ow0",
+    "Saphir": "s aa0 f iy1 r",
+    "Yufuin-no-Mori": "y uw1 f uw0 iy0 n n ow0 m ow1 r iy0",
+    "Nozomi": "n ow0 z ow1 m iy0",
+    "Komagatake": "k ow0 m aa0 g aa0 t aa1 k ey0",
+    "Uchiura": "uw0 ch iy0 uw1 r aa0",
+    "Tarumae": "t aa0 r uw0 m aa1 eh0",
+    "Takahashi": "t aa0 k aa0 hh aa1 sh iy0",
+    "Daisen": "d ay1 s eh0 n",
+    "Chugoku": "ch uw1 g ow0 k uw0",
+    "Sagami": "s aa0 g aa1 m iy0",
+    "Oshima": "ow1 sh iy0 m aa0",
+    "Sumida": "s uw1 m iy0 d aa0",
+    "Nikko": "n iy1 k ow0",
+    "Karekinada": "k aa0 r ey0 k iy0 n aa1 d aa0",
+    "Hashiguiiwa": "hh aa0 sh iy0 g uw1 iy0 iy0 w aa0",
+    "Akashi": "aa1 k aa0 sh iy0",
+    "Jion": "jh iy1 ow0 n",
+    "Yufudake": "y uw1 f uw0 d aa0 k ey0",
 })
 CHANGE = "Please change here for "
 c = {
@@ -264,10 +352,97 @@ c = {
     "tr_70": CHANGE + "the Osaka Loop line, the Yamatoji line, the Kintetsu line, and the subway.",
     "tr_71": CHANGE + "the Wakayama line, and the Kishigawa line.",
     "tr_79": CHANGE + "the Kisei line for Kumanoshi.",
+    "tr_80": CHANGE + "the Sanyo Shinkansen, and the Fukuen line.",
+    "tr_82": CHANGE + "the Sanyo Shinkansen, the Kure line, the Kabe line, the Geibi line, and the Hiroden streetcars.",
+    "tr_83": "Passengers for Miyajima, please take the ferry.",
+    "tr_84": CHANGE + "the Gantoku line, and the Nishikigawa Seiryu line.",
+    "tr_86": CHANGE + "the Sanyo Shinkansen, and the Gantoku line.",
+    "tr_87": CHANGE + "the Sanyo Shinkansen, the Yamaguchi line, and the Ube line.",
+    "tr_88": CHANGE + "the Sanin line, and trains for Moji and Kokura.",
+    "tr_89": CHANGE + "the Tokaido Shinkansen, and the Tokaido line for Numazu.",
+    "tr_94": "Passengers for Amagi and Yugashima, please take the bus.",
+    "tr_95": CHANGE + "the Gotemba line.",
+    "tr_96": CHANGE + "the Minobu line.",
+    "tr_97": CHANGE + "the Tokaido Shinkansen, and the Shizutetsu line.",
+    "tr_98": CHANGE + "the Tokaido Shinkansen, and the Enshu Railway.",
+    "tr_100": CHANGE + "the Yosan line for Matsuyama.",
+    "tr_101": CHANGE + "the Yosan line, the Kotoku line, and the Kotoden line.",
+    "tr_102": CHANGE + "the Kyushu Shinkansen, and the Nagasaki line.",
+    "tr_103": CHANGE + "the Kyushu Shinkansen, and the Kagoshima line.",
+    "tr_104": CHANGE + "the Hitahikosan line.",
+    "tr_108": CHANGE + "the Nippo line, and the Hohi line.",
+    "tr_109": CHANGE + "the Nippo line for Nakatsu and Kokura.",
+    "tr_110": CHANGE + "the Sanyo Shinkansen, the Kyushu Shinkansen, the Kagoshima line, and the subway.",
+    "trz_22": CHANGE + "the Tohoku, Joetsu, and Hokuriku Shinkansen, the Yamanote line, the Chuo line, and the subway.",
+    "trz_23": CHANGE + "the Yamanote line, the Keihin-Tohoku line, and the Keikyu line.",
+    "trz_111": CHANGE + "the Yokohama line, the Sotetsu line, the Tokyu line, and the subway.",
+    "trz_112": CHANGE + "the Chuo line, the Kansai line, the Meitetsu line, the Kintetsu line, and the subway.",
+    "trz_64": CHANGE + "the Nara line, the Sagano line, the Kosei line, the Kintetsu line, and the subway.",
+    "trz_65": CHANGE + "the Tokaido line, the Osaka Higashi line, and the Midosuji subway line.",
+    "trz_113": CHANGE + "the subway.",
+    "trz_30": CHANGE + "the Seto-Ohashi line, the Tsuyama line, the Hakubi line, and the Momotaro line.",
+    "trz_82": CHANGE + "the Sanyo line, the Kure line, the Kabe line, the Geibi line, and the Hiroden streetcars.",
+    "trz_114": CHANGE + "the Nippo line, the Hitahikosan line, and the monorail.",
+    "trz_110": CHANGE + "the Kyushu Shinkansen, the Kagoshima line, and the subway.",
+    "thanks_k": "Thank you for traveling with JR Kyushu today.",
+    "bye_k": "Thank you for traveling with JR Kyushu.",
+    "thanks_z": "Welcome aboard the Shinkansen.",
+    "bye_z": "Thank you for traveling with us on the Shinkansen.",
+    "svc_sunseto": "the limited express Sunrise Seto,",
+    "svc_sunizumo": "the limited express Sunrise Izumo,",
+    "svc_saphir": "the limited express Saphir Odoriko,",
+    "svc_yufuin": "the limited express Yufuin-no-Mori,",
+    "svc_nozomi": "the Nozomi super express,",
+    "berth": "Please check the number on your berth ticket before using your bed.",
+    "shower": "If you would like to use the shower room, please purchase a shower card.",
+    "green": "All seats on this train are reserved green car seats.",
+    "cafeteria": "The cafeteria is open in car number 4. Please feel free to visit.",
+    "allres": "All seats on this train are reserved.",
+    "buffet": "Boxed meals and drinks are available at the buffet on this train.",
+    "zfree": "Cars number 1 and 2 are for passengers without seat reservations.",
+    "zlug": "If you have oversized baggage, please reserve a seat with an oversized baggage area.",
+    "t_morning": "Good morning.",
+    "t_day": "Good afternoon.",
+    "t_night": "Good evening.",
+    "i_late5": "This train is running about 5 minutes late. We apologize for the inconvenience.",
+    "i_late15": "This train is running about 15 minutes late. We apologize for the inconvenience.",
+    "i_snow": "We are running at reduced speed because of snow. We may arrive later than scheduled.",
+    "i_wind": "We are running at reduced speed because of strong winds. We may arrive later than scheduled.",
+    "i_rain": "We are running at reduced speed because of heavy rain. We may arrive later than scheduled.",
+    "i_stop": "We have stopped at a red signal. Please wait until the train departs.",
+    "i_brake": "The train will make an emergency stop. Please be careful.",
+    "i_deer": "We have made an emergency stop because deer have entered the track. We are now checking for safety. Please wait.",
+    "i_go": "Thank you for waiting. The track is clear, and we will now resume service.",
+    "i_move": "Thank you for waiting. We will be departing shortly.",
+    "i_sorry": "We apologize for the delay.",
+    "i_sale": "Our staff will now come through the train with boxed meals, drinks, and souvenirs.",
+    "g_koma": "You can now see Mount Komagatake from the window.",
+    "g_uchi": "You can now see Uchiura Bay from the window. It is also called Volcano Bay.",
+    "g_taru": "You can now see Mount Tarumae from the window.",
+    "g_tree": "You can now see Tokyo Skytree from the window.",
+    "g_taka": "You can now see the Takahashi River from the window.",
+    "g_dai": "You can now see Mount Daisen, the highest mountain in the Chugoku region.",
+    "g_shin": "You can now see Lake Shinji from the window. It is well known for its sunsets.",
+    "g_saga": "You can now see Sagami Bay from the window.",
+    "g_oshima": "On a clear day, you can see Izu Oshima island from the window.",
+    "g_fuji": "On a clear day, you can see Mount Fuji from the window.",
+    "g_sumida": "We are now crossing the Sumida River.",
+    "g_nikko": "You can now see the mountains of Nikko from the window.",
+    "g_kareki": "You can now see the Karekinada coast from the window.",
+    "g_hashi": "You can now see the line of rocks called Hashiguiiwa from the window.",
+    "g_akashi": "You can now see the Akashi Strait bridge from the window.",
+    "g_miya": "You can now see the island of Miyajima from the window.",
+    "g_seto": "You can now see the Seto Inland Sea from the window.",
+    "g_ohashi": "We are now crossing the Great Seto Bridge. You can see the Seto Inland Sea below.",
+    "g_jion": "You can now see Jion waterfall from the window.",
+    "g_yufu": "You can now see Mount Yufudake from the window.",
+    "g_beppu": "You can now see Beppu Bay from the window.",
+    "g_zfuji": "On a clear day, you can see Mount Fuji from the window.",
+    "g_himeji": "You can now see Himeji Castle, a World Heritage Site, from the window.",
 }
-for i in range(1, 55):
+for i in range(1, 65):
     c[f"num_{i}"] = f"number {i},"
-for i in range(1, 12):
+for i in range(1, 20):
     c[f"in_{i}"] = f"Now approaching platform {i},"
     c[f"out_{i}"] = f"Departing from platform {i},"
 for i, (n, _) in enumerate(ST):
@@ -314,10 +489,4 @@ if __name__ == "__main__":
         lex = pathlib.Path(tmp, "lex")
         lex.write_text("".join(f"{ALIAS[w]} : {p}\n" for w, p in WORDS.items()))
         audio = list(pool.map(lambda kv: synth(kv[1], str(lex), tmp, kv[0]), c.items()))
-    rows = [f" {json.dumps('e_' + k)}:{json.dumps([t, base64.b64encode(a).decode()])}"
-            for (k, t), a in zip(c.items(), audio)]
-    out = pathlib.Path(__file__).resolve().parent.parent / OUT
-    out.write_text("// 由 tools/make_voice_en.py 產生，請勿手動編輯。\n"
-                   f"// 語音：Flite cmu_us_{VOICE} (c) Carnegie Mellon University\n"
-                   "window." + VAR + "={\n" + ",\n".join(rows) + "\n};\n", encoding="utf-8")
-    print(len(c), "clips", out.stat().st_size, "bytes")
+    packs.write(sys.argv[1], "en", c, audio, f"Flite cmu_us_{VOICE} (c) Carnegie Mellon University")
