@@ -21,6 +21,7 @@ STATIONS = {
     "noz": {22, 23, 111, 112, 64, 65, 113, 30, 82, 114, 110},
     "kum": {*r(115, 150)},
     "hir": {*r(150, 206)},
+    "nag": {*r(206, 244)},
 }
 # 片段名稱（或開頭）屬於哪一種車；沒列到的放 base
 OWN = {
@@ -36,9 +37,10 @@ OWN = {
     "noz": "nozomi thanks_z bye_z zfree zlug trz g_zfuji g_himeji",
     "kum": "kma kmb kthanks kbye kthis kfare kbell khold khurry krush kcar kterm knoride kyel klatea klateb ksignal ksorry g_kumajo",
 }
-# 路面電車共用的句子：熊本市電以 k 開頭、廣島電鐵以 h 開頭
+# 路面電車共用的句子：熊本市電以 k 開頭、廣島電鐵以 h、長崎電氣軌道以 n 開頭
 TRAM = "kthis kbell khold khurry krush kcar kterm knoride kyel klatea klateb ksignal ksorry".split()
 OWN["hir"] = " ".join(["hr1 hr2 hthanks hbye hfare g_dome g_itsuku", *("h" + k[1:] for k in TRAM)])
+OWN["nag"] = " ".join(["na1 na3 na5 nthanks nbye nfare g_dejima g_port", *("n" + k[1:] for k in TRAM)])
 OWNER = {k: p for p, ks in OWN.items() for k in ks.split()}
 
 

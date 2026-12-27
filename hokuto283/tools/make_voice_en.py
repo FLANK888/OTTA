@@ -224,8 +224,46 @@ ST = [
     ("Kaigandori", "k ay1 g aa0 n d ow0 r iy0"),
     ("Moto-Ujina-guchi", "m ow1 t ow0 uw0 jh iy1 n aa0 g uw1 ch iy0"),
     ("Hiroshima Port", None),
+    ("Akasako", "aa0 k aa1 s aa0 k ow0"),
+    ("Sumiyoshi", "s uw0 m iy1 y ow0 sh iy0"),
+    ("Showamachi-dori", "sh ow1 w aa0 m aa1 ch iy0 d ow1 r iy0"),
+    ("Chitosemachi", "ch iy0 t ow1 s eh0 m aa1 ch iy0"),
+    ("Wakabamachi", "w aa0 k aa1 b aa0 m aa1 ch iy0"),
+    ("Nagasaki University", None),
+    ("Iwayabashi", "iy0 w aa1 y aa0 b aa0 sh iy0"),
+    ("Urakami-shako", "uw0 r aa1 k aa0 m iy0 sh aa1 k ow0"),
+    ("Ohashi", "ow1 hh aa0 sh iy0"),
+    ("Peace Park", None),
+    ("Atomic Bomb Museum", None),
+    ("University Hospital", None),
+    ("Urakami Station", None),
+    ("Morimachi", "m ow1 r iy0 m aa1 ch iy0"),
+    ("Stadium City North", None),
+    ("Stadium City South", None),
+    ("Yachiyomachi", "y aa1 ch iy0 y ow0 m aa1 ch iy0"),
+    ("Nagasaki Station", None),
+    ("Gotomachi", "g ow0 t ow1 m aa1 ch iy0"),
+    ("Ohato", "ow1 hh aa0 t ow0"),
+    ("Dejima", "d eh1 jh iy0 m aa0"),
+    ("Shinchi Chinatown", "sh ih1 n ch iy0 ch ay1 n ah0 t aw1 n"),
+    ("Nishi-hamanomachi", "n iy1 sh iy0 hh aa0 m aa1 n ow0 m aa1 ch iy0"),
+    ("Kanko-dori", "k aa1 n k ow0 d ow1 r iy0"),
+    ("Shianbashi", "sh iy1 aa0 n b aa0 sh iy0"),
+    ("Sofukuji", "s ow1 f uw0 k uw0 jh iy0"),
+    ("Hamanomachi Arcade", "hh aa0 m aa1 n ow0 m aa1 ch iy0 aa0 r k ey1 d"),
+    ("Meganebashi", "m eh1 g aa0 n eh0 b aa0 sh iy0"),
+    ("City Hall", None),
+    ("Suwa Shrine", "s uw1 w aa0 sh r ay1 n"),
+    ("Shindaikumachi", "sh ih1 n d ay0 k uw0 m aa1 ch iy0"),
+    ("Shin-nakagawamachi", "sh ih1 n n aa1 k aa0 g aa0 w aa0 m aa1 ch iy0"),
+    ("Hotarujaya", "hh ow0 t aa1 r uw0 jh aa0 y aa0"),
+    ("Sakuramachi", "s aa0 k uw1 r aa0 m aa1 ch iy0"),
+    ("Medical Center", None),
+    ("Oura Kaigan-dori", "ow1 uw0 r aa0 k ay1 g aa0 n d ow1 r iy0"),
+    ("Oura Cathedral", "ow1 uw0 r aa0 k ah0 th iy1 d r ah0 l"),
+    ("Ishibashi", "iy0 sh iy1 b aa0 sh iy0"),
 ]
-TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63, 64, 79, 66, 88, 94, 101, 109, 110, 115, 140, 141, 150, 187, 205)
+TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63, 64, 79, 66, 88, 94, 101, 109, 110, 115, 140, 141, 150, 187, 205, 206, 231, 238, 243)
 WORDS = {n: p for n, p in ST if p}
 WORDS.update({
     "Hokuto": "hh ow1 k uw0 t ow0",
@@ -323,6 +361,7 @@ WORDS.update({
     "Kotoku": "k ow1 t ow0 k uw0",
     "Kotoden": "k ow0 t ow0 d eh1 n",
     "Kyushu": "k y uw1 sh uw0",
+    "Goto": "g ow0 t ow1",
     "Nagasaki": "n aa0 g aa0 s aa1 k iy0",
     "Kagoshima": "k aa0 g ow1 sh iy0 m aa0",
     "Hitahikosan": "hh iy1 t aa0 hh iy0 k ow1 s aa0 n",
@@ -573,6 +612,21 @@ c = {
     "tr_187": "Please change here for the ferry to Miyajima.",
     "tr_188": CHANGE + "the Astram line.",
     "tr_205": CHANGE + "boats on the Inland Sea.",
+    "svc_na1": "the number 1 streetcar,",
+    "svc_na3": "the number 3 streetcar,",
+    "svc_na5": "the number 5 streetcar,",
+    "g_dejima": "You can now see the restored buildings of Dejima from the window.",
+    "g_port": "You can now see Nagasaki Port from the window.",
+    "tr_215": "Please get off here for the Peace Park.",
+    "tr_216": "Please get off here for the Atomic Bomb Museum.",
+    "tr_218": CHANGE + "the Nagasaki line.",
+    "tr_223": CHANGE + "the Nishi Kyushu Shinkansen and the Nagasaki line.",
+    "tr_225": CHANGE + "boats to the Goto Islands.",
+    "tr_226": "Please get off here for Dejima.",
+    "tr_227": CHANGE + "trams to Akasako and Ishibashi.",
+    "tr_228": CHANGE + "trams to Sofukuji and Hotarujaya.",
+    "tr_233": "Please get off here for the Spectacles Bridge.",
+    "tr_242": "Please get off here for Oura Cathedral and Glover Garden.",
 }
 for i in range(1, 65):
     c[f"num_{i}"] = f"number {i},"
@@ -618,10 +672,13 @@ def synth(text, lex, tmp, k):
                           input=x.astype("<f4").tobytes(), stdout=subprocess.PIPE, check=True).stdout
 
 
-c |= {"h" + k[1:]: t for k, t in c.items() if k in packs.TRAM}
+c |= {p + k[1:]: t for p in "hn" for k, t in c.items() if k in packs.TRAM}
 c |= {"hthanks": "Thank you for riding Hiroden today.",
       "hbye": "Thank you for riding Hiroden.",
-      "hfare": "The fare is 240 yen for adults and 120 yen for children, for any distance."}
+      "hfare": "The fare is 240 yen for adults and 120 yen for children, for any distance.",
+      "nthanks": "Thank you for riding the Nagasaki streetcar today.",
+      "nbye": "Thank you for riding the Nagasaki streetcar.",
+      "nfare": "The fare is 150 yen for adults and 80 yen for children, for any distance. Please pay when you get off."}
 
 
 if __name__ == "__main__":
