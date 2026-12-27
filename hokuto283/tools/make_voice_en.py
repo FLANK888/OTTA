@@ -1,7 +1,7 @@
 """產生 voice/m-en-*.js（男聲 rms）與 voice/f-en-*.js（女聲 slt）：用 Flite 預先合成英文廣播片段。
 
 需求：apt install flite，pip install numpy，以及 ffmpeg
-用法：python make_voice_en.py m|f   （分包見 packs.py）
+用法：python make_voice_en.py m|f [only=分包]   （分包見 packs.py）
 """
 import pathlib
 import re
@@ -133,8 +133,43 @@ ST = [
     ("Nagoya", "n aa1 g ow0 y aa0"),
     ("Shin-Kobe", "sh ih1 n k ow1 b ey0"),
     ("Kokura", "k ow0 k uw1 r aa0"),
+    ("Tasakibashi", "t aa1 s aa0 k iy0 b aa1 sh iy0"),
+    ("Nihongiguchi", "n iy1 hh ow0 n g iy0 g uw1 ch iy0"),
+    ("Kumamoto Station", None),
+    ("Gionbashi", "g iy0 ow1 n b aa0 sh iy0"),
+    ("Gofukumachi", "g ow0 f uw1 k uw0 m aa1 ch iy0"),
+    ("Kawaramachi", "k aa0 w aa1 r aa0 m aa1 ch iy0"),
+    ("Keitokuko-mae", "k ey1 t ow0 k uw0 k ow1 m aa0 ey0"),
+    ("Karashimacho", "k aa0 r aa1 sh iy0 m aa0 ch ow1"),
+    ("Hanabatacho", "hh aa0 n aa1 b aa0 t aa0 ch ow1"),
+    ("Kumamoto Castle and City Hall", None),
+    ("Toricho-suji", "t ow1 r iy0 ch ow0 s uw1 jh iy0"),
+    ("Suidocho", "s uw0 iy1 d ow0 ch ow0"),
+    ("Kuhonji-kosaten", "k uw1 hh ow0 n jh iy0 k ow1 s aa0 t eh0 n"),
+    ("Kotsukyoku-mae", "k ow1 t s uw0 k y ow1 k uw0 m aa0 ey0"),
+    ("Misotenjin-mae", "m iy1 s ow0 t eh1 n jh iy0 n m aa0 ey0"),
+    ("Shin-Suizenji Station", None),
+    ("Kokubu", "k ow1 k uw0 b uw0"),
+    ("Suizenji Park", None),
+    ("Shiritsu-Taiikukan-mae", "sh iy1 r iy0 t s uw0 t ay1 iy0 k uw0 k aa0 n m aa0 ey0"),
+    ("Shogyokoko-mae", "sh ow1 g y ow0 k ow1 k ow0 m aa0 ey0"),
+    ("Hatchobaba", "hh aa0 ch ow1 b aa0 b aa0"),
+    ("Kuwamizu-kosaten", "k uw0 w aa1 m iy0 z uw0 k ow1 s aa0 t eh0 n"),
+    ("Kengunko-mae", "k eh1 n g uw0 n k ow1 m aa0 ey0"),
+    ("Doshokubutsuen-iriguchi", "d ow1 sh ow0 k uw0 b uw1 t s uw0 eh0 n iy0 r iy0 g uw1 ch iy0"),
+    ("Kengunkoban-mae", "k eh1 n g uw0 n k ow1 b aa0 n m aa0 ey0"),
+    ("Kengunmachi", "k eh1 n g uw0 n m aa1 ch iy0"),
+    ("Kami-Kumamoto", "k aa1 m iy0 k uw0 m aa0 m ow1 t ow0"),
+    ("Kenritsu-Taiikukan-mae", "k eh1 n r iy0 t s uw0 t ay1 iy0 k uw0 k aa0 n m aa0 ey0"),
+    ("Honmyoji-iriguchi", "hh ow1 n m y ow0 jh iy0 iy0 r iy0 g uw1 ch iy0"),
+    ("Sugidomo", "s uw0 g iy1 d ow0 m ow0"),
+    ("Daniyamamachi", "d aa1 n iy0 y aa0 m aa0 m aa1 ch iy0"),
+    ("Urusanmachi", "uw0 r uw1 s aa0 n m aa1 ch iy0"),
+    ("Shinmachi", "sh ih1 n m aa0 ch iy0"),
+    ("Senbabashi", "s eh1 n b aa0 b aa1 sh iy0"),
+    ("Nishi-Karashimacho", "n iy1 sh iy0 k aa0 r aa1 sh iy0 m aa0 ch ow1"),
 ]
-TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63, 64, 79, 66, 88, 94, 101, 109, 110)
+TERMINALS = (0, 15, 16, 22, 25, 29, 30, 42, 53, 54, 61, 63, 64, 79, 66, 88, 94, 101, 109, 110, 115, 140, 141)
 WORDS = {n: p for n, p in ST if p}
 WORDS.update({
     "Hokuto": "hh ow1 k uw0 t ow0",
@@ -263,6 +298,9 @@ WORDS.update({
     "Karekinada": "k aa0 r ey0 k iy0 n aa1 d aa0",
     "Hashiguiiwa": "hh aa0 sh iy0 g uw1 iy0 iy0 w aa0",
     "Akashi": "aa1 k aa0 sh iy0",
+    "Kumamoto": "k uw0 m aa0 m ow1 t ow0",
+    "Suizenji": "s uw0 iy1 z eh0 n jh iy0",
+    "Misumi": "m iy1 s uw0 m iy0",
     "Jion": "jh iy1 ow0 n",
     "Yufudake": "y uw1 f uw0 d aa0 k ey0",
 })
@@ -439,6 +477,32 @@ c = {
     "g_beppu": "You can now see Beppu Bay from the window.",
     "g_zfuji": "On a clear day, you can see Mount Fuji from the window.",
     "g_himeji": "You can now see Himeji Castle, a World Heritage Site, from the window.",
+    "svc_kma": "the A line city tram,",
+    "svc_kmb": "the B line city tram,",
+    "kthanks": "Thank you for riding the Kumamoto City Tram today.",
+    "kbye": "Thank you for riding the Kumamoto City Tram.",
+    "kthis": "This is",
+    "kfare": "The fare is 200 yen for adults and 100 yen for children, for any distance. Please pay when you get off.",
+    "kbell": "Please press the button when you want to get off.",
+    "khold": "The tram may stop suddenly. Please hold on to a strap or handrail.",
+    "kcar": "Please watch out for cars after you get off.",
+    "khurry": "The tram is about to depart. Please board now.",
+    "krush": "Please do not rush onto the tram.",
+    "kterm": "terminating here.",
+    "knoride": "Please do not board this tram.",
+    "kyel": "For your safety, please wait behind the fence until the tram stops.",
+    "klatea": "This tram is running about 5 minutes late because of heavy traffic. We apologize for the inconvenience.",
+    "klateb": "This tram is running about 15 minutes late because of heavy traffic. We apologize for the inconvenience.",
+    "ksignal": "We are waiting at a traffic signal. Please wait a moment.",
+    "ksorry": "We apologize for the delay.",
+    "g_kumajo": "You can now see Kumamoto Castle from the window.",
+    "tr_117": CHANGE + "the Kyushu Shinkansen, the Kagoshima line, the Hohi line, and the Misumi line.",
+    "tr_122": CHANGE + "trams to Kumamoto Station and Kami-Kumamoto.",
+    "tr_124": "Please get off here for Kumamoto Castle.",
+    "tr_130": CHANGE + "the Hohi line.",
+    "tr_132": "Please get off here for Suizenji garden.",
+    "tr_138": "Please get off here for the Kumamoto City zoo and botanical gardens.",
+    "tr_141": CHANGE + "the Kagoshima line and the Kumamoto Electric Railway.",
 }
 for i in range(1, 65):
     c[f"num_{i}"] = f"number {i},"
@@ -447,13 +511,13 @@ for i in range(1, 20):
     c[f"out_{i}"] = f"Departing from platform {i},"
 for i, (n, _) in enumerate(ST):
     c[f"n_{i}"] = f"{n},"
-    c[f"next_{i}"] = f"The next station is {n}."
+    c[f"next_{i}"] = f"The next {'stop' if i >= 115 else 'station'} is {n}."
     c[f"arr_{i}"] = f"We will soon be arriving at {n}."
 for i in TERMINALS:
     n = ST[i][0]
     c[f"for_{i}"] = f"bound for {n}."
     c[f"end_{i}"] = f"and {n}, our final stop."
-    c[f"nextend_{i}"] = f"The next station is {n}, our final stop."
+    c[f"nextend_{i}"] = f"The next {'stop' if i >= 115 else 'station'} is {n}, our final stop."
     c[f"soonend_{i}"] = f"We will soon be arriving at {n}, our final stop."
 
 # 每個站名換成單一代號，再用自訂字典指定發音，避免連字號被拆開唸。
@@ -485,6 +549,9 @@ def synth(text, lex, tmp, k):
 
 
 if __name__ == "__main__":
+    ONLY = next((a[5:] for a in sys.argv if a.startswith("only=")), "")
+    if ONLY:
+        c = {k: t for k, t in c.items() if packs.pack(k) == ONLY}
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
         lex = pathlib.Path(tmp, "lex")
         lex.write_text("".join(f"{ALIAS[w]} : {p}\n" for w, p in WORDS.items()))

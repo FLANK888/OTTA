@@ -19,6 +19,7 @@ STATIONS = {
     "sap": {22, 23, 27, 46, *r(48, 54)},
     "yuf": {*r(102, 111)},
     "noz": {22, 23, 111, 112, 64, 65, 113, 30, 82, 114, 110},
+    "kum": {*r(115, 150)},
 }
 # 片段名稱（或開頭）屬於哪一種車；沒列到的放 base
 OWN = {
@@ -32,6 +33,7 @@ OWN = {
     "sap": "saphir green cafeteria",
     "yuf": "yufuin thanks_k bye_k buffet g_jion g_yufu g_beppu",
     "noz": "nozomi thanks_z bye_z zfree zlug trz g_zfuji g_himeji",
+    "kum": "kma kmb kthanks kbye kthis kfare kbell khold khurry krush kcar kterm knoride kyel klatea klateb ksignal ksorry g_kumajo",
 }
 OWNER = {k: p for p, ks in OWN.items() for k in ks.split()}
 
