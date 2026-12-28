@@ -22,7 +22,7 @@ button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--l
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--green);outline-offset:2px}
 [aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:700}
-header{background:var(--blue);color:#fff;padding-top:18px}
+header{background:var(--blue);color:#fff;padding-top:max(10px,env(safe-area-inset-top))}
 header .w{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:baseline;justify-content:space-between;padding-bottom:14px}
 header p{margin:0}
 #scene{display:block;width:100%;height:clamp(170px,26vw,310px)}
@@ -53,7 +53,7 @@ header p{margin:0}
 .sta #cons{transition:transform 5.5s cubic-bezier(.12,.62,.3,1)}.away #cons{transform:translateX(-1300px)}.snap #sta,.snap #cons{transition:none!important}
 .face{transform-box:fill-box;transform-origin:center}.rev .face{transform:scaleX(-1)}.t-night #sta,.gin:not(.t-day,.t-morning,.t-dusk) #sta{filter:brightness(.88)}
 #fall{transition:opacity .8s .5s}#cast{mix-blend-mode:multiply}
-#pick{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:12px}#pick>div{flex:1 1 300px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}#pick>[hidden]{display:none}#pick label{font-weight:700}#pick select{font-size:17px;font-weight:700}
+header #pick{gap:8px 24px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #ffffff33}#pick>div{flex:1 1 300px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}#pick>[hidden]{display:none}#pick label{font-weight:700}#pick select{font-size:17px;font-weight:700;color:var(--ink)}
 .f.o{grid-template-columns:6.5em minmax(0,1fr) 6em}.f output{font-variant-numeric:tabular-nums;font-size:14px}
 body.sun{--blue:#7a1f2e;--act:light-dark(#8f2436,#f0a0a8);--onact:light-dark(#fff,#2e060d);--soft:light-dark(#faf3e8,#2a1a1a);--line:light-dark(#e2cfc0,#573a38);--sub:light-dark(#6d5049,#d3b7ae);--bg:light-dark(#fff,#1b1010);--ink:light-dark(#2b1113,#f9eeea);--green:#e8b04a}
 body.sap{--blue:#0b2c6b;--act:light-dark(#0b3a8c,#8fc0ff);--onact:light-dark(#fff,#041a3d);--soft:light-dark(#eaf3fc,#0f2347);--line:light-dark(#bfd3ea,#2b4a78);--sub:light-dark(#46607f,#a9c3e2);--bg:light-dark(#fff,#081630);--ink:light-dark(#081d3f,#eaf3ff);--green:#5cc8e8}
@@ -135,6 +135,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 </head>
 <body>
 <header>
+ <div id="pick" class="w"><div><label for="veh">車種</label><select id="veh"></select></div><div id="rtsF"><label for="rts">路線</label><select id="rts"></select></div></div>
  <div class="w"><h1 id="ttl">北斗特急 283 廣播機</h1><p id="sum"></p></div>
  <div id="top">
   <svg id="scene" viewBox="0 0 1200 310" preserveAspectRatio="xMaxYMid slice" role="img"></svg>
@@ -146,7 +147,6 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 
 <main>
 <section id="deck" class="w">
- <div id="pick"><div><label for="veh">車種</label><select id="veh"></select></div><div id="rtsF"><label for="rts">路線</label><select id="rts"></select></div></div>
  <div class="go">
   <button id="dep"><b>發車廣播</b><span id="depS"></span></button>
   <button id="arr"><b>進站廣播</b><span id="arrS"></span></button>
