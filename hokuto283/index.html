@@ -68,7 +68,12 @@ body.noz{--blue:#123f94;--act:light-dark(#1450b8,#8fb8ff);--onact:light-dark(#ff
 #kp{display:none}.kato #kp{display:block}.kato .go,.kato .nk{display:none}
 #kb{width:100%;min-height:clamp(150px,26vh,220px);border:0;border-radius:14px;color:#fff;background:var(--blue);padding:18px;text-align:center}.nex #kb{background:light-dark(#23272f,#4a5261)}#kb.arr{background:#c01f3a}#kb.on{box-shadow:inset 0 0 0 5px #ffd76a}#kb b{display:block;font-size:clamp(28px,5vw,44px);font-weight:900;line-height:1.2}#kb span{font-size:16px}
 #kp p{margin:10px 0 0;font-size:14px;color:var(--sub);max-width:75ch}
-#iv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-top:12px}#iv>div:not(.ck){display:grid;grid-template-columns:auto minmax(0,1fr) 5.6em;gap:12px;align-items:center}#iv output{font-weight:700;font-variant-numeric:tabular-nums}body:not(.kato) .ko{display:none}
+#iv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px;margin-top:12px}#iv>div:not(.ck){display:grid;grid-template-columns:auto minmax(0,1fr) 5.6em;gap:12px;align-items:center}#iv output{font-weight:700;font-variant-numeric:tabular-nums}body:not(.kato) #iv .ko,body:not(.drv) #iv .dv,body:not(.drv) .dr{display:none}
+.dr{--k:#1c7a43;margin-top:12px;border-radius:14px;padding:12px 16px 14px;background:#12161c;color:#fff}.dr.run{--k:#2563c9}.dr.slow{--k:#c25a00}.dr.halt{--k:#5a6473}
+.dr ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.dr li{text-align:center;font-size:15px;padding:4px 0;border-radius:6px;background:#262c36;color:#b7c0cc}.dr li[aria-current]{background:var(--k);color:#fff;font-weight:700}
+.dm{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:10px 0 8px}.dm b{font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.15}.dm span{font-size:clamp(20px,3.6vw,28px);font-weight:700}.dm em{font-style:normal;font-size:18px;margin-left:auto;font-variant-numeric:tabular-nums;padding:2px 10px;border-radius:6px}.dr.soon em{background:#ffd76a;color:#1a1300;font-weight:700}
+.dg{position:relative;height:16px;border-radius:8px;background:#2b323d}.dg i{display:block;height:100%;border-radius:8px;background:var(--k);transition:width .2s linear}.dg u{position:absolute;top:-4px;width:3px;height:24px;margin-left:-1.5px;background:#ffd76a}#kp .dr p{margin:8px 0 0;font-size:16px;color:#fff}.dr p b{font-variant-numeric:tabular-nums}
+#big .dr{margin:0;flex:none}#big .dr p{margin:8px 0 0}#big .dr p b{color:inherit}@media(max-height:480px){#big .dr ol,#big .dr p{display:none}#big .dm{margin:0 0 8px}#big .dr{padding:8px 14px 12px}}@media(max-height:600px){.drv #big #bb{gap:0;min-height:0}.drv #bb b{font-size:min(12vw,15vh)}.drv #bb strong{font-size:min(8vw,9vh)}}@media(max-height:480px){.drv #big #bb{padding:4px}.drv #bb b{font-size:min(9vw,11vh)}.drv #bb strong{font-size:min(6vw,7vh)}}
 @media(max-width:800px){#iv{grid-template-columns:minmax(0,1fr)}#iv label{min-width:9.2em}}
 @media(max-width:600px){#iv>div:not(.ck){grid-template-columns:minmax(0,1fr) auto;gap:0 12px}#iv input[type=range]{grid-column:1/-1;grid-row:2}}
 #trees,#fall1,#fall2{will-change:transform}#fall1{animation:fall 7s linear infinite}#fall2{animation:fall 11s linear infinite}.run #fall1{animation-duration:3.5s}.run #fall2{animation-duration:5.5s}.tun #fall{opacity:0}
@@ -151,7 +156,9 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <button id="arr"><b>進站廣播</b><span id="arrS"></span></button>
  </div>
  <div id="kp"><button id="kb"><b></b><span></span></button>
-  <p>行駛聲和汽笛交給 Sound Box，這裡只播廣播、旋律、車門提示音和月台當地特色聲。接線：手機耳機孔接到 22-102 的聲音輸入端子。播放中再按一次會略過剩下的廣播。也可以用鍵盤空白鍵或簡報遙控器的「下一頁」。</p></div>
+  <div class="dr"></div>
+  <p>行駛聲和汽笛交給 Sound Box，這裡只播廣播、旋律、車門提示音和月台當地特色聲。接線：手機耳機孔接到 22-102 的聲音輸入端子。播放中再按一次會略過剩下的廣播。也可以用鍵盤空白鍵或簡報遙控器的「下一頁」。</p>
+  <p class="dh">駕駛提示告訴您 KATO 控制器的滑桿何時推、何時收，這個網頁不會控制列車速度。先試車，找出適合您軌道的巡航出力，再填到下面。沒有開自動接續時，巡航到您按進站廣播為止。</p></div>
  <div class="bar">
   <button id="kato">KATO 模式</button><button id="bigO">大字遙控</button><button id="back" hidden>上一步</button>
   <div class="seg" role="group" aria-label="廣播位置"><button data-k="place" data-v="car">車內</button><button data-k="place" data-v="plat">月台</button></div>
@@ -167,6 +174,10 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
   <div><label for="gap">出站 → 下一站進站</label><input type="range" id="gap" min="30" max="180" step="10"><output id="gapT" for="gap"></output></div>
   <div><label for="stay">進站 → 出站</label><input type="range" id="stay" min="30" max="180" step="10"><output id="stayT" for="stay"></output></div>
   <div class="ck ko"><input type="checkbox" id="kauto"><label for="kauto">自動接續（照上面的間隔輪流播）</label></div>
+  <div class="ck ko"><input type="checkbox" id="oDrv"><label for="oDrv">駕駛提示（只提示，不會控制列車）</label></div>
+  <div class="ko dv"><label for="cru">巡航出力</label><input type="range" id="cru" min="10" max="100" step="1"><output id="cruT" for="cru"></output></div>
+  <div class="ko dv"><label for="acc">加速時間</label><input type="range" id="acc" min="5" max="40" step="1"><output id="accT" for="acc"></output></div>
+  <div class="ko dv"><label for="brk">減速時間</label><input type="range" id="brk" min="5" max="40" step="1"><output id="brkT" for="brk"></output></div>
  </div>
  <div id="more">
   <details id="dSet"><summary>情境存檔</summary>
@@ -233,6 +244,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 <div id="big" role="dialog" aria-modal="true" aria-label="大字遙控" hidden>
  <div class="bt"><span id="bigN"></span><button id="bigX">關閉</button></div>
  <button id="bb"><b></b><strong></strong><span></span></button>
+ <div class="dr"></div>
  <div class="bt"><button id="bigK">上一步</button><button id="bigS">停止</button></div>
 </div>
 <!-- 備援：不支援 Wake Lock 的瀏覽器，靠播放這段無聲黑畫面影片避免休眠 -->
@@ -324,13 +336,14 @@ const RT={
 /* 車種按鈕：[名稱, 路線…] */
 const CARS=[['283 系 北斗','hokuto'],['E259 系 成田特快','nexs','nexo'],['273 系 やくも','yakumo'],['E257 系 踊り子','odoriko','odos'],['E261 系 サフィール踊り子','saphir'],['N100 系 SPACIA X','spxn','spxk'],['WEST EXPRESS 銀河','gins','ginw','ginz'],['285 系 サンライズ','sune','sunk'],['キハ72 系 ゆふいんの森','yufuin'],['N700S のぞみ','nozomi'],['熊本市電 COCORO','kuma','kumb'],['廣島電鐵 APEX','hiro2','hiro1'],['長崎路面電車','naga1','naga3','naga5']];
 const SVC={super:['スーパー北斗','特急超級北斗'],hokuto:['北斗','特急北斗'],nex:['成田エクスプレス','成田特快'],yakumo:['やくも','特急八雲'],odoriko:['踊り子','特急踊子'],spacia:['スペーシア X','特急 SPACIA X'],ginga:['WEST EXPRESS 銀河','特急 WEST EXPRESS 銀河'],saphir:['サフィール踊り子','特急 SAPHIR 踊子'],sunizumo:['サンライズ出雲','寢台特急 SUNRISE 出雲'],sunseto:['サンライズ瀬戸','寢台特急 SUNRISE 瀨戶'],yufuin:['ゆふいんの森','特急由布院之森'],nozomi:['のぞみ','新幹線希望號'],kma:['熊本市電 A系統','熊本市電 A 系統'],kmb:['熊本市電 B系統','熊本市電 B 系統'],hr2:['広島電鉄 2号線','廣島電鐵 2 號線'],hr1:['広島電鉄 1号線','廣島電鐵 1 號線'],na1:['長崎電軌 1号系統','長崎電氣軌道 1 號系統'],na3:['長崎電軌 3号系統','長崎電氣軌道 3 號系統'],na5:['長崎電軌 5号系統','長崎電氣軌道 5 號系統']};
-const D={route:'hokuto',mem:{},place:'car',lang:'both',voice:'m',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,amb:'all',season:'auto',oSea:true,oUrge:true,oLoc:true,oTour:true,oSta:true,oEvt:false,tod:'art',rate:100,pit:0,mdl:{len:300,lap:3,spd:80,sec:''},kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45,vR:60};
+const D={route:'hokuto',mem:{},place:'car',lang:'both',voice:'m',...RT.hokuto.def,oList:true,oNote:true,oTr:true,oEnv:true,oTun:true,gap:120,stay:30,kauto:false,oDrv:true,cru:50,acc:15,brk:15,amb:'all',season:'auto',oSea:true,oUrge:true,oLoc:true,oTour:true,oSta:true,oEvt:false,tod:'art',rate:100,pit:0,mdl:{len:300,lap:3,spd:80,sec:''},kato:false,kp:'dep',loop:false,wake:true,vV:90,vM:70,vE:45,vR:60};
 let S={...D};
 try{S={...S,...JSON.parse(localStorage.getItem('hokuto283')||'{}')}}catch(e){}
 if(!RT[S.route])S.route='hokuto';
 S.mdl={...D.mdl,...S.mdl};
 if(S.voice!=='f')S.voice='m';
 for(const k of['gap','stay'])S[k]=Math.min(180,Math.max(30,+S[k]||30)); // 舊版存過 0 或 300
+for(const[k,a,b]of[['cru',10,100],['acc',5,40],['brk',5,40]])S[k]=Math.min(b,Math.max(a,+S[k]||D[k]));
 const save=()=>{try{localStorage.setItem('hokuto283',JSON.stringify(S))}catch(e){}};
 
 /* KATO 模式：行駛聲由 KATO Sound Box 負責，網頁不播 */
@@ -791,7 +804,7 @@ function span(L){
 async function play(L,mode,run){
  stop();const me=job={nodes:[],mode};
  ac.resume().catch(()=>{});ui();
- const all=[...new Set(L.flatMap(l=>l.c||(l.s[0]==='dwell'?l.s[1].flatMap(x=>x.c||[]):[])))];
+ const all=[...new Set(L.flatMap(l=>l.c||(l.s[0]==='dwell'?l.s[1]:l.s[0]==='wait'?l.s[1][2]:[]).flatMap(x=>x.c||[])))];
  try{do await Promise.all(all.map(clip));while(all.some(k=>!buf[k]))}catch(e){if(job===me){stop();tell('語音片段載入失敗，請重新整理頁面。',true)}return false}
  for(let i=0;i<20&&ac.state!=='running'&&job===me;i++)await new Promise(r=>setTimeout(r,100));
  if(job!==me)return false;
@@ -809,6 +822,7 @@ async function play(L,mode,run){
  else if(run&&env())diesel(me.nodes,bus.vE,t0,(leg.start?leg.start+1.5:t)-t0,'run');
  if(shown.place==='plat'&&['dep','arr','kato','auto'].includes(mode))backdrop(me.nodes,t0,t-t0,.5);
  const moving=run===true||mode==='kato'&&shown.place==='car';document.body.classList.toggle('run',moving);
+ if(mode.startsWith('kato')){plan(L,marks,t0,t,mode);drvUi()}
  const dk=docking(L,marks,t0,t,mode),view=shown.kind==='arr'&&shown.place==='plat';
  return new Promise(ok=>{
   me.done=ok;let at=-1;
@@ -829,7 +843,7 @@ async function play(L,mode,run){
  });
 }
 function stop(ok=false){
- if(!job)return;const j=job;job=null;clearInterval(j.iv);
+ if(!job)return;const j=job;job=null;if(!ok)drv=null;clearInterval(j.iv);
  if(pa){pa.out.cancelScheduledValues(0);pa.out.setValueAtTime(0,ac.currentTime)} // 停止時連殘響一起切掉
  for(const n of j.nodes)try{n.stop()}catch(e){}
  if(ac.state==='suspended')ac.resume();
@@ -1593,6 +1607,7 @@ function katoNext(){
  trail.push({cur:S.cur,kp:S.kp,dir:S.dir});trail=trail.slice(-30);
  if(S.kp==='dep'){S.cur=stopsAfter(S.cur)[0];S.kp='arr'}
  else{if(S.cur===last())S.dir=S.dir==='s'?'h':'s';S.kp='dep'} // 到終點就折返
+ if(drv){if(drv.go>ac.currentTime)drv.go=ac.currentTime;drv.key=drvKey()} // 略過廣播時立即起步
  shown={kind:S.kp,place:S.place};draw();
 }
 function katoPress(){
@@ -1604,10 +1619,51 @@ function katoPress(){
    const dep=S.kp==='dep';shown={kind:S.kp,place:S.place};draw();
    if(!await play(script(S.kp,S.place,S.cur),'kato'))return;
    const from=leg.from;katoNext();
-   if(!S.kauto||!await play([sfx(['wait',[dep,from]],dep?'行駛中':'停車中')],'katowait'))return;
+   if(!S.kauto||!await play([sfx(['wait',[dep,from,script(S.kp,S.place,S.cur)]],dep?'行駛中':'停車中')],'katowait'))return;
   }
  });
 }
+
+/* ---- 駕駛提示：依廣播時間推算加速、巡航、減速、停車。只提示滑桿該在哪裡，不會控制列車 ----
+   drv：go 起步、brk 開始減速、stop 停妥、next 下次起步（ac.currentTime 的秒數，未知為 null）；key 對不上目前車站就作廢 */
+let drv=null;
+const drvKey=()=>[S.route,S.cur,S.kp,S.dir].join();
+const toDoor=L=>{const i=L.findIndex(l=>l.s?.[0]==='door');return span(i<0?L:L.slice(0,i))}; // 進站廣播開始到開門
+function plan(L,marks,t0,t,mode){
+ const old=drv?.key===drvKey()?drv:{};
+ if(mode==='katowait'){
+  const[dep,,next]=L[0].s[1];
+  if(dep){const stop=t+toDoor(next);drv={...old,brk:Math.max(t0,stop-S.brk),stop}}
+  else drv={...old,next:t+(S.place==='car'?0:span(next)-2.6)};
+ }else if(S.kp==='dep')drv={go:S.place==='car'?t0:t-2.6}; // 車內廣播在開車後播；月台廣播播完、關門後才開車
+ else{const i=L.findIndex(l=>l.s?.[0]==='door'),stop=i<0?t:marks[i];drv={...old,brk:old.brk<=t0?old.brk:Math.max(t0,stop-S.brk),stop}}
+ drv.key=drvKey();
+}
+/* 目前的階段：k 階段、v 出力（%）、left 到下一階段的秒數 */
+function drvNow(){
+ if(drv&&drv.key!==drvKey())drv=null;
+ const d=drv||{},now=ac?.currentTime||0,top=+S.cru,till=x=>x==null?null:Math.max(0,x-now);
+ if(!drv)return S.kp==='dep'?{k:'halt',v:0,left:null}:{k:'run',v:top,left:null};
+ if(d.stop!=null&&now>=d.stop)return{k:'halt',v:0,left:till(d.next)};
+ if(d.go!=null&&now<d.go)return{k:'halt',v:0,left:till(d.go)};
+ const up=d.go==null?top:Math.min(top,top*(now-d.go)/S.acc);
+ if(d.brk!=null&&now>=d.brk){const from=d.go==null?top:Math.min(top,top*(d.brk-d.go)/S.acc);return{k:'slow',v:from*(d.stop-now)/Math.max(.1,d.stop-d.brk),left:till(d.stop)}}
+ if(up<top)return{k:'up',v:up,left:till(Math.min(d.go+ +S.acc,d.brk??Infinity))};
+ return{k:'run',v:top,left:till(d.brk)};
+}
+const DRV={up:['加速',c=>`慢慢推到 ${S.cru}%`,'後保持巡航'],run:['巡航',c=>`保持 ${S.cru}%`,'後開始減速'],slow:['減速',c=>'慢慢收到 0%','後停妥'],halt:['停車',c=>'保持 0%','後起步']};
+function drvUi(){
+ const on=S.kato&&S.oDrv;document.body.classList.toggle('drv',on);if(!on)return;
+ const{k,v,left}=drvNow(),[n,what,then]=DRV[k],c=left==null?null:Math.ceil(left);
+ const paused=job&&ac?.state==='suspended',tip=paused?'廣播暫停中':c!=null?mmss(c)+then:k==='run'?S.kauto&&job?'廣播播完後開始倒數':'按進站廣播時開始減速':S.place==='car'?'按發車廣播時起步':'發車廣播播完、關門後起步',soon=!paused&&c!=null&&c<=5;
+ const key=[k,Math.round(v),tip,S.cru].join();
+ for(const e of document.querySelectorAll('.dr')){
+  if(e.dataset.k===key)continue;e.dataset.k=key;
+  e.className=`dr ${k}${soon?' soon':''}`;
+  e.innerHTML=`<ol>${Object.entries(DRV).map(([q,[m]])=>`<li${q===k?' aria-current="step"':''}>${m}</li>`).join('')}</ol><div class="dm"><b>${n}</b><span>${what()}</span><em>${tip}</em></div><div class="dg"><i style="width:${Math.round(v)}%"></i><u style="left:${S.cru}%"></u></div><p>滑桿目標 <b>${Math.round(v)}%</b></p>`;
+ }
+}
+setInterval(drvUi,200);
 
 const mmss=c=>c<60?`${c} 秒`:`${Math.floor(c/60)} 分${c%60?` ${c%60} 秒`:'鐘'}`;
 
@@ -1807,7 +1863,7 @@ function draw(){
  if(S.cur===last())S.kp='arr';else if(S.cur===first())S.kp='dep';
  if(S.kato)shown.kind=S.kp;
  document.body.classList.toggle('kato',S.kato);$('kato').setAttribute('aria-pressed',S.kato);$('back').hidden=!S.kato;
- $('ttl').textContent=rt.ttl;$('oTun').disabled=!env();$('oEnv').disabled=$('amb').disabled=S.kato;for(const k of['gap','stay'])$(k+'T').textContent=mmss(S[k]);$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;$('locL').textContent=`月台當地特色聲（${ST[S.cur][1]}：${LOC[S.cur][0]}）`;
+ $('ttl').textContent=rt.ttl;$('oTun').disabled=!env();$('oEnv').disabled=$('amb').disabled=S.kato;for(const k of['gap','stay','acc','brk'])$(k+'T').textContent=mmss(S[k]);$('cruT').textContent=S.cru+'%';drvUi();$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;$('locL').textContent=`月台當地特色聲（${ST[S.cur][1]}：${LOC[S.cur][0]}）`;
  $('oList').disabled=!!rt.tram;$('plat').disabled=!!rt.tram;document.querySelectorAll('[data-e]').forEach(b=>b.hidden=!evOk(b.dataset.e));$('dirS').textContent='往'+ST[st.at(-1)][1];$('dirH').textContent='往'+ST[st[0]][1];
  const mine=CARS.find(c=>c.includes(S.route));
  $('veh').innerHTML=CARS.map(([n,...r],i)=>`<button data-c="${i}" aria-pressed="${r.includes(S.route)}">${n}</button>`).join('');
@@ -1817,9 +1873,9 @@ function draw(){
  for(const[i,k]of Object.entries(MF))if(document.activeElement!==$(i))$(i).value=S.mdl[k];model();$('setN').placeholder=setName();$('season').options[0].text=`自動（現在：${SEA[nowSea()]}）`;for(const k in SEA)document.body.classList.toggle('s-'+k,k===sea());
  for(const k of['nex','yak','odo','spx','gin','sun','sap','yuf','noz','kum','hir','nag'])document.body.classList.toggle(k,rt.cls===k);scene();
  document.body.classList.toggle('mild',!!rt.mild);$('num').innerHTML=nums.map(n=>`<option value="${n}">${rt.nonum?'沒有車次':n+' 號'}</option>`).join('');$('num').disabled=!!rt.nonum;
- for(const k of['svc','num','plat','exit','mel','bell','gap','stay','amb','season','tod','rate','pit','vV','vM','vE','vR'])$(k).value=S[k];$('rateT').textContent=`${S.rate}%`;$('pitT').textContent=+S.pit?`${S.pit>0?'高':'低'} ${Math.abs(S.pit)} 個半音`:'原音';
+ for(const k of['svc','num','plat','exit','mel','bell','gap','stay','cru','acc','brk','amb','season','tod','rate','pit','vV','vM','vE','vR'])$(k).value=S[k];$('rateT').textContent=`${S.rate}%`;$('pitT').textContent=+S.pit?`${S.pit>0?'高':'低'} ${Math.abs(S.pit)} 個半音`:'原音';
  $('tod').options[1].text=`自動（現在：${TOD[nowTod()]}）`;for(const k in TOD)document.body.classList.toggle('t-'+k,k===tod());
- for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc','oTour','oSta','oEvt','loop','wake','kauto'])$(k).checked=S[k];
+ for(const k of['oList','oNote','oTr','oEnv','oTun','oSea','oUrge','oLoc','oTour','oSta','oEvt','loop','wake','kauto','oDrv'])$(k).checked=S[k];
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
  $('line').innerHTML=order().map(i=>`<button data-i="${i}" class="${S.pass.includes(i)?'pass':''} ${i===S.cur?'cur':''}" ${i===S.cur?'aria-current="true"':''}><i></i><span>${ST[i][1]}${S.pass.includes(i)?'<br>通過':''}</span></button>`).join('');
  const c=$('line').querySelector('.cur'),l=$('line');l.scrollLeft=c.offsetLeft-l.offsetLeft-l.clientWidth/2+38;
@@ -1859,6 +1915,8 @@ document.addEventListener('keydown',e=>{
  e.preventDefault();katoPress();
 });
 for(const k of['gap','stay'])$(k).oninput=e=>{S[k]=+e.target.value;$(k+'T').textContent=mmss(S[k]);save()}; // 從下一段開始生效
+for(const k of['cru','acc','brk'])$(k).oninput=e=>{S[k]=+e.target.value;$(k+'T').textContent=k==='cru'?S.cru+'%':mmss(S[k]);save();drvUi()};
+$('oDrv').onchange=e=>set('oDrv',e.target.checked);
 $('kauto').onchange=e=>{S.kauto=e.target.checked;save();if(!S.kauto&&job?.mode==='katowait'){stop();quiet();draw()}};
 $('season').onchange=e=>set('season',e.target.value);
 $('tod').onchange=e=>{set('tod',e.target.value);vols()};
