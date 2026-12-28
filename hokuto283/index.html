@@ -53,7 +53,7 @@ header p{margin:0}
 .sta #cons{transition:transform 5.5s cubic-bezier(.12,.62,.3,1)}.away #cons{transform:translateX(-1300px)}.snap #sta,.snap #cons{transition:none!important}
 .face{transform-box:fill-box;transform-origin:center}.rev .face{transform:scaleX(-1)}.t-night #sta,.gin:not(.t-day,.t-morning,.t-dusk) #sta{filter:brightness(.88)}
 #fall{transition:opacity .8s .5s}#cast{mix-blend-mode:multiply}
-#rts{flex-wrap:wrap;margin-bottom:12px}#rts[hidden],#rts [hidden]{display:none}#rts button{flex:1 1 auto}
+#pick{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:12px}#pick>div{flex:1 1 300px;min-width:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}#pick>[hidden]{display:none}#pick label{font-weight:700}#pick select{font-size:17px;font-weight:700}
 .f.o{grid-template-columns:6.5em minmax(0,1fr) 6em}.f output{font-variant-numeric:tabular-nums;font-size:14px}
 body.sun{--blue:#7a1f2e;--act:light-dark(#8f2436,#f0a0a8);--onact:light-dark(#fff,#2e060d);--soft:light-dark(#faf3e8,#2a1a1a);--line:light-dark(#e2cfc0,#573a38);--sub:light-dark(#6d5049,#d3b7ae);--bg:light-dark(#fff,#1b1010);--ink:light-dark(#2b1113,#f9eeea);--green:#e8b04a}
 body.sap{--blue:#0b2c6b;--act:light-dark(#0b3a8c,#8fc0ff);--onact:light-dark(#fff,#041a3d);--soft:light-dark(#eaf3fc,#0f2347);--line:light-dark(#bfd3ea,#2b4a78);--sub:light-dark(#46607f,#a9c3e2);--bg:light-dark(#fff,#081630);--ink:light-dark(#081d3f,#eaf3ff);--green:#5cc8e8}
@@ -97,7 +97,6 @@ body.gin{--blue:#1b1b45;--act:light-dark(#33327a,#b9b4f5);--onact:light-dark(#ff
 .bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
 .seg{display:flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
 .nex .go button.on{box-shadow:inset 0 0 0 4px #cfd5dd}
-#veh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}#veh button{line-height:1.3;padding:8px 10px}#veh span{display:block;font-size:13px;font-weight:400}
 .bar .sp{flex:1}
 #snd{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-top:14px;font-size:14px;color:var(--sub)}#snd meter{width:140px;height:18px}#wakeT{margin:4px 0 0;font-size:14px;color:var(--sub);min-height:1.55em}#keep{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}#sndT{flex:1 1 260px}#sndT.bad{color:light-dark(#b3152f,#ff93a3);font-weight:700}
 #route{background:var(--soft);padding-block:22px}
@@ -124,8 +123,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--act)}
 #txt .sfx{color:#cdeb95}#txt .on .sfx{color:#2d5a00}
 footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0 0 6px;max-width:80ch}
 @media(max-width:900px){#opt{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1080px){#veh{grid-template-columns:repeat(5,minmax(0,1fr))}#veh button{padding-inline:4px}}
-@media(max-width:700px){#veh{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#opt{grid-template-columns:minmax(0,1fr)}#txt li{grid-template-columns:minmax(0,1fr)}.go button{padding:12px}#led .w{grid-template-columns:minmax(0,1fr);min-height:128px}#ledZ{grid-column:1}}
 #far,#mid,#near,#bed,#poles{will-change:transform}
 #far,#mid,#near,#trees,#bed,#poles{animation:mv2 5s linear infinite paused}#far{animation:mv4 110s linear infinite paused}#mid{animation:mv4 32s linear infinite paused}#bed,#poles{animation:mv .9s linear infinite paused}.run :is(#far,#mid,#near,#trees,#bed,#poles){animation-play-state:running}
@@ -149,8 +146,7 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 
 <main>
 <section id="deck" class="w">
- <div id="veh" role="group" aria-label="車種"></div>
- <div id="rts" class="seg" role="group" aria-label="路線"></div>
+ <div id="pick"><div><label for="veh">車種</label><select id="veh"></select></div><div id="rtsF"><label for="rts">路線</label><select id="rts"></select></div></div>
  <div class="go">
   <button id="dep"><b>發車廣播</b><span id="depS"></span></button>
   <button id="arr"><b>進站廣播</b><span id="arrS"></span></button>
@@ -1658,7 +1654,7 @@ function drvUi(){
  const paused=job&&ac?.state==='suspended',tip=paused?'廣播暫停中':c!=null?mmss(c)+then:k==='run'?S.kauto&&job?'廣播播完後開始倒數':'按進站廣播時開始減速':S.place==='car'?'按發車廣播時起步':'發車廣播播完、關門後起步',soon=!paused&&c!=null&&c<=5;
  const key=[k,Math.round(v),tip,S.cru].join();
  for(const e of document.querySelectorAll('.dr')){
-  if(e.dataset.k===key)continue;e.dataset.k=key;
+  if(e.dataset.now===key)continue;e.dataset.now=key;
   e.className=`dr ${k}${soon?' soon':''}`;
   e.innerHTML=`<ol>${Object.entries(DRV).map(([q,[m]])=>`<li${q===k?' aria-current="step"':''}>${m}</li>`).join('')}</ol><div class="dm"><b>${n}</b><span>${what()}</span><em>${tip}</em></div><div class="dg"><i style="width:${Math.round(v)}%"></i><u style="left:${S.cru}%"></u></div><p>滑桿目標 <b>${Math.round(v)}%</b></p>`;
  }
@@ -1866,8 +1862,9 @@ function draw(){
  $('ttl').textContent=rt.ttl;$('oTun').disabled=!env();$('oEnv').disabled=$('amb').disabled=S.kato;for(const k of['gap','stay','acc','brk'])$(k+'T').textContent=mmss(S[k]);$('cruT').textContent=S.cru+'%';drvUi();$('noteL').textContent=rt.noteL;$('envL').textContent=rt.envL;$('locL').textContent=`月台當地特色聲（${ST[S.cur][1]}：${LOC[S.cur][0]}）`;
  $('oList').disabled=!!rt.tram;$('plat').disabled=!!rt.tram;document.querySelectorAll('[data-e]').forEach(b=>b.hidden=!evOk(b.dataset.e));$('dirS').textContent='往'+ST[st.at(-1)][1];$('dirH').textContent='往'+ST[st[0]][1];
  const mine=CARS.find(c=>c.includes(S.route));
- $('veh').innerHTML=CARS.map(([n,...r],i)=>`<button data-c="${i}" aria-pressed="${r.includes(S.route)}">${n}</button>`).join('');
- $('rts').hidden=mine.length<3;$('rts').innerHTML=Object.keys(RT).map(k=>`<button data-r="${k}" aria-pressed="${k===S.route}"${mine.includes(k)?'':' hidden'}>${RT[k].btn[1]}</button>`).join('');
+ $('veh').value=CARS.indexOf(mine);$('rtsF').hidden=mine.length<3;
+ if($('rts').dataset.car!==mine[0]){$('rts').dataset.car=mine[0];$('rts').innerHTML=mine.slice(1).map(k=>`<option value="${k}">${RT[k].btn[1]}</option>`).join('')}
+ $('rts').value=S.route;
  const pl=rt.plats||11;if($('plat').length!==pl)$('plat').innerHTML=Array.from({length:pl},(_,i)=>`<option value="${i+1}">${i+1} 號月台</option>`).join('');
  $('svc').innerHTML=rt.svc.map(k=>`<option value="${k}">${SVC[k][0]}</option>`).join('');
  for(const[i,k]of Object.entries(MF))if(document.activeElement!==$(i))$(i).value=S.mdl[k];model();$('setN').placeholder=setName();$('season').options[0].text=`自動（現在：${SEA[nowSea()]}）`;for(const k in SEA)document.body.classList.toggle('s-'+k,k===sea());
@@ -1900,8 +1897,9 @@ function route(k){
  S.mem={...S.mem,[S.route]:keep(S)};S.lastR={...S.lastR,[CARS.findIndex(c=>c.includes(k))]:k}; // 換回同一種車時，回到上次的路線
  trail=[];S={...S,...RT[k].def,...S.mem[k],route:k,kp:'dep'};shown.place=S.place;fetchVoice();draw();
 }
-$('veh').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=CARS[b.dataset.c].slice(1);if(!r.includes(S.route))route(r.find(k=>k===S.lastR?.[b.dataset.c])||r[0]);$('veh').querySelector('[aria-pressed=true]').focus()};
-$('rts').onclick=e=>{const b=e.target.closest('button');if(b){route(b.dataset.r);$('rts').querySelector('[aria-pressed=true]').focus()}};
+{const g={};CARS.forEach(([n,r],i)=>(g[RT[r].tram?'路面電車':r==='nozomi'?'新幹線':'特急']??=[]).push(`<option value="${i}">${n}</option>`));$('veh').innerHTML=Object.entries(g).map(([n,o])=>`<optgroup label="${n}">${o.join('')}</optgroup>`).join('')}
+$('veh').onchange=e=>{const i=e.target.value,r=CARS[i].slice(1);route(r.find(k=>k===S.lastR?.[i])||r[0])};
+$('rts').onchange=e=>route(e.target.value);
 const PAD=[['車內旋律',()=>['mel',Math.max(0,S.mel)]],['發車旋律',()=>['bell',Math.max(0,S.bell)]],['汽笛',()=>['horn']],['關門提示音',()=>['door']],['列車駛離',()=>['leave']],['列車進站',()=>['enter']],['過隧道',()=>['tunnel',true]],['行駛與軌道聲',()=>['demo']],['季節聲',()=>['sea']],['當地特色聲',()=>['loc']]];
 $('pads').innerHTML=PAD.map((p,i)=>`<button data-p="${i}">${p[0]}</button>`).join('');
 $('pads').onclick=e=>{const p=PAD[e.target.dataset.p];if(p){const L=[sfx(p[1](),p[0])];session(async()=>{if(await play(L,'pad'))draw()});$('logH').textContent='試聽音效';$('txt').innerHTML=`<li><span class="sfx">♪ ${p[0]}</span></li>`}};
