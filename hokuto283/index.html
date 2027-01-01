@@ -76,7 +76,7 @@ body.noz{--blue:#123f94;--act:light-dark(#1450b8,#8fb8ff);--onact:light-dark(#ff
 #big .dr{margin:0;flex:none}#big .dr p{margin:8px 0 0}#big .dr p b{color:inherit}@media(max-height:480px){#big .dr ol,#big .dr p{display:none}#big .dm{margin:0 0 8px}#big .dr{padding:8px 14px 12px}}@media(max-height:600px){.drv #big #bb{gap:0;min-height:0}.drv #bb b{font-size:min(12vw,15vh)}.drv #bb strong{font-size:min(8vw,9vh)}}@media(max-height:480px){.drv #big #bb{padding:4px}.drv #bb b{font-size:min(9vw,11vh)}.drv #bb strong{font-size:min(6vw,7vh)}}
 @media(max-width:800px){#iv{grid-template-columns:minmax(0,1fr)}#iv label{min-width:9.2em}}
 @media(max-width:600px){#iv>div:not(.ck){grid-template-columns:minmax(0,1fr) auto;gap:0 12px}#iv input[type=range]{grid-column:1/-1;grid-row:2}}
-#fall1,#fall2{will-change:transform}#fall1{animation:fall 7s linear infinite}#fall2{animation:fall 11s linear infinite}.run #fall1{animation-duration:3.5s}.run #fall2{animation-duration:5.5s}.tun #fall{opacity:0}
+#fall1,#fall2{will-change:transform}#fall1{animation:fall 7s linear infinite}#fall2{animation:fall 11s linear infinite}.tun #fall{opacity:0}
 @keyframes fall{to{transform:translate(-160px,310px)}}
 body.odo{--blue:#00657a;--act:light-dark(#00657a,#79d6e8);--onact:light-dark(#fff,#00252d);--soft:light-dark(#e9f5f7,#0d2a33);--line:light-dark(#bcd9df,#25505c);--sub:light-dark(#3d5f68,#a3c8d1);--bg:light-dark(#fff,#071c23);--ink:light-dark(#06242c,#e8f8fb);--green:#ffb63d;}
 body.spx{--blue:#1f4d3a;--act:light-dark(#1f4d3a,#8fd0b0);--onact:light-dark(#fff,#08241a);--soft:light-dark(#eff4ee,#15291f);--line:light-dark(#c6d6cb,#35523f);--sub:light-dark(#4a6055,#aec8b9);--bg:light-dark(#fff,#0d1a14);--ink:light-dark(#0e2219,#eef6f0);--green:#e2502f;}
@@ -125,8 +125,8 @@ footer{padding-block:20px 32px;font-size:14px;color:var(--sub)}footer p{margin:0
 @media(max-width:900px){#opt{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#opt{grid-template-columns:minmax(0,1fr)}#txt li{grid-template-columns:minmax(0,1fr)}.go button{padding:12px}#led .w{grid-template-columns:minmax(0,1fr);min-height:128px}#ledZ{grid-column:1}}
 .land :is(.far,.mid,.near,.trees,.bed,.poles){will-change:transform}.land.in{opacity:0;animation:landin 4s linear forwards}@keyframes landin{to{opacity:1}}
-.land :is(.near,.trees){animation:mv2 5s linear infinite paused}.land .far{animation:mv4 110s linear infinite paused}.land .mid{animation:mv4 32s linear infinite paused}.land :is(.bed,.poles){animation:mv .9s linear infinite paused}.run .land :is(.far,.mid,.near,.trees,.bed,.poles){animation-play-state:running}
-#train{will-change:transform}.run #train{animation:tilt 3.2s ease-in-out infinite}
+.land :is(.near,.trees){animation:mv2 5s linear infinite paused}.land .far{animation:mv4 110s linear infinite paused}.land .mid{animation:mv4 32s linear infinite paused}.land :is(.bed,.poles){animation:mv .9s linear infinite paused}.run:not(.still) .land :is(.far,.mid,.near,.trees,.bed,.poles){animation-play-state:running}
+#train{will-change:transform}.run #train{animation:tilt 3.2s ease-in-out infinite}.still #train{animation-play-state:paused!important}
 .rev #flip{transform:translateX(1200px) scaleX(-1)}
 @keyframes mv{to{transform:translateX(-240px)}}@keyframes mv2{to{transform:translateX(-600px)}}@keyframes mv4{to{transform:translateX(-1200px)}}
 @keyframes tilt{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
@@ -1655,10 +1655,22 @@ ${nameBoard(i,near,wood,dk)}`;
 }
 /* 月台的位置：in 停靠中、out 已離開（或尚未到）、wait 月台上等車（列車還沒來）。snap 為 true 時不播動畫 */
 let at_='',live=false;
+/* 風景的速度跟著月台：月台滑進來時減速，停妥後完全靜止（still），月台滑出時才加速 */
+let pace=1,paceF;
+function setPace(){
+ for(const e of document.querySelectorAll('.land :is(.far,.mid,.near,.trees,.bed,.poles)'))for(const a of e.getAnimations())if(!a.pending||pace===1||!pace)a.playbackRate=Math.max(.01,pace); // 剛解除暫停、還沒啟動時先不改，否則會一直停在起點
+ for(const k of['fall1','fall2'])for(const a of $(k)?.getAnimations()||[])a.playbackRate=1+pace; // 雪與花瓣停車時也會飄，只是慢一點
+}
+function glide(go,snap){
+ cancelAnimationFrame(paceF);const c=document.body.classList,from=pace,t0=performance.now();
+ const step=()=>{const k=snap?1:Math.min(1,(performance.now()-t0)/3000);pace=go?from+(1-from)*k:from*(1-k)**2;setPace();if(k<1)paceF=requestAnimationFrame(step);else c.toggle('still',!go)};
+ if(go)c.remove('still');step();
+}
 function dock(to,snap){
  if(!S.oSta)to='out',snap=true;
  if(to===at_)return;
  const c=document.body.classList,set=(...on)=>{for(const k of['sta','left','away'])c.toggle(k,on.includes(k))},jump=(...on)=>{c.add('snap');set(...on);void $('scene').getBoundingClientRect();getComputedStyle($('sta')).transform;c.remove('snap')};
+ glide(to==='out',snap||to==='wait'||at_==='wait');
  if(to==='wait')jump('sta','away');
  else if(to==='in'){if(snap)jump('sta');else{if(at_!=='wait')jump();set('sta')}}
  else if(snap||at_==='wait')jump();else set('left');
@@ -1716,7 +1728,7 @@ function scene(soft){
  if(art===car&&all.length){
   lot=now;side=side?'':'b';const old=all.at(-1),box=document.createElementNS('http://www.w3.org/2000/svg','g');box.innerHTML=land(side);const e=box.firstChild;
   old.classList.remove('in');old.after(e);
-  for(const k of['far','mid','near','trees','bed','poles']){const a=old.querySelector('.'+k)?.getAnimations()[0],b=e.querySelector('.'+k)?.getAnimations()[0];if(a&&b){if(a.startTime!=null)b.startTime=a.startTime;else b.currentTime=a.currentTime}} // 捲動位置接續，電線桿不會跳
+  for(const k of['far','mid','near','trees','bed','poles']){const a=old.querySelector('.'+k)?.getAnimations()[0],b=e.querySelector('.'+k)?.getAnimations()[0];if(a&&b){b.playbackRate=a.playbackRate;if(a.startTime!=null)b.startTime=a.startTime;else b.currentTime=a.currentTime}} // 捲動位置接續，電線桿不會跳
   if(soft&&!matchMedia('(prefers-reduced-motion:reduce)').matches){e.classList.add('in');fadeT=setTimeout(()=>{old.remove();e.classList.remove('in')},4200)}else old.remove();
  }else{
   art=car;lot=now;side='';
@@ -1724,7 +1736,7 @@ function scene(soft){
   const lamp=t==='night'?'<path d="M1030 226l170-34v84z" fill="#fff3c4" opacity=".28"/>':'',cast=CAST[t]?`<rect id="cast" width="1200" height="310" fill="${CAST[t]}"/>`:'';
   $('scene').innerHTML=defs+'<g id="flip">'+land()+'<g id="sta"></g>'+tunnelArt()+'<g id="cons"><g id="train"><path d="M'+(R().left||-200)+' 268H1034l-14 9H'+(R().left+10||-200)+'z" fill="#0b0f18" opacity=".42"/>'+body+lamp+'</g>'+cast+falling(q)+'</g>'+tunnelLight(t)+'</g>';
  }
- $('scene').setAttribute('aria-label',`${R().alt}。沿途風景：${SITE[zone()].n}`);
+ setPace();$('scene').setAttribute('aria-label',`${R().alt}。沿途風景：${SITE[zone()].n}`);
 }
 
 /* ---- KATO 模式：一顆按鈕輪流播發車、進站，播完自動前進；kp 是下一個要播的廣播 ---- */
